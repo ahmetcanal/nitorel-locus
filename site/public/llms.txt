@@ -1,0 +1,12 @@
+# Nitorel Locus
+
+> Omarchy ve Hyprland için yerel-öncelikli açık kaynak kişisel bilgi (PKM) komuta merkezi ve teması.
+
+- Ana sayfa: https://locus.nitorel.com/
+- Kaynak kodu: https://github.com/chaoticbrainst-stack/nitorel-locus
+- Gizlilik: https://locus.nitorel.com/gizlilik
+- Güvenlik: https://locus.nitorel.com/guvenlik
+- Kullanım Şartları: https://locus.nitorel.com/kullanim-sartlari
+- Çerez Politikası: https://locus.nitorel.com/cerez-politikasi
+- Açık Kaynak Lisansı: https://locus.nitorel.com/lisans
+- Tam teknik özet: https://locus.nitorel.com/llms-full.txt

@@ -1,0 +1,28 @@
+# Nitorel Locus — Teknik ve Ürün Özeti
+
+**Nitorel Locus** (`nitorel.locus`), Arch Linux / Omarchy ve Hyprland (Wayland) masaüstü için geliştirilen açık kaynak, yerel-öncelikli bir kişisel bilgi yönetimi (PKM) komuta merkezi ve temasıdır.
+
+## Temel Bileşenler
+- **Quickshell Eklentisi (`com.nitorel.locus`)**: `Super+N` ile Wayland LayerShell üstünde açılan komuta merkezi (`Menu.qml`) ve aktif çalışma alanını canlı gösteren `BarWidget.qml`.
+- **6 Anlamsal Çalışma Alanı (`workspace/spaces.json`)**:
+  - Slot 5: `Inbox` (Dump)
+  - Slot 6: `Research` (Nitorel Surf + Marks)
+  - Slot 7: `Think` (Marks + Yazım)
+  - Slot 8: `Create` (Nitorel)
+  - Slot 9: `Review` (Habit)
+  - Slot 10: `Personal` (Day günlüğü)
+- **Yerel Komuta Panelleri**:
+  - Dump Hızlı Yakalama (`CapturePanel.qml`, `Ctrl+Enter`, `operation_id` ile yineleme koruması)
+  - Marks Hızlı Kayıt (`MarksPanel.qml`, URL + başlık + not + en fazla 20 etiket)
+  - Birleşik Bilgi Araması (`SearchPanel.qml`, Dump/Marks/Day kaynak filtreli)
+  - Habit Takibi (`HabitPanel.qml`) ve Day Günlük Girişi (`DayPanel.qml`)
+- **Güvenlik ve Gizlilik**:
+  - OAuth 2.0 PKCE belirteçleri `libsecret` sistem anahtarlığında saklanır ve QML katmanına asla açık edilmez.
+  - Tüm ağ çağrıları izole Python köprüleri (`bridge/locus-auth`, `bridge/locus-mcp`) üzerinden `stdin` JSON ile yürütülür.
+  - Omarchy v4 Night Edition teması saf `colors.toml` dosyasıdır; çalıştırılabilir tema kancası içermez.
+  - Hesap olmadan tema, duvar kâğıtları ve yerel başlatıcı tam çalışır.
+
+## Kurulum (Arch / Omarchy)
+1. `git clone https://github.com/chaoticbrainst-stack/nitorel-locus.git && cd nitorel-locus && makepkg -si`
+2. `locus-setup install && locus-setup status`
+3. İsteğe bağlı oturum: `locus-auth login && systemctl --user enable --now locus-auth.timer`
