@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+
+import fcntl
+import json
+import os
+import re
+import runpy
+import sys
+import time
+import urllib.request
+import urllib.error
+from pathlib import Path
+
+AUTH = runpy.run_path(
+    str(Path(__file__).resolve().with_name("locus-auth"))
+)
+
+ENDPOINT = "https://mcp.nitorel.com/mcp"
+
+
+def rpc(token, method, params):
+    req = urllib.request.Request(
+        ENDPOINT,
+        data=json.dumps({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": method,
+            "params": params
+        }).encode(),
+        headers={
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "User-Agent": "Nitorel-Locus/0.1.0",
+            "MCP-Protocol-Version": "2025-06-18"
+        }
+    )
+
+    with urllib.request.urlopen(req, timeout=20) as res:
+        data = json.load(res)
+
+    if data.get("error"):
+        raise RuntimeError("RPC error")
+
+    result = data["result"]
+
+    if result.get("isError"):
+        raise RuntimeError("MCP tool rejected request")
+
+    return result.get("structuredContent", {})
+
+
+class AccountMismatch(RuntimeError):
+    pass
+
+
+def execute(method, params, expected_subject=None):
+    runtime = os.environ["XDG_RUNTIME_DIR"]
+
+    fd = os.open(
+        os.path.join(runtime, "nitorel-locus-auth.lock"),
+        os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW,
+        0o600
+    )
+
+    with os.fdopen(fd, "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+
+        session = AUTH["load"]()
+
+        if not session:
+            raise RuntimeError("Login required")
+
+        if expected_subject is not None:
+            if not expected_subject or session.get("sub") != expected_subject:
+                raise AccountMismatch()
+
+        if session.get("reauth_required"):
+            raise AUTH["ReauthRequired"]()
+
+        if session["expires_at"] <= time.time() + 60:
+            session = AUTH["refresh"](session)
+
+        try:
+            return rpc(
+                session["access_token"], method, params
+            )
+        except urllib.error.HTTPError as exc:
+            if exc.code != 401:
+                raise
+
+            session = AUTH["refresh"](session)
+
+            return rpc(
+                session["access_token"], method, params
+            )
+
+
+def main():
+    command = sys.argv[1] if len(sys.argv) == 2 else ""
+
+    if command == "status":
+        result = execute("tools/call", {
+            "name": "get_dump_inbox",
+            "arguments": {"limit": 1}
+        })
+
+        if not isinstance(result.get("count"), int):
+            raise RuntimeError("Invalid response")
+
+        return {
+            "state": "ready",
+            "count": result["count"]
+        }
+
+    if command == "capture":
+        payload = json.loads(sys.stdin.read(32769))
+
+        text = payload.get("text", "").strip()
+        operation_id = payload.get("operation_id", "")
+        subject = payload.get("subject", "")
+
+        if not isinstance(subject, str) or not subject:
+            raise AccountMismatch()
+
+        if not 1 <= len(text) <= 2000:
+            raise ValueError("Invalid note length")
+
+        if not re.fullmatch(
+            r"[A-Za-z0-9_.:-]{16,128}", operation_id
+        ):
+            raise ValueError("Invalid operation ID")
+
+        result = execute("tools/call", {
+            "name": "capture_dump_note",
+            "arguments": {
+                "text": text,
+                "operation_id": operation_id
+            }
+        }, expected_subject=subject)
+
+        if (
+            not isinstance(result.get("id"), str)
+            or result.get("operation_id") != operation_id
+        ):
+            raise RuntimeError("Unverified capture")
+
+        return {
+            "state": "saved",
+            "id": result["id"],
+            "operation_id": operation_id
+        }
+
+    raise ValueError("Unknown command")
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(main(), ensure_ascii=False))
+    except AccountMismatch:
+        print(json.dumps({"state": "account_mismatch"}))
+        sys.exit(3)
+    except AUTH["ReauthRequired"]:
+        print(json.dumps({"state": "reauth_required"}))
+        sys.exit(2)
+    except urllib.error.HTTPError as exc:
+        print(json.dumps({
+            "state": "error",
+            "http_status": exc.code
+        }))
+        sys.exit(1)
+    except Exception as exc:
+        print(json.dumps({
+            "state": "error",
+            "error_type": type(exc).__name__
+        }))
+        sys.exit(1)

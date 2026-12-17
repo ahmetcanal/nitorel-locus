@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 
@@ -254,6 +255,8 @@ Item {
     }
 
     function close() {
+        if (capturePanel.saving)
+            return
         opened = false
     }
 
@@ -327,12 +330,15 @@ Item {
 
                 CapturePanel {
                     id: capturePanel
+                    accountSubject: accountProfile.sessionState === "verified"
+                        ? accountProfile.accountSubject : ""
                     visible: root.captureMode
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 24
                     onBackRequested: root.showLauncher()
+                    onSaved: root.close()
                 }
 
                 Column {
@@ -343,9 +349,14 @@ Item {
                     anchors.margins: 24
                     spacing: 16
 
-                    Row {
+                    Item {
                         width: parent.width
-                        spacing: 14
+                        height: 52
+
+                        Row {
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 14
 
                         Image {
                             width: 48
@@ -370,6 +381,16 @@ Item {
                                 color: root.muted
                                 font.pixelSize: 13
                             }
+                        }
+
+                        }
+
+                        Profile {
+                            id: accountProfile
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(240, parent.width * 0.42)
+                            active: root.opened
                         }
                     }
 

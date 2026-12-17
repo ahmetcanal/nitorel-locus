@@ -1,0 +1,10 @@
+[Unit]
+Description=Nitorel Locus Session Timer
+
+[Timer]
+OnStartupSec=30s
+OnUnitInactiveSec=5min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target
