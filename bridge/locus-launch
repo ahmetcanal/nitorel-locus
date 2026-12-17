@@ -37,7 +37,7 @@ if (
     not isinstance(argv, list)
     or len(argv) not in (1, 2)
     or not all(isinstance(v, str) for v in argv)
-    or argv[0] not in {"nitorel", "nitorel-surf"}
+    or argv[0] not in {"nitorel-web", "nitorel-surf"}
 ):
     parser.error("Invalid launch command")
 
@@ -50,7 +50,8 @@ if len(argv) == 2:
         or url.netloc not in {
             "dump.nitorel.com",
             "marks.nitorel.com",
-            "day.nitorel.com"
+            "day.nitorel.com",
+            "habit.nitorel.com"
         }
     ):
         parser.error("Unauthorized route")

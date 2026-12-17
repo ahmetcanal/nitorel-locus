@@ -99,3 +99,26 @@ Open verification:
 
 Phase 03: Applications & Workspaces Single Source of Truth.
 Plugin backups must remain outside the scanned plugin directory.
+
+## Phase 03 — Registry integration checkpoint
+
+Status: PARTIAL PASS
+
+Verified:
+- Central application and workspace registry.
+- Five launcher applications and six workspaces.
+- Obsidian dependency removed.
+- Nitorel native executable corrected to nitorel-web.
+- All six application commands resolve.
+- Create native launch verified.
+- Marks Folio deep link verified.
+
+Open:
+- Surf multi-window architecture.
+- Workspace window isolation and reuse.
+- Personal daily editor runtime verification.
+
+Decision:
+Keep Surf single-instance architecture unchanged.
+Implement multi-window support as a separate development track.
+Continue Locus Phase 04.

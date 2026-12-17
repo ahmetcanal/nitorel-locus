@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+def read(path):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, list):
+        raise ValueError("Invalid registry")
+    ids = [item["id"] for item in data]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Duplicate ID")
+    if not all(re.fullmatch(r"[a-z][a-z0-9-]*", i) for i in ids):
+        raise ValueError("Invalid ID")
+    return data
+
+apps = read(ROOT / "bridge/applications.json")
+spaces = read(ROOT / "workspace/spaces.json")
+
+entries = []
+
+for app in apps:
+    if app.get("launcher_visible", True) is False:
+        continue
+    action = app["action"]
+    if action not in {"launch", "capture"}:
+        raise ValueError("Invalid application action")
+    entries.append({
+        "id": app["id"],
+        "name": app["name"],
+        "detail": app["description"],
+        "icon": app["icon"],
+        "category": "APPLICATIONS",
+        "color": "#B8A3FF",
+        "shortcut": "",
+        "action": action,
+        "command": "locus-launch " + app["id"]
+    })
+
+slots = set()
+
+for space in spaces:
+    slot = space["slot"]
+    if type(slot) is not int or not 1 <= slot <= 10:
+        raise ValueError("Invalid workspace slot")
+    if slot in slots:
+        raise ValueError("Duplicate workspace slot")
+    slots.add(slot)
+
+    entries.append({
+        "id": space["id"],
+        "name": space["name"],
+        "detail": " · ".join(space["apps"]),
+        "icon": space["icon"],
+        "category": "WORKSPACES",
+        "color": space["color"],
+        "shortcut": str(slot % 10),
+        "action": "context",
+        "command": "locus-context " + space["id"]
+    })
+
+print(json.dumps(entries, ensure_ascii=False))

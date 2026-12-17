@@ -5,8 +5,9 @@
     "icon": "nitorel.webp",
     "description": "Personal knowledge workspace",
     "argv": [
-      "nitorel"
-    ]
+      "nitorel-web"
+    ],
+    "action": "launch"
   },
   {
     "id": "surf",
@@ -15,7 +16,8 @@
     "description": "Research and discovery",
     "argv": [
       "nitorel-surf"
-    ]
+    ],
+    "action": "launch"
   },
   {
     "id": "dump",
@@ -25,7 +27,8 @@
     "argv": [
       "nitorel-surf",
       "https://dump.nitorel.com"
-    ]
+    ],
+    "action": "capture"
   },
   {
     "id": "marks",
@@ -35,7 +38,8 @@
     "argv": [
       "nitorel-surf",
       "https://marks.nitorel.com/app"
-    ]
+    ],
+    "action": "launch"
   },
   {
     "id": "day",
@@ -45,6 +49,31 @@
     "argv": [
       "nitorel-surf",
       "https://day.nitorel.com/today"
-    ]
+    ],
+    "action": "launch"
+  },
+  {
+    "id": "marks-writing",
+    "name": "Marks Writing",
+    "icon": "marks",
+    "description": "Writing workspace",
+    "argv": [
+      "nitorel-surf",
+      "https://marks.nitorel.com/app?view=folio"
+    ],
+    "action": "launch",
+    "launcher_visible": false
+  },
+  {
+    "id": "habit",
+    "name": "Habit",
+    "icon": "day.webp",
+    "description": "Review your habits",
+    "argv": [
+      "nitorel-surf",
+      "https://habit.nitorel.com/app"
+    ],
+    "action": "launch",
+    "launcher_visible": false
   }
 ]

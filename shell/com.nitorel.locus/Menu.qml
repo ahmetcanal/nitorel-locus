@@ -37,107 +37,50 @@ Item {
     readonly property color muted: "#B4B9C4"
     readonly property color outline: "#302A45"
 
-    readonly property var entries: [
-    {
-        "name": "Nitorel",
-        "detail": "Personal knowledge workspace",
-        "icon": "nitorel.webp",
-        "category": "APPLICATIONS",
-        "color": "#B8A3FF",
-        "shortcut": "",
-        "command": "locus-launch nitorel"
-    },
-    {
-        "name": "Nitorel Surf",
-        "detail": "Research and discovery",
-        "icon": "surf",
-        "category": "APPLICATIONS",
-        "color": "#B8A3FF",
-        "shortcut": "",
-        "command": "locus-launch surf"
-    },
-    {
-        "name": "Dump",
-        "detail": "Capture thoughts",
-        "icon": "dump",
-        "category": "APPLICATIONS",
-        "color": "#B8A3FF",
-        "shortcut": "",
-        "command": "locus-launch dump"
-    },
-    {
-        "name": "Marks",
-        "detail": "Collect and organize knowledge",
-        "icon": "marks",
-        "category": "APPLICATIONS",
-        "color": "#B8A3FF",
-        "shortcut": "",
-        "command": "locus-launch marks"
-    },
-    {
-        "name": "Day",
-        "detail": "Reflect on your day",
-        "icon": "day.webp",
-        "category": "APPLICATIONS",
-        "color": "#B8A3FF",
-        "shortcut": "",
-        "command": "locus-launch day"
-    },
-    {
-        "name": "Inbox",
-        "detail": "Dump",
-        "icon": "dump",
-        "category": "WORKSPACES",
-        "color": "#F2C48D",
-        "shortcut": "5",
-        "command": "locus-context inbox"
-    },
-    {
-        "name": "Research",
-        "detail": "Surf · Marks",
-        "icon": "surf",
-        "category": "WORKSPACES",
-        "color": "#F0A9B0",
-        "shortcut": "6",
-        "command": "locus-context research"
-    },
-    {
-        "name": "Think",
-        "detail": "Contour · Obsidian",
-        "icon": "think.webp",
-        "category": "WORKSPACES",
-        "color": "#B8A3FF",
-        "shortcut": "7",
-        "command": "locus-context think"
-    },
-    {
-        "name": "Create",
-        "detail": "Nitorel · Editor",
-        "icon": "create.webp",
-        "category": "WORKSPACES",
-        "color": "#86D0C6",
-        "shortcut": "8",
-        "command": "locus-context create"
-    },
-    {
-        "name": "Review",
-        "detail": "Day · Habit",
-        "icon": "review.webp",
-        "category": "WORKSPACES",
-        "color": "#94B5E8",
-        "shortcut": "9",
-        "command": "locus-context review"
-    },
-    {
-        "name": "Personal",
-        "detail": "",
-        "icon": "personal.webp",
-        "category": "WORKSPACES",
-        "color": "#B4B9C4",
-        "shortcut": "0",
-        "command": "locus-context personal"
+    property var entries: []
+    property string catalogState: "loading"
+
+    function reloadCatalog() {
+        if (!catalogProcess.running)
+            catalogProcess.running = true
     }
-]
+
+    Component.onCompleted: reloadCatalog()
+
+    Process {
+        id: catalogProcess
+
+        command: [
+            "bash", "-c",
+            'exec "$HOME/nitorel-locus/bridge/locus-catalog"'
+        ]
+
+        stdout: StdioCollector {
+            id: catalogOutput
+        }
+
+        onExited: function(exitCode, exitStatus) {
+            try {
+                if (exitCode !== 0)
+                    throw new Error("Catalog process failed")
+
+                const data = JSON.parse(catalogOutput.text)
+
+                if (!Array.isArray(data) || data.length === 0)
+                    throw new Error("Invalid catalog")
+
+                root.entries = data
+                root.catalogState = "ready"
+
+                console.log("LOCUS_CATALOG",
+                            "state=ready",
+                            "entries=" + data.length)
+            } catch (error) {
+                root.catalogState = "error"
+                console.warn("LOCUS_CATALOG", "state=error")
+            }
+        }
+    }
 
     property var results: entries.filter(function(e) {
         return (e.name + " " + e.detail)
@@ -270,7 +213,7 @@ Item {
 
         var command = results[index].command
 
-        if (command === "locus-launch dump") {
+        if (results[index].action === "capture") {
             showCapture()
             return
         }
