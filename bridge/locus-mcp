@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 
 import fcntl
+import math
+from datetime import date
 import json
 import os
 import re
@@ -46,9 +48,44 @@ def rpc(token, method, params):
     result = data["result"]
 
     if result.get("isError"):
-        raise RuntimeError("MCP tool rejected request")
+        structured = result.get("structuredContent")
+        error = structured.get("error") if isinstance(structured, dict) else None
+        raise MCPToolError(error)
 
     return result.get("structuredContent", {})
+
+
+class MCPToolError(RuntimeError):
+    def __init__(self, error):
+        error = error if isinstance(error, dict) else {}
+        allowed = {
+            "missing_field", "unknown_field", "invalid_field",
+            "invalid_argument", "permission_denied", "plan_limit",
+            "locked", "conflict", "not_found", "has_dependents",
+            "unavailable", "pilot_closed", "upstream_error",
+            "invalid_response", "internal_error"
+        }
+
+        code = error.get("code")
+        self.code = (
+            code if isinstance(code, str) and code in allowed
+            else "tool_error"
+        )
+
+        self.details = {}
+
+        for key in ("app", "field", "scope", "read_with"):
+            value = error.get(key)
+            if isinstance(value, str) and re.fullmatch(
+                r"[A-Za-z0-9_.:-]{1,128}", value
+            ):
+                self.details[key] = value
+
+        status = error.get("status")
+        if type(status) is int and 100 <= status <= 599:
+            self.details["upstream_status"] = status
+
+        super().__init__(self.code)
 
 
 class AccountMismatch(RuntimeError):
@@ -96,8 +133,210 @@ def execute(method, params, expected_subject=None):
             )
 
 
+def personal_app(command):
+    payload = json.loads(sys.stdin.read(1048577))
+
+    if not isinstance(payload, dict):
+        raise ValueError("Invalid payload")
+
+    subject = payload.get("subject")
+
+    if not isinstance(subject, str) or not subject:
+        raise AccountMismatch()
+
+    day = payload.get("date")
+
+    if not isinstance(day, str):
+        raise ValueError("Invalid date")
+
+    try:
+        valid_date = date.fromisoformat(day).isoformat() == day
+    except ValueError:
+        valid_date = False
+
+    if not valid_date:
+        raise ValueError("Invalid date")
+
+    arguments = {"date": day}
+
+    def call(name):
+        result = execute("tools/call", {
+            "name": name,
+            "arguments": arguments
+        }, expected_subject=subject)
+
+        if not isinstance(result, dict):
+            raise RuntimeError("Invalid response")
+
+        return result
+
+    def habit_response(result):
+        habits = result.get("habits")
+
+        if result.get("date") != day or not isinstance(habits, list):
+            raise RuntimeError("Invalid Habit response")
+
+        for habit in habits:
+            if not isinstance(habit, dict):
+                raise RuntimeError("Invalid Habit record")
+
+            if not all(
+                isinstance(habit.get(key), str)
+                for key in ("id", "name")
+            ):
+                raise RuntimeError("Invalid Habit identity")
+
+            for key in ("progress", "target"):
+                value = habit.get(key)
+                if (
+                    type(value) not in (int, float)
+                    or not math.isfinite(value)
+                    or value < 0
+                ):
+                    raise RuntimeError("Invalid Habit progress")
+
+        return habits
+
+    if command == "habit-list":
+        result = call("list_habits")
+
+        return {
+            "state": "ready",
+            "date": day,
+            "habits": habit_response(result)
+        }
+
+    if command == "habit-check-in":
+        habit_id = payload.get("habit_id")
+        action = payload.get("action")
+        progress = payload.get("expected_progress")
+        operation_id = payload.get("operation_id")
+
+        if not isinstance(habit_id, str) or not re.fullmatch(
+            r"[A-Za-z0-9_.:-]{1,149}", habit_id
+        ):
+            raise ValueError("Invalid Habit ID")
+
+        if action not in ("complete", "undo"):
+            raise ValueError("Invalid action")
+
+        if (
+            type(progress) not in (int, float)
+            or not math.isfinite(progress)
+            or progress < 0
+        ):
+            raise ValueError("Invalid progress")
+
+        if not isinstance(operation_id, str) or not re.fullmatch(
+            r"[A-Za-z0-9_.:-]{16,128}", operation_id
+        ):
+            raise ValueError("Invalid operation ID")
+
+        arguments.update({
+            "habit_id": habit_id,
+            "action": action,
+            "expected_progress": progress,
+            "operation_id": operation_id
+        })
+
+        if "minutes" in payload:
+            minutes = payload["minutes"]
+
+            if (
+                type(minutes) not in (int, float)
+                or not math.isfinite(minutes)
+                or not 0 < minutes <= 1440
+            ):
+                raise ValueError("Invalid duration")
+
+            arguments["minutes"] = minutes
+
+        result = call("check_in_habit")
+
+        if result.get("operation_id") != operation_id:
+            raise RuntimeError("Unverified Habit update")
+
+        habits = habit_response(result)
+
+        if not any(h["id"] == habit_id for h in habits):
+            raise RuntimeError("Habit missing from response")
+
+        return {
+            "state": "saved",
+            "date": day,
+            "operation_id": operation_id,
+            "habits": habits
+        }
+
+    if command == "day-list":
+        offset = payload.get("offset", 0)
+
+        if type(offset) is not int or not 0 <= offset <= 10000:
+            raise ValueError("Invalid offset")
+
+        arguments["offset"] = offset
+        result = call("list_day_entries")
+
+        if not isinstance(result.get("entries"), list):
+            raise RuntimeError("Invalid Day response")
+
+        return {
+            **result,
+            "state": "ready",
+            "requested_date": day
+        }
+
+    if command == "day-create":
+        entry_id = payload.get("id")
+        text = payload.get("text", "")
+        mood = payload.get("mood")
+
+        if not isinstance(entry_id, str) or not re.fullmatch(
+            r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}",
+            entry_id
+        ):
+            raise ValueError("Invalid entry UUID")
+
+        if not isinstance(text, str) or len(text) > 50000:
+            raise ValueError("Invalid journal text")
+
+        if mood not in (
+            None, "toprak", "su", "denge",
+            "ruzgar", "ates", "isik"
+        ):
+            raise ValueError("Invalid mood")
+
+        if not text.strip() and mood is None:
+            raise ValueError("Empty journal entry")
+
+        arguments.update({
+            "id": entry_id,
+            "text": text,
+            "mood": mood
+        })
+
+        result = call("create_day_entry")
+
+        if result.get("id") != entry_id:
+            raise RuntimeError("Unverified Day entry")
+
+        return {
+            "state": "saved",
+            "id": entry_id,
+            "date": day
+        }
+
+    raise ValueError("Unknown personal app command")
+
+
 def main():
     command = sys.argv[1] if len(sys.argv) == 2 else ""
+
+    if command in {
+        "habit-list", "habit-check-in",
+        "day-list", "day-create"
+    }:
+        return personal_app(command)
 
     if command == "status":
         result = execute("tools/call", {
@@ -248,6 +487,14 @@ if __name__ == "__main__":
     except AUTH["ReauthRequired"]:
         print(json.dumps({"state": "reauth_required"}))
         sys.exit(2)
+    except MCPToolError as exc:
+        print(json.dumps({
+            "state": "error",
+            "error_type": "MCPToolError",
+            "code": exc.code,
+            **exc.details
+        }))
+        sys.exit(1)
     except urllib.error.HTTPError as exc:
         print(json.dumps({
             "state": "error",

@@ -78,7 +78,7 @@
   {
     "id": "habit",
     "name": "Habit",
-    "icon": "day.webp",
+    "icon": "habit",
     "description": "Review your habits",
     "argv": [
       "nitorel-surf",
@@ -86,5 +86,27 @@
     ],
     "action": "launch",
     "launcher_visible": false
+  },
+  {
+    "id": "habit-panel",
+    "name": "Habit",
+    "icon": "habit",
+    "description": "Track today's habits",
+    "argv": [
+      "nitorel-surf",
+      "https://habit.nitorel.com/app"
+    ],
+    "action": "habit-panel"
+  },
+  {
+    "id": "day-panel",
+    "name": "Day Quick Entry",
+    "icon": "day.webp",
+    "description": "Write and reflect",
+    "argv": [
+      "nitorel-surf",
+      "https://day.nitorel.com/today"
+    ],
+    "action": "day-panel"
   }
 ]

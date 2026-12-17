@@ -30,6 +30,20 @@ Item {
         })
     }
 
+    function showHabit() {
+        panelMode = "habit"
+        Qt.callLater(function() {
+            habitPanel.focusEditor()
+        })
+    }
+
+    function showDay() {
+        panelMode = "day"
+        Qt.callLater(function() {
+            dayPanel.focusEditor()
+        })
+    }
+
     function showLauncher() {
         panelMode = "launcher"
         Qt.callLater(function() {
@@ -205,7 +219,8 @@ Item {
     }
 
     function close() {
-        if (capturePanel.saving || marksPanel.saving)
+        if (capturePanel.saving || marksPanel.saving ||
+            habitPanel.saving || dayPanel.saving)
             return
         opened = false
     }
@@ -227,6 +242,16 @@ Item {
 
         if (results[index].action === "save-mark") {
             showMarks()
+            return
+        }
+
+        if (results[index].action === "habit-panel") {
+            showHabit()
+            return
+        }
+
+        if (results[index].action === "day-panel") {
+            showDay()
             return
         }
 
@@ -272,6 +297,10 @@ Item {
                         ? capturePanel.implicitHeight
                         : root.panelMode === "marks"
                         ? marksPanel.implicitHeight
+                        : root.panelMode === "habit"
+                        ? habitPanel.implicitHeight
+                        : root.panelMode === "day"
+                        ? dayPanel.implicitHeight
                         : content.implicitHeight) + 48,
                     parent.height - 32
                 )
@@ -313,6 +342,38 @@ Item {
 
                     onBackRequested: root.showLauncher()
                     onSaved: root.close()
+                }
+
+                HabitPanel {
+                    id: habitPanel
+                    accountSubject:
+                        accountProfile.sessionState === "verified"
+                        ? accountProfile.accountSubject : ""
+
+                    visible: root.opened && root.panelMode === "habit"
+
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 24
+
+                    onBackRequested: root.showLauncher()
+                }
+
+                DayPanel {
+                    id: dayPanel
+                    accountSubject:
+                        accountProfile.sessionState === "verified"
+                        ? accountProfile.accountSubject : ""
+
+                    visible: root.opened && root.panelMode === "day"
+
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 24
+
+                    onBackRequested: root.showLauncher()
                 }
 
                 Column {

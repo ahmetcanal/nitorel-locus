@@ -18,7 +18,7 @@ import fcntl
 BASE = "https://auth.nitorel.com/api/auth/oauth2"
 CLIENT_ID = "xthccPFYBennzlUHOdeIZuBkanMMKnpW"
 REDIRECT = "http://127.0.0.1:47824/callback"
-SCOPES = "openid profile email offline_access dump:read dump:write marks:write"
+SCOPES = "openid profile email offline_access dump:read dump:write marks:write habit:write day:read day:write"
 KEY = ["application", "nitorel-locus", "type", "oauth"]
 
 def request(path, data=None, token=None, form=False):
