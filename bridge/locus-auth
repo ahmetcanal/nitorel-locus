@@ -18,7 +18,7 @@ import fcntl
 BASE = "https://auth.nitorel.com/api/auth/oauth2"
 CLIENT_ID = "xthccPFYBennzlUHOdeIZuBkanMMKnpW"
 REDIRECT = "http://127.0.0.1:47824/callback"
-SCOPES = "openid profile email offline_access dump:read dump:write"
+SCOPES = "openid profile email offline_access dump:read dump:write marks:write"
 KEY = ["application", "nitorel-locus", "type", "oauth"]
 
 def request(path, data=None, token=None, form=False):
@@ -47,6 +47,24 @@ def request(path, data=None, token=None, form=False):
 
 class ReauthRequired(RuntimeError):
     pass
+
+
+class LogoutPending(RuntimeError):
+    pass
+
+
+def ensure_active(value):
+    if value.get("logout_state"):
+        raise LogoutPending()
+    if value.get("reauth_required"):
+        raise ReauthRequired()
+
+
+def persist_state(value):
+    save(value)
+    if load() != value:
+        raise RuntimeError("Auth state persistence failed")
+
 
 
 def load():
@@ -98,6 +116,8 @@ def store_token(client, token, previous=None):
 
 def login():
     previous = load()
+    if previous and previous.get("logout_state"):
+        raise LogoutPending()
     if previous and not previous.get("reauth_required"):
         raise RuntimeError("Existing session; use status or logout")
 
@@ -179,8 +199,7 @@ def login():
     status()
 
 def refresh(value):
-    if value.get("reauth_required"):
-        raise ReauthRequired()
+    ensure_active(value)
 
     if not value.get("refresh_token"):
         raise ReauthRequired()
@@ -222,8 +241,7 @@ def status():
         print(json.dumps({"state": "signed_out"}))
         return
 
-    if value.get("reauth_required"):
-        raise ReauthRequired()
+    ensure_active(value)
 
     if value["expires_at"] <= time.time() + 60:
         value = refresh(value)
@@ -267,25 +285,59 @@ def status():
         }
     }, ensure_ascii=False))
 
+def finish_logout():
+    clear()
+    if load() is not None:
+        raise RuntimeError("Credential cleanup failed")
+    print(json.dumps({"state": "signed_out"}))
+
+
 def logout():
     value = load()
-    if value:
-        for key in ("refresh_token", "access_token"):
-            if value.get(key):
-                request("revoke", {
-                    "client_id": value["client_id"],
-                    "token": value[key],
-                    "token_type_hint": key
-                }, form=True)
-        clear()
-    print(json.dumps({"state": "signed_out"}))
+
+    if not value:
+        print(json.dumps({"state": "signed_out"}))
+        return
+
+    if value.get("logout_state") == "revoked":
+        finish_logout()
+        return
+
+    if value.get("logout_state"):
+        raise LogoutPending()
+
+    pending = dict(value)
+    pending["logout_state"] = "pending"
+    persist_state(pending)
+
+    if pending.get("refresh_token"):
+        request("revoke", {
+            "client_id": pending["client_id"],
+            "token": pending["refresh_token"],
+            "token_type_hint": "refresh_token"
+        }, form=True)
+
+    pending["logout_state"] = "revoked"
+    persist_state(pending)
+    finish_logout()
+
+
+def discard_session():
+    value = load()
+
+    if not value or not value.get("logout_state"):
+        raise RuntimeError("No interrupted logout")
+
+    finish_logout()
+
 
 def main():
     command = sys.argv[1] if len(sys.argv) == 2 else "status"
     commands = {
         "login": login,
         "status": status,
-        "logout": logout
+        "logout": logout,
+        "discard-session": discard_session
     }
     if command not in commands:
         raise RuntimeError("Unknown command")
@@ -302,6 +354,9 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except LogoutPending:
+        print(json.dumps({"state": "logout_pending"}))
+        sys.exit(4)
     except ReauthRequired:
         print(json.dumps({"state": "reauth_required"}))
         sys.exit(2)

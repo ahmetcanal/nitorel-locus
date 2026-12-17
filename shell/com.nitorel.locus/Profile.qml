@@ -19,6 +19,8 @@ Item {
 
         action = command
         sessionState = "checking"
+        accountSubject = ""
+        accountName = ""
         auth.command = [
             "bash", "-c",
             'exec "$HOME/nitorel-locus/bridge/locus-auth" "$1"',
@@ -38,6 +40,7 @@ Item {
         running: profile.active
             && profile.sessionState !== "reauth_required"
             && profile.sessionState !== "signed_out"
+            && profile.sessionState !== "logout_pending"
         onTriggered: profile.run("status")
     }
 
@@ -54,7 +57,7 @@ Item {
                         profile.accountSubject = data.profile.sub || ""
                         profile.accountName =
                             data.profile.name || data.profile.email || ""
-                    } else if (data.state === "signed_out") {
+                    } else {
                         profile.accountName = ""
                         profile.accountSubject = ""
                     }
@@ -113,6 +116,7 @@ Item {
                         case "verified": return "Verified session"
                         case "signed_out": return "Sign in"
                         case "reauth_required": return "Sign in again"
+                        case "logout_pending": return "Sign-out incomplete"
                         case "checking": return "Checking session..."
                         default: return "Session unavailable"
                         }
@@ -149,7 +153,31 @@ Item {
             text: "Sign out"
             enabled: !auth.running
                 && profile.sessionState !== "signed_out"
+                && profile.sessionState !== "logout_pending"
             onTriggered: profile.run("logout")
         }
+
+        MenuItem {
+            text: "Clear local session..."
+            visible: profile.sessionState === "logout_pending"
+            enabled: !auth.running
+            onTriggered: recoveryDialog.open()
+        }
+    }
+
+    Dialog {
+        id: recoveryDialog
+        title: "Clear local session?"
+        width: 320
+        modal: true
+        standardButtons: Dialog.Ok | Dialog.Cancel
+
+        contentItem: Text {
+            text: "Local credentials will be removed. Server-side token revocation is not guaranteed."
+            wrapMode: Text.WordWrap
+            color: "#F3EFE6"
+        }
+
+        onAccepted: profile.run("discard-session")
     }
 }

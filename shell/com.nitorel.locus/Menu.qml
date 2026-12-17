@@ -14,17 +14,24 @@ Item {
     property string omarchyPath: ""
     property bool opened: false
     property int selected: 0
-    property bool captureMode: false
+    property string panelMode: "launcher"
 
     function showCapture() {
-        captureMode = true
+        panelMode = "capture"
         Qt.callLater(function() {
             capturePanel.focusEditor()
         })
     }
 
+    function showMarks() {
+        panelMode = "marks"
+        Qt.callLater(function() {
+            marksPanel.focusEditor()
+        })
+    }
+
     function showLauncher() {
-        captureMode = false
+        panelMode = "launcher"
         Qt.callLater(function() {
             search.forceActiveFocus()
         })
@@ -187,7 +194,7 @@ Item {
     }
 
     function open(payloadJson) {
-        captureMode = false
+        panelMode = "launcher"
 
         search.text = ""
         selected = 0
@@ -198,7 +205,7 @@ Item {
     }
 
     function close() {
-        if (capturePanel.saving)
+        if (capturePanel.saving || marksPanel.saving)
             return
         opened = false
     }
@@ -215,6 +222,11 @@ Item {
 
         if (results[index].action === "capture") {
             showCapture()
+            return
+        }
+
+        if (results[index].action === "save-mark") {
+            showMarks()
             return
         }
 
@@ -256,9 +268,11 @@ Item {
                 anchors.centerIn: parent
                 width: Math.min(780, parent.width - 32)
                 height: Math.min(
-                    (root.captureMode
-        ? capturePanel.implicitHeight
-        : content.implicitHeight) + 48,
+                    (root.panelMode === "capture"
+                        ? capturePanel.implicitHeight
+                        : root.panelMode === "marks"
+                        ? marksPanel.implicitHeight
+                        : content.implicitHeight) + 48,
                     parent.height - 32
                 )
 
@@ -275,7 +289,7 @@ Item {
                     id: capturePanel
                     accountSubject: accountProfile.sessionState === "verified"
                         ? accountProfile.accountSubject : ""
-                    visible: root.captureMode
+                    visible: root.panelMode === "capture"
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -284,9 +298,26 @@ Item {
                     onSaved: root.close()
                 }
 
+                MarksPanel {
+                    id: marksPanel
+                    accountSubject:
+                        accountProfile.sessionState === "verified"
+                        ? accountProfile.accountSubject : ""
+
+                    visible: root.panelMode === "marks"
+
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 24
+
+                    onBackRequested: root.showLauncher()
+                    onSaved: root.close()
+                }
+
                 Column {
                     id: content
-                    visible: !root.captureMode
+                    visible: root.panelMode === "launcher"
 
                     anchors.fill: parent
                     anchors.margins: 24

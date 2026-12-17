@@ -42,6 +42,17 @@
     "action": "launch"
   },
   {
+    "id": "marks-save",
+    "name": "Marks Quick Save",
+    "icon": "marks",
+    "description": "Save a link to your inbox",
+    "argv": [
+      "nitorel-surf",
+      "https://marks.nitorel.com/app"
+    ],
+    "action": "save-mark"
+  },
+  {
     "id": "day",
     "name": "Day",
     "icon": "day.webp",

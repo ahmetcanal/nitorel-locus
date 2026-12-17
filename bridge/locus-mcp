@@ -9,6 +9,7 @@ import sys
 import time
 import urllib.request
 import urllib.error
+from urllib.parse import urlsplit
 from pathlib import Path
 
 AUTH = runpy.run_path(
@@ -75,8 +76,7 @@ def execute(method, params, expected_subject=None):
             if not expected_subject or session.get("sub") != expected_subject:
                 raise AccountMismatch()
 
-        if session.get("reauth_required"):
-            raise AUTH["ReauthRequired"]()
+        AUTH["ensure_active"](session)
 
         if session["expires_at"] <= time.time() + 60:
             session = AUTH["refresh"](session)
@@ -151,6 +151,88 @@ def main():
             "operation_id": operation_id
         }
 
+
+    if command == "save-mark":
+        payload = json.loads(sys.stdin.read(131073))
+
+        if not isinstance(payload, dict):
+            raise ValueError("Invalid payload")
+
+        subject = payload.get("subject", "")
+        operation_id = payload.get("operation_id", "")
+        url = payload.get("url", "")
+        title = payload.get("title", "")
+        note = payload.get("note", "")
+        tags = payload.get("tags", [])
+
+        if not isinstance(subject, str) or not subject:
+            raise AccountMismatch()
+
+        if not isinstance(operation_id, str) or not re.fullmatch(
+            r"[A-Za-z0-9_.:-]{16,128}", operation_id
+        ):
+            raise ValueError("Invalid operation ID")
+
+        if not isinstance(url, str) or not 1 <= len(url) <= 2048:
+            raise ValueError("Invalid URL")
+
+        parsed = urlsplit(url)
+
+        if (
+            parsed.scheme.lower() not in {"http", "https"}
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+            or any(c.isspace() or ord(c) < 32 for c in url)
+        ):
+            raise ValueError("Invalid URL")
+
+        if not isinstance(title, str) or len(title) > 500:
+            raise ValueError("Invalid title")
+
+        if not isinstance(note, str) or len(note) > 10000:
+            raise ValueError("Invalid note")
+
+        if (
+            not isinstance(tags, list)
+            or len(tags) > 20
+            or not all(
+                isinstance(tag, str) and 1 <= len(tag) <= 60
+                for tag in tags
+            )
+        ):
+            raise ValueError("Invalid tags")
+
+        arguments = {
+            "url": url,
+            "operation_id": operation_id
+        }
+
+        if title:
+            arguments["title"] = title
+        if note:
+            arguments["note"] = note
+        if tags:
+            arguments["tags"] = tags
+
+        result = execute("tools/call", {
+            "name": "save_mark",
+            "arguments": arguments
+        }, expected_subject=subject)
+
+        if (
+            not isinstance(result.get("id"), str)
+            or not result["id"]
+            or result.get("operation_id") != operation_id
+        ):
+            raise RuntimeError("Unverified Marks save")
+
+        return {
+            "state": "saved",
+            "id": result["id"],
+            "operation_id": operation_id
+        }
+
     raise ValueError("Unknown command")
 
 
@@ -160,6 +242,9 @@ if __name__ == "__main__":
     except AccountMismatch:
         print(json.dumps({"state": "account_mismatch"}))
         sys.exit(3)
+    except AUTH["LogoutPending"]:
+        print(json.dumps({"state": "logout_pending"}))
+        sys.exit(4)
     except AUTH["ReauthRequired"]:
         print(json.dumps({"state": "reauth_required"}))
         sys.exit(2)
