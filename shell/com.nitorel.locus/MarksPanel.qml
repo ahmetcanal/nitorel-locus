@@ -5,6 +5,8 @@ import Quickshell.Io
 Column {
     id: panel
 
+    required property LocusTheme theme
+
     signal backRequested()
     signal saved()
 
@@ -78,7 +80,7 @@ Column {
 
         command: [
             "bash", "-c",
-            'exec "$HOME/nitorel-locus/bridge/locus-mcp" save-mark'
+            'exec "locus-mcp" save-mark'
         ]
 
         stdinEnabled: true
@@ -178,67 +180,58 @@ Column {
 
             Text {
                 text: "Nitorel Marks"
-                color: "#F3EFE6"
+                color: panel.theme.foreground
                 font.family: "Fraunces"
-                font.pixelSize: 28
+                font.pixelSize: 24
             }
 
             Text {
                 text: "Save what matters."
-                color: "#B4B9C4"
+                color: panel.theme.muted
                 font.pixelSize: 13
             }
         }
     }
 
-    TextField {
+    LocusTextField {
+        theme: panel.theme
         id: urlField
         width: parent.width
         height: 44
         maximumLength: 2048
         readOnly: panel.locked
         placeholderText: "URL · https://"
-        color: "#F3EFE6"
-        placeholderTextColor: "#B4B9C4"
+        color: panel.theme.foreground
+        placeholderTextColor: panel.theme.muted
         selectByMouse: true
 
-        background: Rectangle {
-            color: "#171D29"
-            radius: 10
-            border.color: urlField.activeFocus
-                ? "#B8A3FF" : "#302A45"
-        }
     }
 
-    TextField {
+    LocusTextField {
+        theme: panel.theme
         id: titleField
         width: parent.width
         height: 44
         maximumLength: 500
         readOnly: panel.locked
         placeholderText: "Başlık · İsteğe bağlı"
-        color: "#F3EFE6"
-        placeholderTextColor: "#B4B9C4"
+        color: panel.theme.foreground
+        placeholderTextColor: panel.theme.muted
 
-        background: Rectangle {
-            color: "#171D29"
-            radius: 10
-            border.color: titleField.activeFocus
-                ? "#B8A3FF" : "#302A45"
-        }
     }
 
     ScrollView {
         width: parent.width
-        height: 100
+        height: 120
         clip: true
 
-        TextArea {
+        LocusTextArea {
+            theme: panel.theme
             id: noteField
             readOnly: panel.locked
             placeholderText: "Bu bağlantıyı neden saklıyorsun?"
-            color: "#F3EFE6"
-            placeholderTextColor: "#B4B9C4"
+            color: panel.theme.foreground
+            placeholderTextColor: panel.theme.muted
             wrapMode: TextEdit.Wrap
             padding: 12
 
@@ -247,31 +240,20 @@ Column {
                     remove(10000, length)
             }
 
-            background: Rectangle {
-                color: "#171D29"
-                radius: 10
-                border.color: noteField.activeFocus
-                    ? "#B8A3FF" : "#302A45"
-            }
         }
     }
 
-    TextField {
+    LocusTextField {
+        theme: panel.theme
         id: tagsField
         width: parent.width
         height: 44
         maximumLength: 1220
         readOnly: panel.locked
         placeholderText: "Etiketler · araştırma, pkm"
-        color: "#F3EFE6"
-        placeholderTextColor: "#B4B9C4"
+        color: panel.theme.foreground
+        placeholderTextColor: panel.theme.muted
 
-        background: Rectangle {
-            color: "#171D29"
-            radius: 10
-            border.color: tagsField.activeFocus
-                ? "#B8A3FF" : "#302A45"
-        }
     }
 
     Text {
@@ -279,20 +261,23 @@ Column {
         wrapMode: Text.WordWrap
         text: panel.statusMessage ||
             "Marks Inbox · Ctrl + Enter ile kaydet"
-        color: "#B8A3FF"
+        color: panel.theme.accent
         font.pixelSize: 12
     }
 
     Row {
         spacing: 12
 
-        Button {
+        LocusButton {
+            theme: panel.theme
             text: "Geri dön"
             enabled: !panel.saving
             onClicked: panel.backRequested()
         }
 
-        Button {
+        LocusButton {
+            theme: panel.theme
+            variant: "primary"
             text: panel.saving ? "Kaydediliyor..." :
                 panel.operationId !== "" ?
                 "Tekrar dene" : "Marks'a kaydet"

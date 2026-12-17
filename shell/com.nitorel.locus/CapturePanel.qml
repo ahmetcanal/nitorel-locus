@@ -4,6 +4,8 @@ import Quickshell.Io
 
 Column {
     id: panel
+
+    required property LocusTheme theme
     signal backRequested()
     signal saved()
     property bool saving: false
@@ -47,7 +49,7 @@ Column {
 
         command: [
             "bash", "-c",
-            'exec "$HOME/nitorel-locus/bridge/locus-mcp" capture'
+            'exec "locus-mcp" capture'
         ]
 
         stdinEnabled: true
@@ -142,14 +144,14 @@ Column {
 
             Text {
                 text: "Nitorel Dump"
-                color: "#F3EFE6"
+                color: panel.theme.foreground
                 font.family: "Fraunces"
-                font.pixelSize: 28
+                font.pixelSize: 24
             }
 
             Text {
                 text: "Capture thoughts."
-                color: "#B4B9C4"
+                color: panel.theme.muted
                 font.pixelSize: 13
             }
         }
@@ -157,31 +159,26 @@ Column {
 
     Text {
         text: "Aklında ne var?"
-        color: "#F3EFE6"
+        color: panel.theme.foreground
         font.pixelSize: 20
     }
 
     ScrollView {
         width: parent.width
-        height: 200
+        height: 220
         clip: true
 
-        TextArea {
+        LocusTextArea {
+            theme: panel.theme
             id: editor
             readOnly: panel.saving || panel.operationId !== ""
-            color: "#F3EFE6"
+            color: panel.theme.foreground
             placeholderText: "Aklındakini yaz..."
-            placeholderTextColor: "#B4B9C4"
+            placeholderTextColor: panel.theme.muted
             font.pixelSize: 16
             wrapMode: TextEdit.Wrap
             padding: 16
 
-            background: Rectangle {
-                color: "#171D29"
-                radius: 12
-                border.width: 1
-                border.color: "#F2C48D"
-            }
 
             onTextChanged: {
                 if (length > 2000)
@@ -206,7 +203,7 @@ Column {
 
     Text {
         text: editor.length + " / 2000"
-        color: "#B4B9C4"
+        color: panel.theme.muted
         font.pixelSize: 12
     }
 
@@ -215,20 +212,24 @@ Column {
         wrapMode: Text.WordWrap
         text: panel.statusMessage ||
             "Nitorel Dump · Ctrl + Enter ile kaydet"
-        color: "#F2C48D"
+        color: panel.statusMessage
+            ? panel.theme.warning : panel.theme.muted
         font.pixelSize: 12
     }
 
     Row {
         spacing: 12
 
-        Button {
+        LocusButton {
+            theme: panel.theme
             text: "Geri dön"
             enabled: !panel.saving
             onClicked: panel.backRequested()
         }
 
-        Button {
+        LocusButton {
+            theme: panel.theme
+            variant: "primary"
             text: panel.saving ? "Kaydediliyor..." :
                 panel.operationId !== "" ? "Tekrar dene" : "Kaydet"
             enabled: !panel.saving &&

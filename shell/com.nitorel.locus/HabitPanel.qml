@@ -6,6 +6,8 @@ import Quickshell.Io
 Column {
     id: panel
 
+    required property LocusTheme theme
+
     signal backRequested()
 
     property string accountSubject: ""
@@ -130,7 +132,7 @@ Column {
 
         command: [
             "bash", "-c",
-            'exec "$HOME/nitorel-locus/bridge/locus-mcp" "$1"',
+            'exec "locus-mcp" "$1"',
             "locus", requestCommand
         ]
 
@@ -218,14 +220,14 @@ Column {
         Column {
             Text {
                 text: "Nitorel Habit"
-                color: "#F3EFE6"
-                font.pixelSize: 22
-                font.bold: true
+                color: panel.theme.foreground
+                font.pixelSize: 24
+                font.weight: Font.DemiBold
             }
 
             Text {
                 text: Qt.formatDate(new Date(), "dd MMMM yyyy")
-                color: "#B4B9C4"
+                color: panel.theme.muted
                 font.pixelSize: 12
             }
         }
@@ -233,27 +235,37 @@ Column {
 
     Text {
         text: panel.completed + " / " + panel.habits.length
-        color: "#86D0C6"
-        font.pixelSize: 28
-        font.bold: true
+        color: panel.theme.success
+        font.pixelSize: 24
+        font.weight: Font.DemiBold
     }
 
-    ProgressBar {
+    Rectangle {
         width: parent.width
-        from: 0
-        to: Math.max(1, panel.habits.length)
-        value: panel.completed
+        height: 6
+        radius: 3
+        color: panel.theme.elevated
+
+        Rectangle {
+            height: parent.height
+            width: parent.width * Math.min(1,
+                panel.completed / Math.max(1, panel.habits.length))
+            radius: 3
+            color: panel.theme.accent
+        }
     }
 
     ScrollView {
-        width: parent.width
+        id: habitScroll
+        width: panel.width
         height: Math.min(300, habitRows.implicitHeight)
         clip: true
         contentWidth: availableWidth
+        contentHeight: habitRows.implicitHeight
 
         Column {
             id: habitRows
-            width: panel.width
+            width: habitScroll.availableWidth
             spacing: 6
 
             Repeater {
@@ -266,7 +278,7 @@ Column {
                     width: habitRows.width
                     height: 58
                     radius: 10
-                    color: "#171D29"
+                    color: panel.theme.surface
 
                     Row {
                         anchors.fill: parent
@@ -283,7 +295,7 @@ Column {
                                 + " / "
                                 + habitRow.modelData.target
                                 + (habitRow.modelData.duration ? " min" : "")
-                            color: "#F3EFE6"
+                            color: panel.theme.foreground
                             elide: Text.ElideRight
                             font.pixelSize: 13
                         }
@@ -293,7 +305,9 @@ Column {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 4
 
-                            Button {
+                            LocusButton {
+                                theme: panel.theme
+                                implicitWidth: 40
                                 text: "−"
                                 enabled: !panel.saving &&
                                     !panel.pending &&
@@ -304,7 +318,10 @@ Column {
                                 )
                             }
 
-                            Button {
+                            LocusButton {
+                                theme: panel.theme
+                                implicitWidth: habitRow.modelData.duration ? 100 : 40
+                                variant: "primary"
                                 text: habitRow.modelData.duration
                                     ? "Log time" : "+"
 
@@ -359,7 +376,7 @@ Column {
     Text {
         width: parent.width
         text: panel.statusMessage
-        color: "#B4B9C4"
+        color: panel.theme.muted
         wrapMode: Text.WordWrap
         font.pixelSize: 12
     }
@@ -367,14 +384,17 @@ Column {
     Row {
         spacing: 8
 
-        Button {
+        LocusButton {
+            theme: panel.theme
             text: "Back"
             enabled: !panel.saving
             onClicked: panel.backRequested()
         }
 
-        Button {
+        LocusButton {
+            theme: panel.theme
             id: refreshButton
+            variant: "primary"
             text: panel.pending ? "Retry" : "Refresh"
             enabled: !panel.saving
 

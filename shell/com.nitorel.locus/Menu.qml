@@ -9,6 +9,17 @@ import qs.Commons
 Item {
     id: root
 
+    LocusTheme {
+        id: locusTheme
+    }
+
+    function showSettings() {
+        panelMode = "settings"
+        Qt.callLater(function() {
+            settingsPanel.forceActiveFocus()
+        })
+    }
+
     property var shell: null
     property var manifest: null
     property string omarchyPath: ""
@@ -58,12 +69,12 @@ Item {
         })
     }
 
-    readonly property color ink: "#0A0D14"
-    readonly property color surface: "#171D29"
-    readonly property color paper: "#F3EFE6"
-    readonly property color accent: "#B8A3FF"
-    readonly property color muted: "#B4B9C4"
-    readonly property color outline: "#302A45"
+    readonly property color ink: locusTheme.background
+    readonly property color surface: locusTheme.surface
+    readonly property color paper: locusTheme.foreground
+    readonly property color accent: locusTheme.accent
+    readonly property color muted: locusTheme.muted
+    readonly property color outline: locusTheme.outline
 
     property var entries: []
     property string catalogState: "loading"
@@ -80,7 +91,7 @@ Item {
 
         command: [
             "bash", "-c",
-            'exec "$HOME/nitorel-locus/bridge/locus-catalog"'
+            'exec "locus-catalog"'
         ]
 
         stdout: StdioCollector {
@@ -315,11 +326,13 @@ Item {
                         ? dayPanel.implicitHeight
                         : root.panelMode === "knowledge-search"
                         ? knowledgePanel.implicitHeight
+                        : root.panelMode === "settings"
+                        ? settingsPanel.implicitHeight
                         : content.implicitHeight) + 48,
                     parent.height - 32
                 )
 
-                radius: 24
+                radius: locusTheme.radiusLarge
                 color: root.ink
                 border.width: 1
                 border.color: root.outline
@@ -329,6 +342,8 @@ Item {
                 }
 
                 CapturePanel {
+
+                    theme: locusTheme
                     id: capturePanel
                     accountSubject: accountProfile.sessionState === "verified"
                         ? accountProfile.accountSubject : ""
@@ -342,6 +357,8 @@ Item {
                 }
 
                 MarksPanel {
+
+                    theme: locusTheme
                     id: marksPanel
                     accountSubject:
                         accountProfile.sessionState === "verified"
@@ -359,6 +376,8 @@ Item {
                 }
 
                 HabitPanel {
+
+                    theme: locusTheme
                     id: habitPanel
                     accountSubject:
                         accountProfile.sessionState === "verified"
@@ -375,6 +394,8 @@ Item {
                 }
 
                 DayPanel {
+
+                    theme: locusTheme
                     id: dayPanel
                     accountSubject:
                         accountProfile.sessionState === "verified"
@@ -391,6 +412,8 @@ Item {
                 }
 
                 SearchPanel {
+
+                    theme: locusTheme
                     id: knowledgePanel
 
                     accountSubject:
@@ -414,6 +437,21 @@ Item {
                         root.close()
                         Util.execDetached("locus-launch " + source)
                     }
+                }
+
+                SettingsPanel {
+                    id: settingsPanel
+                    theme: locusTheme
+
+                    visible: root.opened &&
+                        root.panelMode === "settings"
+
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 24
+
+                    onBackRequested: root.showLauncher()
                 }
 
                 Column {
@@ -462,6 +500,8 @@ Item {
 
                         Profile {
                             id: accountProfile
+                            theme: locusTheme
+                            onSettingsRequested: root.showSettings()
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             width: Math.min(240, parent.width * 0.42)
@@ -469,7 +509,8 @@ Item {
                         }
                     }
 
-                    TextField {
+                    LocusTextField {
+                        theme: locusTheme
                         id: search
 
                         width: parent.width
@@ -605,18 +646,18 @@ Keys.onDownPressed: root.moveSelection(0, 1)
                                                 )
 
                                                 height: section.modelData ===
-                                                    "APPLICATIONS" ? 100 : 76
+                                                    "APPLICATIONS" ? 88 : 72
 
                                                 radius: 12
 
                                                 color: resultIndex >= 0 && root.selected === resultIndex
-                                                    ? root.outline : root.surface
+                                                    ? locusTheme.selection : root.surface
 
                                                 border.width: 1
 
                                                 border.color:
                                                     resultIndex >= 0 && root.selected === resultIndex
-                                                    ? modelData.color
+                                                    ? locusTheme.accent
                                                     : "transparent"
 
                                                 Column {
@@ -663,7 +704,7 @@ Keys.onDownPressed: root.moveSelection(0, 1)
                                                         tile.modelData.shortcut !== ""
 
                                                     text: tile.modelData.shortcut
-                                                    color: tile.modelData.color
+                                                    color: root.accent
                                                     font.pixelSize: 11
                                                 }
 

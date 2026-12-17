@@ -6,6 +6,8 @@ import Quickshell.Io
 Column {
     id: panel
 
+    required property LocusTheme theme
+
     signal backRequested()
 
     property string accountSubject: ""
@@ -160,7 +162,7 @@ Column {
 
         command: [
             "bash", "-c",
-            'exec "$HOME/nitorel-locus/bridge/locus-mcp" "$1"',
+            'exec "locus-mcp" "$1"',
             "locus", requestCommand
         ]
 
@@ -253,14 +255,14 @@ Column {
         Column {
             Text {
                 text: "Nitorel Day"
-                color: "#F3EFE6"
-                font.pixelSize: 22
-                font.bold: true
+                color: panel.theme.foreground
+                font.pixelSize: 24
+                font.weight: Font.DemiBold
             }
 
             Text {
                 text: panel.today()
-                color: "#B4B9C4"
+                color: panel.theme.muted
                 font.pixelSize: 12
             }
         }
@@ -275,22 +277,23 @@ Column {
                     (panel.moreEntries ? "+" : "") +
                     " entries today"
 
-        color: "#B4B9C4"
+        color: panel.theme.muted
         font.pixelSize: 13
     }
 
     ScrollView {
         width: parent.width
-        height: panel.draftHidden ? 0 : 160
+        height: panel.draftHidden ? 0 : 200
         visible: !panel.draftHidden
         clip: true
 
-        TextArea {
+        LocusTextArea {
+            theme: panel.theme
             id: editor
 
             placeholderText: "How was your day?"
             wrapMode: TextEdit.Wrap
-            color: "#F3EFE6"
+            color: panel.theme.foreground
 
             readOnly: panel.locked ||
                 !panel.accountSubject ||
@@ -303,18 +306,13 @@ Column {
                     panel.bindDraft()
             }
 
-            background: Rectangle {
-                color: "#171D29"
-                radius: 10
-                border.color: "#302A45"
-            }
         }
     }
 
     Text {
         visible: !panel.draftHidden
         text: "Mood · optional"
-        color: "#B4B9C4"
+        color: panel.theme.muted
         font.pixelSize: 12
     }
 
@@ -334,10 +332,12 @@ Column {
                 { key: "isik", label: "Işık" }
             ]
 
-            delegate: Button {
+            delegate: LocusButton {
+                theme: panel.theme
                 required property var modelData
 
                 width: (panel.width - 12) / 3
+                height: 48
                 text: modelData.label
                 checkable: true
                 checked: panel.mood === modelData.key
@@ -359,7 +359,7 @@ Column {
     Text {
         width: parent.width
         text: panel.statusMessage
-        color: "#B4B9C4"
+        color: panel.theme.muted
         wrapMode: Text.WordWrap
         font.pixelSize: 12
     }
@@ -367,13 +367,16 @@ Column {
     Row {
         spacing: 8
 
-        Button {
+        LocusButton {
+            theme: panel.theme
             text: "Back"
             enabled: !panel.saving
             onClicked: panel.backRequested()
         }
 
-        Button {
+        LocusButton {
+            theme: panel.theme
+            variant: "ghost"
             text: "Clear"
             enabled: !panel.saving &&
                 (!!editor.text || !!panel.mood || !!panel.pending)
@@ -381,7 +384,9 @@ Column {
             onClicked: discardDialog.open()
         }
 
-        Button {
+        LocusButton {
+            theme: panel.theme
+            variant: "primary"
             text: panel.pending ? "Retry" : "Save entry"
 
             enabled: !panel.saving &&
@@ -404,7 +409,7 @@ Column {
         contentItem: Text {
             width: 280
             wrapMode: Text.WordWrap
-            color: "#F3EFE6"
+            color: panel.theme.foreground
             text: "The local draft will be cleared. "
                 + "An unconfirmed save may already exist on the server."
         }

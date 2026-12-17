@@ -1,0 +1,18 @@
+pkgbase = nitorel-locus
+	pkgdesc = Personal knowledge workspace for Omarchy
+	pkgver = 0.1.0
+	pkgrel = 4
+	url = https://github.com/chaoticbrainst-stack/nitorel-locus
+	arch = any
+	license = MIT
+	depends = bash
+	depends = python
+	depends = quickshell
+	depends = libsecret
+	depends = jq
+	depends = hyprland
+	depends = glib2
+	depends = xdg-utils
+	options = !strip
+
+pkgname = nitorel-locus

@@ -5,6 +5,10 @@ import Quickshell.Io
 Item {
     id: profile
 
+    required property LocusTheme theme
+
+    signal settingsRequested()
+
     property bool active: false
     property string sessionState: "checking"
     property string accountName: ""
@@ -23,7 +27,7 @@ Item {
         accountName = ""
         auth.command = [
             "bash", "-c",
-            'exec "$HOME/nitorel-locus/bridge/locus-auth" "$1"',
+            'exec "locus-auth" "$1"',
             "locus-auth", command
         ]
         auth.running = true
@@ -77,8 +81,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: 12
-        color: "#171D29"
-        border.color: "#302A45"
+        color: profile.theme.surface
+        border.color: profile.theme.outline
 
         Row {
             anchors.fill: parent
@@ -91,7 +95,7 @@ Item {
                 radius: 4
                 anchors.verticalCenter: parent.verticalCenter
                 color: profile.sessionState === "verified"
-                    ? "#86D0C6" : "#F2C48D"
+                    ? profile.theme.success : profile.theme.warning
             }
 
             Column {
@@ -102,13 +106,13 @@ Item {
                 Text {
                     width: parent.width
                     elide: Text.ElideRight
-                    color: "#F3EFE6"
+                    color: profile.theme.foreground
                     font.pixelSize: 13
                     text: profile.accountName || "Nitorel Account"
                 }
 
                 Text {
-                    color: "#B4B9C4"
+                    color: profile.theme.muted
                     font.pixelSize: 11
 
                     text: {
@@ -134,6 +138,13 @@ Item {
 
     Menu {
         id: accountMenu
+
+        MenuItem {
+            text: "Settings"
+            onTriggered: profile.settingsRequested()
+        }
+
+        MenuSeparator {}
 
         MenuItem {
             text: "Verify session"
@@ -175,7 +186,7 @@ Item {
         contentItem: Text {
             text: "Local credentials will be removed. Server-side token revocation is not guaranteed."
             wrapMode: Text.WordWrap
-            color: "#F3EFE6"
+            color: profile.theme.foreground
         }
 
         onAccepted: profile.run("discard-session")

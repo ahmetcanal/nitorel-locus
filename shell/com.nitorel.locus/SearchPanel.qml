@@ -1,10 +1,11 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls
 import Quickshell.Io
 
 Column {
     id: panel
+
+    required property LocusTheme theme
 
     signal backRequested()
     signal openRequested(string source)
@@ -94,7 +95,7 @@ Column {
 
         command: [
             "bash", "-c",
-            'exec "$HOME/nitorel-locus/bridge/locus-mcp" knowledge-search'
+            'exec "locus-mcp" knowledge-search'
         ]
 
         stdinEnabled: false
@@ -160,18 +161,19 @@ Column {
 
     Text {
         text: "Knowledge Search"
-        color: "#F3EFE6"
+        color: panel.theme.foreground
         font.pixelSize: 24
-        font.bold: true
+        font.weight: Font.DemiBold
     }
 
     Text {
         text: "Dump · Marks · Day"
-        color: "#B4B9C4"
+        color: panel.theme.muted
         font.pixelSize: 12
     }
 
-    TextField {
+    LocusTextField {
+        theme: panel.theme
         id: queryField
 
         width: parent.width
@@ -179,13 +181,8 @@ Column {
         maximumLength: 200
         enabled: !panel.saving && !!panel.accountSubject
 
-        color: "#F3EFE6"
+        color: panel.theme.foreground
 
-        background: Rectangle {
-            radius: 10
-            color: "#171D29"
-            border.color: "#302A45"
-        }
 
         onTextEdited: {
             panel.results = []
@@ -211,7 +208,8 @@ Column {
                 { key: "day", label: "Day" }
             ]
 
-            delegate: Button {
+            delegate: LocusButton {
+                theme: panel.theme
                 required property var modelData
 
                 text: modelData.label
@@ -233,7 +231,7 @@ Column {
     Text {
         width: parent.width
         text: panel.statusMessage
-        color: "#B4B9C4"
+        color: panel.theme.muted
         font.pixelSize: 12
         wrapMode: Text.WordWrap
     }
@@ -251,7 +249,7 @@ Column {
         }).join("  ·  ")
 
         visible: text.length > 0
-        color: "#B4B9C4"
+        color: panel.theme.muted
         font.pixelSize: 11
         wrapMode: Text.WordWrap
     }
@@ -274,9 +272,9 @@ Column {
             width: resultList.width
             height: 24
             text: section.toUpperCase()
-            color: "#B8A3FF"
+            color: panel.theme.accent
             font.pixelSize: 12
-            font.bold: true
+            font.weight: Font.DemiBold
         }
 
         delegate: Rectangle {
@@ -286,11 +284,14 @@ Column {
             required property int index
 
             width: resultList.width
-            height: 82
-            radius: 10
+            height: 72
+            radius: panel.theme.radiusMedium
+            border.width: 1
+            border.color: panel.selected === index
+                ? panel.theme.accent : panel.theme.outline
 
             color: panel.selected === index
-                ? "#302A45" : "#171D29"
+                ? panel.theme.selection : panel.theme.surface
 
             Column {
                 anchors.fill: parent
@@ -301,17 +302,20 @@ Column {
                     width: parent.width
                     text: resultRow.modelData.title
                     textFormat: Text.PlainText
-                    color: "#F3EFE6"
-                    font.bold: true
+                    color: panel.theme.foreground
+                    font.weight: Font.DemiBold
                     font.pixelSize: 14
                     elide: Text.ElideRight
                 }
 
                 Text {
                     width: parent.width
-                    text: resultRow.modelData.excerpt
+                    visible: text.length > 0
+                    text: resultRow.modelData.excerpt ===
+                        resultRow.modelData.title
+                        ? "" : resultRow.modelData.excerpt
                     textFormat: Text.PlainText
-                    color: "#B4B9C4"
+                    color: panel.theme.muted
                     font.pixelSize: 12
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
@@ -332,13 +336,16 @@ Column {
     Row {
         spacing: 8
 
-        Button {
+        LocusButton {
+            theme: panel.theme
             text: "Back"
             enabled: !panel.saving
             onClicked: panel.backRequested()
         }
 
-        Button {
+        LocusButton {
+            theme: panel.theme
+            variant: "primary"
             text: "Search"
             enabled: !panel.saving &&
                 !!panel.accountSubject &&
@@ -347,7 +354,8 @@ Column {
             onClicked: panel.search()
         }
 
-        Button {
+        LocusButton {
+            theme: panel.theme
             text: "Open source app"
             enabled: !panel.saving && panel.selected >= 0
 
