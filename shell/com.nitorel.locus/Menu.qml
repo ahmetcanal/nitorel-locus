@@ -44,6 +44,13 @@ Item {
         })
     }
 
+    function showKnowledgeSearch() {
+        panelMode = "knowledge-search"
+        Qt.callLater(function() {
+            knowledgePanel.focusEditor()
+        })
+    }
+
     function showLauncher() {
         panelMode = "launcher"
         Qt.callLater(function() {
@@ -220,7 +227,7 @@ Item {
 
     function close() {
         if (capturePanel.saving || marksPanel.saving ||
-            habitPanel.saving || dayPanel.saving)
+            habitPanel.saving || dayPanel.saving || knowledgePanel.saving)
             return
         opened = false
     }
@@ -252,6 +259,11 @@ Item {
 
         if (results[index].action === "day-panel") {
             showDay()
+            return
+        }
+
+        if (results[index].action === "knowledge-search") {
+            showKnowledgeSearch()
             return
         }
 
@@ -301,6 +313,8 @@ Item {
                         ? habitPanel.implicitHeight
                         : root.panelMode === "day"
                         ? dayPanel.implicitHeight
+                        : root.panelMode === "knowledge-search"
+                        ? knowledgePanel.implicitHeight
                         : content.implicitHeight) + 48,
                     parent.height - 32
                 )
@@ -374,6 +388,32 @@ Item {
                     anchors.margins: 24
 
                     onBackRequested: root.showLauncher()
+                }
+
+                SearchPanel {
+                    id: knowledgePanel
+
+                    accountSubject:
+                        accountProfile.sessionState === "verified"
+                        ? accountProfile.accountSubject : ""
+
+                    visible: root.opened &&
+                        root.panelMode === "knowledge-search"
+
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 24
+
+                    onBackRequested: root.showLauncher()
+
+                    onOpenRequested: function(source) {
+                        if (["dump", "marks", "day"].indexOf(source) < 0)
+                            return
+
+                        root.close()
+                        Util.execDetached("locus-launch " + source)
+                    }
                 }
 
                 Column {

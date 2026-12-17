@@ -26,7 +26,7 @@ for app in apps:
     if app.get("launcher_visible", True) is False:
         continue
     action = app["action"]
-    if action not in {"launch", "capture", "save-mark", "habit-panel", "day-panel"}:
+    if action not in {"launch", "capture", "save-mark", "habit-panel", "day-panel", "knowledge-search"}:
         raise ValueError("Invalid application action")
     entries.append({
         "id": app["id"],

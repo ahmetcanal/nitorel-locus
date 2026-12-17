@@ -108,5 +108,15 @@
       "https://day.nitorel.com/today"
     ],
     "action": "day-panel"
+  },
+  {
+    "id": "knowledge-search",
+    "name": "Knowledge Search",
+    "icon": "locus",
+    "description": "Search notes, bookmarks and journal entries",
+    "argv": [
+      "nitorel-web"
+    ],
+    "action": "knowledge-search"
   }
 ]
