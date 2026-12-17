@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Güvenlik · Nitorel Locus</title>
+<meta name="description" content="Nitorel Locus güvenlik mimarisi: QML token izolasyonu, OAuth 2.0 PKCE, libsecret anahtarlık, idempotent MCP yazımları ve güvenlik açığı bildirimi." />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="author" content="Ahmet Canal · Nitorel" />
+<meta name="theme-color" content="#0a0d14" />
+<link rel="canonical" href="https://locus.nitorel.com/guvenlik" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" href="/img/nitorel-locus.png" type="image/png" sizes="512x512" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Nitorel Locus" />
+<meta property="og:locale" content="tr_TR" />
+<meta property="og:url" content="https://locus.nitorel.com/guvenlik" />
+<meta property="og:title" content="Güvenlik · Nitorel Locus" />
+<meta property="og:description" content="Nitorel Locus güvenlik sınırları, OAuth PKCE/libsecret mimarisi ve sorumlu güvenlik bildirimi." />
+<meta property="og:image" content="https://locus.nitorel.com/og-image.png" />
+<link rel="stylesheet" href="/subpage.css" />
+<link rel="stylesheet" href="/nitorel-footer.css" />
+</head>
+<body>
+<div class="sp-hd-wrap">
+  <header class="sp-hd">
+    <a class="sp-brand" href="/" aria-label="Nitorel Locus ana sayfa">
+      <img src="/img/nitorel-locus.png" alt="" width="34" height="34" />
+      <span class="sp-wordmark">nitorel<b>locus</b></span>
+    </a>
+    <nav class="sp-nav" aria-label="Belge gezintisi">
+      <a href="/">Ana sayfa</a>
+      <a href="/gizlilik">Gizlilik</a>
+      <a href="/kullanim-sartlari">Koşullar</a>
+      <a href="/cerez-politikasi">Çerezler</a>
+      <a href="/guvenlik" aria-current="page">Güvenlik</a>
+      <a href="/lisans">Lisans</a>
+    </nav>
+  </header>
+</div>
+
+<main class="sp-main">
+  <nav class="sp-crumb" aria-label="Konum">
+    <a href="/">Nitorel Locus</a>
+    <span aria-hidden="true">/</span>
+    <span>Güvenlik</span>
+  </nav>
+
+  <header class="sp-hero">
+    <span class="sp-eyebrow">Güvenlik Mimarisi</span>
+    <h1>Güvenlik</h1>
+    <p class="sp-lead">Nitorel Locus, arayüz katmanı ile kimlik/MCP katmanını birbirinden ayırarak masaüstü komuta merkezinin saldırı yüzeyini en küçük sınırda tutar.</p>
+    <div class="sp-meta">
+      <span>İletişim: hello@ahmetcanal.com</span>
+      <span>RFC 9116: /.well-known/security.txt</span>
+    </div>
+  </header>
+
+  <section class="sp-summary" aria-label="Özet">
+    <h2>Temel Güvenlik Sınırları</h2>
+    <ul>
+      <li><strong>QML token izolasyonu:</strong> Erişim ve yenileme belirteçleri Quickshell QML arayüzüne hiçbir zaman verilmez.</li>
+      <li><strong>OAuth 2.0 PKCE + libsecret:</strong> Kimlik bilgileri sistem anahtarlığında saklanır; oturum yenileme kilitli biçimde yürütülür.</li>
+      <li><strong>Çalıştırılabilir tema kancası yok:</strong> Omarchy teması saf <code>colors.toml</code> dosyasıdır.</li>
+      <li><strong>Hesap ve işlem doğrulaması:</strong> Tüm MCP yazımları sabit <code>operation_id</code> ve <code>subject</code> eşleşmesiyle yürütülür; hesap değişiminde bekleyen taslak başka hesaba gönderilmez.</li>
+    </ul>
+  </section>
+
+  <div class="sp-doc">
+    <section class="sp-sec">
+      <h2>Güvenlik açığı bildirimi</h2>
+      <p>Nitorel Locus içinde bir güvenlik zafiyeti tespit edersen, herkese açık bir issue açmak yerine doğrudan <a href="https://github.com/chaoticbrainst-stack/nitorel-locus/security/advisories/new" target="_blank" rel="noopener">GitHub Security Advisory</a> üzerinden veya <a href="mailto:hello@ahmetcanal.com">hello@ahmetcanal.com</a> adresinden bize ulaşabilirsin.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="nf" id="nf" data-seen="true" style="--nf-brand:#8eb4ff;--nf-chars:12">
+  <div class="nf-shell">
+    <div class="nf-bottom">
+      <small>© <span id="nf-year">2026</span> Nitorel · nitorellocus açık kaynak PKM komuta merkezidir.</small>
+      <nav class="nf-legal" aria-label="Yasal">
+        <a href="/gizlilik">Gizlilik</a>
+        <a href="/cerez-politikasi">Çerezler</a>
+        <a href="/kullanim-sartlari">Koşullar</a>
+        <a href="/guvenlik">Güvenlik</a>
+        <a href="/lisans">Lisans</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+<script>document.getElementById("nf-year").textContent=new Date().getFullYear();</script>
+</body>
+</html>

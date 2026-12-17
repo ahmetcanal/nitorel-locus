@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gizlilik Politikası · Nitorel Locus</title>
+<meta name="description" content="Nitorel Locus masaüstü komuta merkezi ve locus.nitorel.com web sitesinde hangi verilerin yerelde kaldığı, OAuth PKCE/libsecret depolaması ve ağ şeffaflığı." />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="author" content="Ahmet Canal · Nitorel" />
+<meta name="theme-color" content="#0a0d14" />
+<link rel="canonical" href="https://locus.nitorel.com/gizlilik" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" href="/img/nitorel-locus.png" type="image/png" sizes="512x512" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Nitorel Locus" />
+<meta property="og:locale" content="tr_TR" />
+<meta property="og:url" content="https://locus.nitorel.com/gizlilik" />
+<meta property="og:title" content="Gizlilik Politikası · Nitorel Locus" />
+<meta property="og:description" content="Nitorel Locus'ta tema ve çalışma alanları tamamen yerelde çalışır; OAuth belirteçleri sistem anahtarlığında saklanır ve QML arayüzüne sızmaz." />
+<meta property="og:image" content="https://locus.nitorel.com/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Gizlilik Politikası · Nitorel Locus" />
+<meta name="twitter:description" content="Nitorel Locus ve locus.nitorel.com için şeffaf gizlilik ve ağ davranışı politikası." />
+<meta name="twitter:image" content="https://locus.nitorel.com/og-image.png" />
+<link rel="stylesheet" href="/subpage.css" />
+<link rel="stylesheet" href="/nitorel-footer.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://locus.nitorel.com/gizlilik#webpage",
+      "url": "https://locus.nitorel.com/gizlilik",
+      "name": "Gizlilik Politikası · Nitorel Locus",
+      "description": "Nitorel Locus masaüstü komuta merkezi ve locus.nitorel.com web sitesinde veri işleme ve ağ şeffaflığı politikası.",
+      "inLanguage": "tr-TR",
+      "dateModified": "2026-12-17",
+      "isPartOf": { "@id": "https://locus.nitorel.com/#website" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Nitorel Locus", "item": "https://locus.nitorel.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Gizlilik Politikası", "item": "https://locus.nitorel.com/gizlilik" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="sp-hd-wrap">
+  <header class="sp-hd">
+    <a class="sp-brand" href="/" aria-label="Nitorel Locus ana sayfa">
+      <img src="/img/nitorel-locus.png" alt="" width="34" height="34" />
+      <span class="sp-wordmark">nitorel<b>locus</b></span>
+    </a>
+    <nav class="sp-nav" aria-label="Belge gezintisi">
+      <a href="/">Ana sayfa</a>
+      <a href="/gizlilik" aria-current="page">Gizlilik</a>
+      <a href="/kullanim-sartlari">Koşullar</a>
+      <a href="/cerez-politikasi">Çerezler</a>
+      <a href="/guvenlik">Güvenlik</a>
+      <a href="/lisans">Lisans</a>
+    </nav>
+  </header>
+</div>
+
+<main class="sp-main">
+  <nav class="sp-crumb" aria-label="Konum">
+    <a href="/">Nitorel Locus</a>
+    <span aria-hidden="true">/</span>
+    <span>Gizlilik Politikası</span>
+  </nav>
+
+  <header class="sp-hero">
+    <span class="sp-eyebrow">Gizlilik ve Şeffaflık</span>
+    <h1>Gizlilik Politikası</h1>
+    <p class="sp-lead">Bu sayfa hem <strong>locus.nitorel.com</strong> tanıtım sitesinin hem de <strong>Nitorel Locus</strong> Omarchy/Hyprland komuta merkezinin hangi verileri yerelde tuttuğunu ve ne zaman ağ isteği yaptığını açıklar.</p>
+    <div class="sp-meta">
+      <span>Veri Sorumlusu: Ahmet Canal (Nitorel)</span>
+      <span>İletişim: hello@ahmetcanal.com</span>
+      <span>Son güncelleme: 17 Aralık 2026</span>
+    </div>
+  </header>
+
+  <section class="sp-summary" aria-label="Özet">
+    <h2>Kısa Özet</h2>
+    <ul>
+      <li><strong>Hesap şartı yok:</strong> Omarchy v4 teması, 5 duvar kâğıdı, Hyprland çalışma alanları ve yerel başlatıcı hesap olmadan çalışır.</li>
+      <li><strong>Sistem anahtarlığı (libsecret):</strong> İsteğe bağlı OAuth 2.0 PKCE oturum belirteçleri yalnızca yerel sistem anahtarlığında saklanır; QML arayüzüne hiç açık edilmez.</li>
+      <li><strong>Telemetri ve izleme yok:</strong> Nitorel Locus kullanım analitiği, çökme bildirimi veya reklam verisi toplamaz.</li>
+      <li><strong>locus.nitorel.com'da takip çerezi yok:</strong> Tanıtım sitesi Google Fonts veya üçüncü taraf izleyici barındırmaz.</li>
+    </ul>
+  </section>
+
+  <div class="sp-doc">
+    <section class="sp-sec">
+      <h2>1. Kapsam</h2>
+      <p>Bu politika iki yüzeyi kapsar: (a) <code>https://locus.nitorel.com</code> statik tanıtım sitesi ve (b) açık kaynak <strong>Nitorel Locus</strong> masaüstü eklentisi/teması. İsteğe bağlı olarak bağlandığın Nitorel web hizmetleri (Dump, Marks, Habit, Day ve Profil) için ayrıca <a href="https://nitorel.com/gizlilik" target="_blank" rel="noopener">nitorel.com/gizlilik</a> ve <a href="https://nitorel.com/kvkk" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a> geçerlidir.</p>
+    </section>
+
+    <section class="sp-sec">
+      <h2>2. Masaüstünde yerel kalan veriler</h2>
+      <ul>
+        <li><strong>Görünüm tercihleri:</strong> <code>~/.config/nitorel-locus/settings.ini</code> içinde yalnız tema modu (sistem/açık/koyu) saklanır.</li>
+        <li><strong>OAuth belirteçleri:</strong> <code>libsecret</code> üzerinden sistem anahtarlığında şifreli tutulur; düz metin yapılandırma dosyasına veya QML katmanına aktarılmaz.</li>
+        <li><strong>Taslak koruması:</strong> Bağlantı kesintisinde Capture, Marks, Habit ve Day panellerindeki bekleyen içerik yalnız senin oturumunda ve bellek/yerel bağlamda korunur.</li>
+      </ul>
+    </section>
+
+    <section class="sp-sec">
+      <h2>3. Ağ istekleri ne zaman yapılır?</h2>
+      <div class="sp-table-wrap">
+        <table class="sp-table">
+          <thead>
+            <tr>
+              <th>Bileşen</th>
+              <th>Ne zaman?</th>
+              <th>Hedef ve amaç</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>locus-auth</strong></td>
+              <td>Yalnız sen oturum açtığında veya <code>locus-auth.timer</code> ile yenilerken</td>
+              <td>Nitorel OAuth PKCE uç noktası — oturum doğrulama ve belirteç yenileme</td>
+            </tr>
+            <tr>
+              <td><strong>locus-mcp</strong></td>
+              <td>Dump, Marks, Habit, Day veya Bilgi Araması panelinden işlem tetiklediğinde</td>
+              <td>Nitorel MCP uç noktası — seçtiğin notu kaydetme veya kendi kayıtlarında arama</td>
+            </tr>
+            <tr>
+              <td><strong>locus.nitorel.com</strong></td>
+              <td>Web sitesini ziyaret ettiğinde</td>
+              <td>Cloudflare Workers kenar günlüğü (güvenlik ve erişilebilirlik için standart HTTP üst bilgileri)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sp-sec">
+      <h2>4. İletişim ve hakların</h2>
+      <p>KVKK kapsamındaki bilgi alma, düzeltme veya silme taleplerin için <a href="mailto:hello@ahmetcanal.com">hello@ahmetcanal.com</a> adresine yazabilirsin.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="nf" id="nf" data-seen="true" style="--nf-brand:#8eb4ff;--nf-chars:12">
+  <div class="nf-shell">
+    <div class="nf-bottom">
+      <small>© <span id="nf-year">2026</span> Nitorel · nitorellocus açık kaynak PKM komuta merkezidir.</small>
+      <nav class="nf-legal" aria-label="Yasal">
+        <a href="/gizlilik">Gizlilik</a>
+        <a href="/cerez-politikasi">Çerezler</a>
+        <a href="/kullanim-sartlari">Koşullar</a>
+        <a href="/guvenlik">Güvenlik</a>
+        <a href="/lisans">Lisans</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+<script>document.getElementById("nf-year").textContent=new Date().getFullYear();</script>
+</body>
+</html>

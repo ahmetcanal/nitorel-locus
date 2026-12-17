@@ -1,0 +1,23 @@
+{
+  "name": "Nitorel Locus",
+  "short_name": "Nitorel Locus",
+  "description": "Omarchy ve Hyprland için yerel-öncelikli açık kaynak PKM komuta merkezi ve teması.",
+  "lang": "tr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0d14",
+  "theme_color": "#0a0d14",
+  "icons": [
+    {
+      "src": "/img/nitorel-locus.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

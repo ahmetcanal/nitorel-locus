@@ -1,0 +1,22 @@
+{
+  // locus.nitorel.com landing (Cloudflare Worker bundling site/public/ as modules).
+  "name": "nitorel-locus-web",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "rules": [
+    {
+      "type": "Text",
+      "globs": ["**/*.html", "**/*.svg", "**/*.css", "**/*.txt", "**/*.xml", "**/*.webmanifest", "**/*.json"],
+      "fallthrough": false
+    },
+    {
+      "type": "Data",
+      "globs": ["**/*.webp", "**/*.woff2", "**/*.ico", "**/*.png"],
+      "fallthrough": false
+    }
+  ],
+  "routes": [
+    { "pattern": "locus.nitorel.com", "custom_domain": true }
+  ],
+  "workers_dev": false
+}

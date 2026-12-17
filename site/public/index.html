@@ -1,0 +1,3011 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nitorel Locus · Düşünmek için sakin bir yer.</title>
+<meta name="description" content="Nitorel Locus, Omarchy ve Hyprland için yerel-öncelikli açık kaynak kişisel bilgi (PKM) komuta merkezi ve teması. Super+N ile Dump'a yakala, Marks'a kaydet, Habit ve Day'i yönet, tüm bilginde anında ara." />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+<meta name="author" content="Ahmet Canal · Nitorel" />
+<meta name="application-name" content="Nitorel Locus" />
+<meta name="apple-mobile-web-app-title" content="Nitorel Locus" />
+<meta name="theme-color" content="#fbf6ec" id="meta-theme-color" />
+<link rel="canonical" href="https://locus.nitorel.com/" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" href="/img/nitorel-locus.png" type="image/png" sizes="512x512" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="alternate" type="text/plain" title="LLMs.txt — AI özeti" href="https://locus.nitorel.com/llms.txt" />
+<link rel="license" href="/lisans" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Nitorel Locus" />
+<meta property="og:locale" content="tr_TR" />
+<meta property="og:url" content="https://locus.nitorel.com/" />
+<meta property="og:title" content="Nitorel Locus · Düşünmek için sakin bir yer." />
+<meta property="og:description" content="Omarchy ve Hyprland için açık kaynak PKM komuta merkezi. 6 anlamsal çalışma alanı, Quickshell arayüzü, OAuth PKCE + libsecret ve izole Nitorel MCP köprüsü." />
+<meta property="og:image" content="https://locus.nitorel.com/og-image.png" />
+<meta property="og:image:secure_url" content="https://locus.nitorel.com/og-image.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Nitorel Locus — Omarchy ve Hyprland için açık kaynak kişisel bilgi komuta merkezi." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content="https://locus.nitorel.com/" />
+<meta name="twitter:title" content="Nitorel Locus · Düşünmek için sakin bir yer." />
+<meta name="twitter:description" content="Super+N ile Dump yakalama, Marks hızlı kayıt, Habit, Day ve birleşik bilgi araması. Omarchy ve Hyprland için yerel-öncelikli PKM komuta merkezi." />
+<meta name="twitter:image" content="https://locus.nitorel.com/og-image.png" />
+<meta name="twitter:image:alt" content="Nitorel Locus kapak görseli" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://locus.nitorel.com/#website",
+      "url": "https://locus.nitorel.com/",
+      "name": "Nitorel Locus",
+      "alternateName": "nitorel.locus",
+      "description": "Omarchy ve Hyprland için yerel-öncelikli açık kaynak kişisel bilgi komuta merkezi, 6 anlamsal çalışma alanı ve saf Omarchy v4 teması.",
+      "inLanguage": "tr-TR",
+      "publisher": { "@id": "https://nitorel.com/#organization" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://nitorel.com/#organization",
+      "name": "Nitorel",
+      "url": "https://nitorel.com/",
+      "logo": "https://locus.nitorel.com/img/nitorel-locus.png",
+      "founder": { "@id": "https://ahmetcanal.com/#person" },
+      "sameAs": [
+        "https://github.com/chaoticbrainst-stack/nitorel-locus",
+        "https://www.instagram.com/nitorel.originals",
+        "https://www.youtube.com/channel/UCh9mZJpwGuGPgHSfqk3-ATQ",
+        "https://rss.com/podcasts/not-dustum/"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://ahmetcanal.com/#person",
+      "name": "Ahmet Canal",
+      "url": "https://ahmetcanal.com/"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://locus.nitorel.com/#software",
+      "name": "Nitorel Locus",
+      "alternateName": "nitorel-locus",
+      "url": "https://locus.nitorel.com/",
+      "downloadUrl": "https://locus.nitorel.com/#kurulum",
+      "applicationCategory": "ProductivityApplication",
+      "applicationSubCategory": "Personal Knowledge Management Command Center",
+      "operatingSystem": "Arch Linux, Omarchy, Hyprland (Wayland)",
+      "softwareVersion": "0.1.0-3",
+      "inLanguage": "tr-TR",
+      "isAccessibleForFree": true,
+      "license": "https://locus.nitorel.com/lisans",
+      "screenshot": "https://locus.nitorel.com/og-image.png",
+      "image": "https://locus.nitorel.com/og-image.png",
+      "codeRepository": "https://github.com/chaoticbrainst-stack/nitorel-locus",
+      "publisher": { "@id": "https://nitorel.com/#organization" },
+      "author": { "@id": "https://ahmetcanal.com/#person" },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "TRY"
+      },
+      "featureList": [
+        "Super+N ile Wayland LayerShell üzerinde anında açılan Quickshell komuta merkezi",
+        "6 anlamsal çalışma alanı (Inbox, Research, Think, Create, Review, Personal) ve canlı BarWidget",
+        "Tarayıcı açmadan Dump Hızlı Yakalama (Ctrl+Enter, operation_id ile yineleme koruması)",
+        "Marks Hızlı Kayıt (URL, başlık, not ve en fazla 20 etiket)",
+        "Birleşik Bilgi Araması (Dump, Marks ve Day kayıtları arasında kaynak filtreli arama)",
+        "Habit günlük takip paneli ve Day ruh hali destekli hızlı günlük girişi",
+        "OAuth 2.0 PKCE + sistem anahtarlığı (libsecret) + systemd kullanıcı zamanlayıcısı; token QML katmanına asla sızmaz",
+        "Çalıştırılabilir kanca içermeyen saf Omarchy v4 Night Edition colors.toml teması ve 5 duvar kâğıdı",
+        "Arch / Omarchy PKGBUILD paketlemesi ve mevcut eklentiyi koruyan locus-setup aktivasyon aracı"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://locus.nitorel.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Nitorel Locus ücretsiz ve açık kaynak mı? Hesap şart mı?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Evet, ücretsiz ve açık kaynaktır. Omarchy v4 Night Edition teması, 5 duvar kâğıdı, Hyprland çalışma alanları ve yerel uygulama başlatıcı için Nitorel hesabı gerekmez. İsteğe bağlı Nitorel OAuth oturumu yalnız Dump, Marks, Habit, Day ve Birleşik Bilgi Araması köprülerini açar."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Hangi sistemler ve masaüstü ortamları destekleniyor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nitorel Locus doğrudan Arch Linux, Omarchy ve Hyprland (Wayland) için Quickshell eklentisi, Python köprüleri ve systemd kullanıcı servisiyle tasarlanmıştır. Çalışma zamanı bağımlılıkları bash, python, quickshell, libsecret, jq, hyprland, glib2 ve xdg-utils paketleridir."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Dump, Marks, Habit, Day ve Bilgi Araması nasıl çalışır?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Super+N ile açılan komuta merkezinden seçtiğin yerel paneller, izole Python köprüsü (locus-mcp) üzerinden Nitorel MCP protokolüyle haberleşir. Her yazma işlemi benzersiz operation_id taşır; ağ veya oturum kesintisinde taslağın korunur ve tekrar denerken yinelenen kayıt oluşmaz."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Oturum belirteçlerim ve verilerim nasıl korunuyor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "OAuth 2.0 PKCE erişim ve yenileme belirteçleri sistem anahtarlığında (libsecret) saklanır ve QML arayüzüne hiçbir zaman açık edilmez. Tüm istekler stdin üzerinden izole bridge/locus-auth ve bridge/locus-mcp betikleriyle yürütülür; yeni bir ara sunucu veya üçüncü taraf telemetri yoktur."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kurulum mevcut Omarchy eklentilerime zarar verir mi?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hayır. locus-setup install komutu yalnız yönetilen sembolik bağlantıyı oluşturur; hedef konumda senin elle kurduğun bir eklenti varsa üzerine yazmaz ve uyarır. İstediğinde locus-setup uninstall ile bağlantıyı temizce kaldırabilirsin."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="nitorel-footer.css" />
+<style>
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-opsz-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-ext-opsz-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:"Inter";src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Inter";src:url(fonts/inter-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:"Outfit";src:url(fonts/outfit-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Outfit";src:url(fonts/outfit-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+
+/* ==========================================================================
+   NITOREL LOCUS — PAPER & INK × COBALT FOLDER & NIGHT EDITION LAVENDER
+   Mirrors nitorel.surf craft (#fbf6ec paper, #1b1712 ink) + Locus mascot
+   cobalt (#4b7bf5 / #8eb4ff) and Omarchy colors.toml (#0A0D14 / #B8A3FF).
+   ========================================================================== */
+:root {
+  --paper: #fbf6ec;
+  --paper-2: #f1e6d2;
+  --paper-3: #e7d9be;
+  --card: #fffdf8;
+  --card-soft: #faf3e5;
+  --ink: #1b1712;
+  --ink-soft: #544d43;
+  --ink-faint: #847a6c;
+  --dot: #d6cbb8;
+  --line: #1b1712;
+  --line-soft: rgba(27, 23, 18, 0.14);
+  --line-mid: rgba(27, 23, 18, 0.26);
+  --shadow: #1b1712;
+  --shadow-soft: rgba(27, 23, 18, 0.12);
+
+  /* Brand accents from Locus mascot + colors.toml */
+  --cobalt: #4b7bf5;
+  --cobalt-light: #8eb4ff;
+  --cobalt-wash: #dfe9ff;
+  --cobalt-deep: #244ec0;
+  --lavender: #b8a3ff;
+  --lavender-wash: #eee8ff;
+  --lavender-deep: #5a3fa8;
+  --peach: #f2c48d;
+  --peach-wash: #fcecd6;
+  --peach-deep: #a45e16;
+  --blush: #f0a9b0;
+  --blush-wash: #fce6e8;
+  --blush-deep: #9c3d48;
+  --sage: #86d0c6;
+  --sage-wash: #dff5f2;
+  --sage-deep: #1d6b62;
+
+  --hd-bg: rgba(255, 253, 248, 0.86);
+  --hd-bg-scrolled: rgba(255, 253, 248, 0.96);
+  --hd-border: #1b1712;
+
+  --display: "Fraunces", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --brand: "Outfit", "Inter", system-ui, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Locus Night Edition (colors.toml palette) */
+html[data-theme="dark"] {
+  --paper: #0a0d14;
+  --paper-2: #121722;
+  --paper-3: #1b2232;
+  --card: #171d29;
+  --card-soft: #131823;
+  --ink: #f3efe6;
+  --ink-soft: #b4b9c4;
+  --ink-faint: #858d9f;
+  --dot: #293245;
+  --line: #3b465e;
+  --line-soft: rgba(243, 239, 230, 0.12);
+  --line-mid: rgba(243, 239, 230, 0.24);
+  --shadow: #040609;
+  --shadow-soft: rgba(0, 0, 0, 0.5);
+
+  --cobalt: #8eb4ff;
+  --cobalt-light: #a8c6ff;
+  --cobalt-wash: rgba(142, 180, 255, 0.16);
+  --cobalt-deep: #94b5e8;
+  --lavender: #b8a3ff;
+  --lavender-wash: rgba(184, 163, 255, 0.17);
+  --lavender-deep: #d5c8ff;
+  --peach: #f2c48d;
+  --peach-wash: rgba(242, 196, 141, 0.15);
+  --peach-deep: #f2c48d;
+  --blush: #f0a9b0;
+  --blush-wash: rgba(240, 169, 176, 0.15);
+  --blush-deep: #f0a9b0;
+  --sage: #86d0c6;
+  --sage-wash: rgba(134, 208, 198, 0.15);
+  --sage-deep: #86d0c6;
+
+  --hd-bg: rgba(23, 29, 41, 0.84);
+  --hd-bg-scrolled: rgba(23, 29, 41, 0.96);
+  --hd-border: #3b465e;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  background: var(--paper);
+}
+body {
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--dot) 1.05px, transparent 1.3px);
+  background-size: 20px 20px;
+  color: var(--ink);
+  font: 400 1rem/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+
+/* Signature Nitorel paper-arrow cursor with cobalt dot */
+@media (pointer: fine) {
+  body {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M5 3l14 8-6 1.5L10 19z' fill='%23fbf6ec' stroke='%231b1712' stroke-width='1.7' stroke-linejoin='round'/%3E%3Ccircle cx='17.5' cy='17.5' r='2.8' fill='%234b7bf5' stroke='%231b1712' stroke-width='1.2'/%3E%3C/svg%3E") 5 3, default;
+  }
+}
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+button, input, textarea { font: inherit; color: inherit; }
+
+.shell { width: min(100% - 48px, 1140px); margin-inline: auto; }
+@media (max-width: 640px) { .shell { width: calc(100% - 28px); } }
+
+/* Typography */
+h1, h2, h3 { font-family: var(--display); font-weight: 460; letter-spacing: -0.025em; }
+.mono { font-family: var(--mono); }
+.eyebrow-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 2.5px 0 var(--shadow);
+  font: 500 0.74rem/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+.eyebrow-tag .dot-live {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--cobalt);
+  border: 1.2px solid #1b1712;
+  box-shadow: 0 0 0 0 rgba(75, 123, 245, 0.7);
+  animation: pulseDot 2.2s infinite;
+}
+@keyframes pulseDot {
+  0% { box-shadow: 0 0 0 0 rgba(75, 123, 245, 0.72); }
+  70%, 100% { box-shadow: 0 0 0 8px transparent; }
+}
+
+.section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 0.74rem/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: var(--paper-2);
+  border: 1px solid var(--line-mid);
+}
+.section-kicker i {
+  display: inline-block;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--k-tone, var(--cobalt));
+  border: 1px solid var(--line);
+}
+
+.sec-title {
+  margin-top: 16px;
+  font-size: clamp(2.2rem, 5.2vw, 3.85rem);
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  font-variation-settings: "opsz" 72;
+}
+.sec-title em {
+  font-style: italic;
+  font-weight: 420;
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+}
+.sec-title em::after {
+  content: "";
+  position: absolute;
+  left: -3px; right: -3px; bottom: 0.06em;
+  height: 0.28em;
+  border-radius: 4px;
+  background: var(--hl, var(--cobalt-light));
+  opacity: 0.72;
+  z-index: -1;
+}
+html[data-theme="dark"] .sec-title em::after { opacity: 0.34; }
+
+.sec-sub {
+  margin-top: 14px;
+  color: var(--ink-soft);
+  font-size: 1.06rem;
+  line-height: 1.65;
+  max-width: 56ch;
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  font: 600 0.74rem/1 var(--mono);
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 2px 0 var(--shadow);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Tactile Pressable Buttons */
+.btn-tactile {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border-radius: 15px;
+  border: 1.8px solid var(--line);
+  font: 600 0.98rem/1 var(--sans);
+  cursor: pointer;
+  transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease), background 0.2s;
+  user-select: none;
+}
+.btn-tactile:focus-visible { outline: 2.5px solid var(--cobalt); outline-offset: 3px; }
+
+.btn-locus {
+  background: linear-gradient(180deg, #9cc0ff 0%, #5c89f2 100%);
+  color: #101624;
+  box-shadow: 0 4.5px 0 #1b1712, inset 0 1.5px 0 rgba(255, 255, 255, 0.65);
+}
+.btn-locus:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6.5px 0 #1b1712, 0 10px 24px -8px rgba(75, 123, 245, 0.55), inset 0 1.5px 0 rgba(255, 255, 255, 0.78);
+}
+.btn-locus:active {
+  transform: translateY(3px);
+  box-shadow: 0 1.5px 0 #1b1712, inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.btn-locus::after {
+  content: "";
+  position: absolute;
+  top: -60%; left: -40%;
+  width: 55%; height: 220%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: rotate(22deg) translateX(-160%);
+  transition: transform 0.65s var(--ease);
+  pointer-events: none;
+}
+.btn-locus:hover::after { transform: rotate(22deg) translateX(360%); }
+
+.btn-paper {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--shadow);
+}
+.btn-paper:hover {
+  transform: translateY(-2px);
+  background: var(--cobalt-wash);
+  box-shadow: 0 6px 0 var(--shadow);
+}
+.btn-paper:active {
+  transform: translateY(2.5px);
+  box-shadow: 0 1.5px 0 var(--shadow);
+}
+
+.btn-ink {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 4px 0 var(--cobalt);
+}
+.btn-ink:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--cobalt); }
+.btn-ink:active { transform: translateY(2.5px); box-shadow: 0 1.5px 0 var(--cobalt); }
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s var(--ease), transform 0.75s var(--ease);
+  transition-delay: calc(var(--d, 0) * 70ms);
+}
+.reveal.in { opacity: 1; transform: none; }
+
+/* ==========================================================================
+   SHARED NITOREL HEADER (Floating Capsule + Theme Toggle)
+   ========================================================================== */
+@keyframes drop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+.hd-wrap {
+  position: fixed; top: 14px; left: 0; right: 0; z-index: 70;
+  display: flex; justify-content: center; padding-inline: 14px; pointer-events: none;
+}
+.hd-spacer { height: 84px; }
+.hd {
+  pointer-events: auto;
+  width: min(100%, 492px);
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--hd-bg);
+  border: 1.6px solid var(--hd-border);
+  border-radius: 22px;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 4px 0 var(--shadow), 0 16px 36px -18px var(--shadow-soft);
+  transition: background 0.3s, border-radius 0.4s var(--ease), box-shadow 0.25s;
+  animation: drop 0.75s var(--ease) both;
+}
+.hd[data-scrolled="true"] { background: var(--hd-bg-scrolled); }
+.hd[data-open="true"] {
+  background: var(--card);
+  border-radius: 24px;
+  box-shadow: 0 6px 0 var(--shadow), 0 28px 60px -20px rgba(27, 23, 18, 0.35);
+}
+.hd-bar {
+  display: flex; align-items: center; gap: 6px;
+  height: 56px; padding: 0 8px 0 12px;
+}
+.hd-brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; margin-right: auto; }
+.hd-brand img { width: 38px; height: 38px; flex: none; object-fit: contain; transition: transform 0.5s var(--spring); }
+.hd-brand:hover img { transform: translateY(-3px) rotate(-6deg); }
+.wordmark { font: 550 1.44rem/1 var(--brand); letter-spacing: -0.03em; color: var(--ink); white-space: nowrap; }
+.wordmark b { font-weight: 700; color: var(--cobalt-deep); }
+.hd a:focus-visible, .hd button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+.hd-icon, .hd-burger {
+  position: relative;
+  display: inline-grid; place-items: center;
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.15s;
+}
+.hd-icon:hover, .hd-burger:hover {
+  color: var(--ink);
+  background: var(--paper-2);
+  border-color: var(--line-mid);
+}
+.hd-icon:active, .hd-burger:active { transform: scale(0.95); }
+.theme-toggle .ic-sun { display: none; }
+html[data-theme="dark"] .theme-toggle .ic-moon { display: none; }
+html[data-theme="dark"] .theme-toggle .ic-sun { display: block; }
+
+.hd-burger span {
+  position: absolute; left: 11px; height: 1.8px; width: 16px; border-radius: 2px;
+  background: var(--ink);
+  transition: transform 0.32s var(--ease), top 0.32s var(--ease), width 0.32s var(--ease);
+}
+.hd-burger span:first-child { top: 15.5px; }
+.hd-burger span:last-child { top: 22.5px; width: 11px; }
+.hd[data-open="true"] .hd-burger span:first-child { top: 19px; transform: rotate(45deg); }
+.hd[data-open="true"] .hd-burger span:last-child { top: 19px; width: 16px; transform: rotate(-45deg); }
+
+.hd-menu { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.42s var(--ease); }
+.hd[data-open="true"] .hd-menu { grid-template-rows: 1fr; }
+.hd-menu-inner { min-height: 0; overflow: hidden; }
+.hd[data-open="true"] .hd-menu-inner { max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain; }
+.hd-menu nav { display: grid; gap: 16px; padding: 14px; border-top: 1.5px solid var(--line-soft); }
+.hd-feature, .hd-group { opacity: 0; transform: translateY(-6px); transition: opacity 0.3s, transform 0.4s var(--ease); }
+.hd[data-open="true"] .hd-feature, .hd[data-open="true"] .hd-group { opacity: 1; transform: none; transition-delay: calc(40ms + var(--i) * 55ms); }
+.hd-feature {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px;
+  background: var(--cobalt-wash);
+  border: 1.5px solid var(--line);
+  box-shadow: 0 3px 0 var(--shadow);
+  transition: transform 0.16s, box-shadow 0.16s;
+}
+.hd-feature:hover { transform: translateY(-1.5px); box-shadow: 0 4.5px 0 var(--shadow); }
+.hd-badge {
+  flex: none; padding: 5px 7px; border-radius: 7px;
+  background: var(--ink); color: var(--paper);
+  font: 600 0.66rem/1 var(--mono); letter-spacing: 0.05em;
+}
+.hd-feature > span:not(.hd-badge) { display: grid; gap: 2px; min-width: 0; }
+.hd-feature strong { font: 600 1.12rem/1.1 var(--display); color: var(--ink); }
+.hd-feature small { color: var(--ink-soft); font-size: 0.78rem; }
+.hd-feature svg { margin-left: auto; flex: none; color: var(--ink); }
+
+.hd-label { display: block; margin: 0 0 8px 2px; color: var(--ink-faint); font: 600 0.66rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.hd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hd-group a {
+  display: grid; align-content: start; gap: 2px; min-width: 0; padding: 10px 12px;
+  border-radius: 12px; border: 1.2px solid var(--line-soft);
+  background: var(--paper); transition: border-color 0.18s, background 0.18s, transform 0.15s;
+}
+.hd-group a:hover { border-color: var(--line); background: var(--lavender-wash); transform: translateY(-1px); }
+.hd-group a span { font: 550 1.02rem/1.15 var(--display); color: var(--ink); }
+.hd-group a small { color: var(--ink-faint); font-size: 0.72rem; line-height: 1.35; }
+.hd-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 6px 10px; border-top: 1.5px solid var(--line-soft);
+}
+.hd-foot a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px;
+  border-radius: 10px; color: var(--ink-soft); font-size: 0.84rem; font-weight: 500;
+}
+.hd-foot a:hover { color: var(--ink); background: var(--paper-2); }
+.hd-scrim { position: fixed; inset: 0; z-index: 65; background: rgba(27, 23, 18, 0.25); backdrop-filter: blur(2px); }
+.hd-scrim[hidden] { display: none; }
+@media (max-width: 640px) {
+  .hd-wrap { top: 10px; padding-inline: 10px; }
+  .hd-bar { height: 52px; }
+  .hd-spacer { height: 74px; }
+  .wordmark { font-size: 1.25rem; }
+}
+
+/* ==========================================================================
+   SECTION 1: HERO + PLAYABLE NITORELLOCUS COMMAND CENTER
+   ========================================================================== */
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding: 26px 0 84px;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: -90px 0 auto 0;
+  height: 560px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 72% at 50% 8%, rgba(142, 180, 255, 0.38), transparent 72%),
+    radial-gradient(40% 55% at 20% 24%, rgba(184, 163, 255, 0.28), transparent 70%),
+    radial-gradient(38% 50% at 82% 22%, rgba(242, 196, 141, 0.26), transparent 68%);
+}
+html[data-theme="dark"] .hero::before {
+  background:
+    radial-gradient(60% 70% at 50% 6%, rgba(142, 180, 255, 0.16), transparent 72%),
+    radial-gradient(42% 52% at 22% 22%, rgba(184, 163, 255, 0.15), transparent 70%);
+}
+
+.hero-head {
+  text-align: center;
+  max-width: 840px;
+  margin-inline: auto;
+}
+.hero h1 {
+  margin-top: 22px;
+  font-size: clamp(2.85rem, 7.6vw, 5.9rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  font-weight: 460;
+  font-variation-settings: "opsz" 120;
+}
+.hero h1 .hl-wave {
+  position: relative;
+  display: inline-block;
+  font-style: italic;
+  font-weight: 420;
+  color: var(--ink);
+  padding-inline: 0.04em;
+}
+.hero h1 .hl-wave svg {
+  position: absolute;
+  left: -2%; right: -2%; bottom: -0.15em;
+  width: 104%; height: 0.22em;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0.92;
+}
+.hero h1 .hl-wave path {
+  stroke: var(--cobalt);
+  stroke-width: 7;
+  stroke-linecap: round;
+  fill: none;
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: drawWave 1.1s 0.35s var(--ease) forwards;
+}
+@keyframes drawWave { to { stroke-dashoffset: 0; } }
+
+.hero-lead {
+  margin: 22px auto 0;
+  max-width: 56ch;
+  color: var(--ink-soft);
+  font-size: clamp(1.02rem, 1.9vw, 1.2rem);
+  line-height: 1.62;
+}
+.hero-ctas {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.desk-wrap {
+  position: relative;
+  margin-top: 44px;
+}
+.desk-note {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  font: 500 0.84rem/1.3 var(--display);
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.desk-note .badge-live {
+  font: 600 0.68rem/1 var(--mono);
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--cobalt-light);
+  color: #101624;
+  border: 1.2px solid #1b1712;
+}
+
+/* THE PLAYABLE OMARCHY + LOCUS COMMAND CENTER WINDOW */
+.locus-app {
+  position: relative;
+  border-radius: 22px;
+  border: 2px solid var(--line);
+  background: var(--paper-2);
+  box-shadow: 0 10px 0 var(--shadow), 0 36px 80px -30px rgba(27, 23, 18, 0.32);
+  overflow: hidden;
+}
+
+/* Simulated Omarchy Top Bar with BarWidget */
+.lc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  background: #0a0d14;
+  color: #f3efe6;
+  border-bottom: 1.6px solid var(--line);
+  flex-wrap: wrap;
+}
+.lc-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lc-bar-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px 4px 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(184, 163, 255, 0.36);
+  background: #171d29;
+  color: #f3efe6;
+  font: 600 0.72rem/1 var(--mono);
+  cursor: pointer;
+}
+.lc-bar-logo img { width: 18px; height: 18px; object-fit: contain; }
+.lc-bar-spaces { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.lc-ws-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(243, 239, 230, 0.14);
+  background: #151b26;
+  color: #b4b9c4;
+  font: 550 0.7rem/1 var(--mono);
+  cursor: pointer;
+  transition: background 0.16s, color 0.16s, border-color 0.16s, transform 0.14s;
+}
+.lc-ws-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--ws-c, #b8a3ff); }
+.lc-ws-pill:hover { color: #f3efe6; border-color: rgba(243, 239, 230, 0.35); }
+.lc-ws-pill[aria-selected="true"] {
+  background: #302a45;
+  color: #ffffff;
+  border-color: var(--ws-c, #b8a3ff);
+}
+.lc-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 0.7rem/1 var(--mono);
+  color: #b4b9c4;
+}
+.lc-bar-key {
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #1d2434;
+  border: 1px solid rgba(184, 163, 255, 0.38);
+  color: #d5c8ff;
+}
+
+/* Main 2-column Locus body (Command Center card + Live MCP Feed) */
+.lc-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) 265px;
+  min-height: 430px;
+  background: var(--paper-2);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+
+.lc-overlay-wrap {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.lc-card {
+  flex: 1;
+  border-radius: 18px;
+  border: 1.8px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 6px 0 var(--shadow);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+}
+
+.lc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.lc-brand-lock {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.lc-brand-lock img { width: 40px; height: 40px; object-fit: contain; }
+.lc-brand-lock strong { display: block; font: 600 1.25rem/1.05 var(--display); color: var(--ink); }
+.lc-brand-lock span { display: block; font: 500 0.74rem/1.2 var(--sans); color: var(--ink-faint); margin-top: 2px; }
+
+.lc-mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.lc-mode-btn {
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1.4px solid var(--line-mid);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font: 600 0.72rem/1 var(--sans);
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s, color 0.16s, transform 0.14s;
+}
+.lc-mode-btn:hover { border-color: var(--line); color: var(--ink); }
+.lc-mode-btn[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.lc-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 2px 0 var(--shadow);
+}
+.lc-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font: 500 0.86rem/1.2 var(--sans);
+  color: var(--ink);
+}
+.lc-search-box input::placeholder { color: var(--ink-faint); }
+
+.lc-panel { display: none; flex-direction: column; gap: 12px; flex: 1; animation: fadePop 0.25s var(--ease); }
+.lc-panel[data-active="true"] { display: flex; }
+
+.lc-group-lbl {
+  font: 600 0.65rem/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.lc-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.lc-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-mid);
+  background: var(--paper);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.16s, background 0.16s, box-shadow 0.14s;
+}
+.lc-tile:hover, .lc-tile[data-selected="true"] {
+  border-color: var(--line);
+  background: var(--cobalt-wash);
+  box-shadow: 0 2.5px 0 var(--shadow);
+  transform: translateY(-1px);
+}
+.lc-tile-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.lc-tile-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 1.2px solid #1b1712;
+  background: var(--td, var(--cobalt));
+}
+.lc-tile-key {
+  font: 600 0.64rem/1 var(--mono);
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  color: var(--ink-soft);
+}
+.lc-tile strong { font: 600 0.84rem/1.2 var(--sans); color: var(--ink); }
+.lc-tile small { font: 400 0.72rem/1.25 var(--sans); color: var(--ink-soft); }
+
+/* Sub-panel editors (Capture, Marks, Search, Habit/Day) */
+.lc-field-lbl {
+  display: flex; justify-content: space-between; align-items: center;
+  font: 600 0.72rem/1 var(--mono); color: var(--ink-soft);
+}
+.lc-textarea, .lc-input {
+  width: 100%;
+  border-radius: 11px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  padding: 10px 12px;
+  font: 400 0.86rem/1.55 var(--sans);
+  color: var(--ink);
+  outline: none;
+}
+.lc-textarea { min-height: 104px; resize: vertical; }
+.lc-textarea:focus, .lc-input:focus { border-color: var(--cobalt); box-shadow: 0 0 0 3px var(--cobalt-wash); }
+.lc-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lc-panel-actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lc-btn-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 2.5px 0 var(--shadow);
+  font: 600 0.78rem/1 var(--sans);
+  cursor: pointer;
+  transition: transform 0.14s, box-shadow 0.14s, background 0.18s;
+}
+.lc-btn-sm:hover { transform: translateY(-1px); box-shadow: 0 3.5px 0 var(--shadow); }
+.lc-btn-sm:active { transform: translateY(1.5px); box-shadow: 0 1px 0 var(--shadow); }
+.lc-btn-sm.primary { background: var(--cobalt-light); color: #101624; }
+.lc-btn-sm.peach { background: var(--peach); color: #1b1712; }
+
+.lc-filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.lc-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.3px solid var(--line-mid);
+  background: var(--paper);
+  font: 600 0.7rem/1 var(--mono);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.lc-chip[aria-selected="true"] {
+  background: var(--cobalt);
+  color: #ffffff;
+  border-color: var(--line);
+}
+.lc-results { display: grid; gap: 7px; max-height: 185px; overflow-y: auto; }
+.lc-res-item {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1.4px solid var(--line-mid);
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+}
+.lc-res-src {
+  flex: none;
+  font: 600 0.64rem/1 var(--mono);
+  padding: 3px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--peach);
+  color: #1b1712;
+}
+.lc-res-src.marks { background: var(--blush); }
+.lc-res-src.day { background: var(--sage); }
+
+.lc-habit-list { display: grid; gap: 7px; }
+.lc-habit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1.4px solid var(--line);
+  background: var(--paper);
+  font-size: 0.84rem;
+}
+.lc-habit-check {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1.3px solid var(--line);
+  background: var(--card);
+  font: 600 0.72rem/1 var(--mono);
+  cursor: pointer;
+}
+.lc-habit-check[aria-pressed="true"] { background: var(--sage); color: #101624; }
+
+.lc-card-foot {
+  padding-top: 10px;
+  border-top: 1.2px dashed var(--line-soft);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font: 500 0.69rem/1 var(--mono);
+  color: var(--ink-faint);
+}
+
+/* Right MCP & Session Rail */
+.lc-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--paper);
+  border-left: 1.6px solid var(--line);
+}
+.lc-r-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font: 600 0.76rem/1 var(--mono); color: var(--ink);
+}
+.sync-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 7px; border-radius: 999px;
+  background: var(--sage-wash); border: 1.2px solid var(--line);
+  font: 600 0.64rem/1 var(--mono); color: var(--ink);
+}
+.lc-r-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.lc-r-stat {
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1.4px solid var(--line);
+  background: var(--st-bg, var(--card));
+  box-shadow: 0 2px 0 var(--shadow);
+  text-align: center;
+  transition: transform 0.22s var(--spring);
+}
+.lc-r-stat.bump { transform: scale(1.1) translateY(-2px); }
+.lc-r-stat b { display: block; font: 700 1.02rem/1 var(--mono); color: #1b1712; }
+.lc-r-stat span { font: 600 0.63rem/1 var(--sans); color: #1b1712; opacity: 0.85; }
+
+.lc-feed {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+  max-height: 270px;
+}
+.lc-feed-item {
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1.4px solid var(--line);
+  font-size: 0.76rem;
+  line-height: 1.42;
+  animation: fadePop 0.3s var(--spring);
+}
+.lc-feed-item .tag {
+  display: inline-block;
+  font: 600 0.62rem/1 var(--mono);
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  border: 1px solid var(--line);
+  background: var(--peach);
+  color: #1b1712;
+}
+.lc-feed-item .tag.marks { background: var(--blush); }
+.lc-feed-item .tag.habit { background: var(--sage); }
+.lc-feed-item .tag.mcp { background: var(--cobalt-light); }
+.lc-feed-item small { display: block; margin-top: 4px; font: 500 0.65rem/1 var(--mono); color: var(--ink-faint); }
+
+/* Bottom prompt pills */
+.lc-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  background: var(--paper);
+  border-top: 1.6px solid var(--line);
+}
+.lc-prompts-lbl {
+  font: 600 0.7rem/1 var(--mono);
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-right: 4px;
+}
+.lc-prompt {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1.4px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 2px 0 var(--shadow);
+  font: 550 0.78rem/1 var(--sans);
+  cursor: pointer;
+  transition: transform 0.14s, background 0.16s, box-shadow 0.14s;
+}
+.lc-prompt:hover { transform: translateY(-1.5px); background: var(--cobalt-wash); box-shadow: 0 3.5px 0 var(--shadow); }
+.lc-prompt:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--shadow); }
+
+.lc-toast {
+  position: absolute;
+  right: 16px; bottom: 56px;
+  z-index: 12;
+  padding: 8px 13px;
+  border-radius: 10px;
+  background: #0a0d14;
+  color: #f3efe6;
+  border: 1.5px solid #8eb4ff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  font: 500 0.75rem/1.2 var(--mono);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s var(--ease);
+}
+.lc-toast.show { opacity: 1; transform: none; }
+
+@keyframes fadePop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 980px) {
+  .lc-body { grid-template-columns: 1fr; }
+  .lc-rail { border-left: 0; border-top: 1.6px solid var(--line); }
+  .lc-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .lc-tile-grid, .lc-form-row { grid-template-columns: 1fr; }
+  .eyebrow-tag { font-size: 0.68rem; text-align: center; line-height: 1.35; }
+}
+
+/* ==========================================================================
+   SECTION 2: INTERACTIVE SCATTERED WINDOWS -> 6 SEMANTIC SPACES (#akis)
+   ========================================================================== */
+.desk-pile-sec { padding: 80px 0 90px; }
+.pile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+.pile-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pile-counter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 1.6px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 3px 0 var(--shadow);
+  font: 600 0.88rem/1 var(--mono);
+}
+.pile-counter b { font-size: 1.35rem; color: var(--cobalt-deep); }
+
+.pile-arena {
+  position: relative;
+  margin-top: 28px;
+  height: 395px;
+  border-radius: 24px;
+  border: 2px solid var(--line);
+  background: var(--paper-2);
+  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.4px);
+  background-size: 18px 18px;
+  box-shadow: inset 0 2px 14px rgba(27, 23, 18, 0.06), 0 6px 0 var(--shadow);
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+}
+.pile-hint {
+  position: absolute;
+  left: 16px; bottom: 14px;
+  font: 500 0.72rem/1 var(--mono);
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.pile-hub {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 230px; height: 256px;
+  margin: -128px 0 0 -115px;
+  border-radius: 18px;
+  border: 2px solid var(--line);
+  background: linear-gradient(180deg, var(--card) 0%, var(--paper) 100%);
+  box-shadow: 6px 6px 0 var(--shadow);
+  padding: 18px 18px 18px 26px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  transition: transform 0.55s var(--spring), box-shadow 0.4s;
+  z-index: 2;
+}
+.pile-hub::before {
+  content: "";
+  position: absolute; left: 0; top: 0; bottom: 0; width: 16px;
+  background: var(--cobalt-light);
+  border-right: 1.6px solid var(--line);
+  border-radius: 16px 0 0 16px;
+}
+.pile-hub::after {
+  content: "";
+  position: absolute; right: 18px; top: -2px; width: 22px; height: 38px;
+  background: var(--lavender);
+  border: 1.6px solid var(--line);
+  border-top: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+}
+.pile-arena[data-gathered="true"] .pile-hub {
+  transform: scale(1.07) rotate(-1.2deg);
+  box-shadow: 10px 10px 0 var(--shadow);
+}
+.pile-hub-top { font: 600 0.66rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); }
+.pile-hub h3 { font-size: 1.38rem; line-height: 1.1; margin-top: 6px; }
+.pile-hub-slots {
+  display: flex; flex-wrap: wrap; gap: 4px;
+}
+.pile-hub-slots span {
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line-mid);
+  background: var(--paper-2);
+  font: 600 0.62rem/1 var(--mono);
+  color: var(--ink-soft);
+}
+.pile-hub-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 9px; border-radius: 8px;
+  background: var(--sage-wash); border: 1.3px solid var(--line);
+  font: 600 0.69rem/1 var(--mono); color: var(--ink);
+  width: fit-content;
+}
+
+.win-card {
+  position: absolute;
+  left: 50%; top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  border: 1.6px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 3.5px 0 var(--shadow);
+  font: 550 0.82rem/1 var(--sans);
+  white-space: nowrap;
+  cursor: grab;
+  transition: transform 0.65s var(--ease), opacity 0.45s var(--ease), box-shadow 0.15s;
+  z-index: 4;
+}
+.win-card:active { cursor: grabbing; }
+.win-card.dragging {
+  transition: none !important;
+  box-shadow: 0 10px 0 var(--shadow), 0 20px 30px rgba(27, 23, 18, 0.2);
+  z-index: 40 !important;
+}
+.win-card i {
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 1.2px solid #1b1712;
+  background: var(--tc, var(--cobalt));
+  flex: none;
+}
+.win-card em { font: 500 0.68rem/1 var(--mono); color: var(--ink-faint); font-style: normal; }
+.pile-arena[data-gathered="true"] .win-card {
+  transform: translate(-50%, -50%) scale(0.28) rotate(0deg) !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   SECTION 3: 3-PILLAR INTERACTIVE SHOWCASE (#paneller)
+   ========================================================================== */
+.showcase { padding: 70px 0 90px; }
+.showcase-grid {
+  margin-top: 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.15fr);
+  gap: 28px;
+  align-items: stretch;
+}
+.feat-list { display: grid; gap: 12px; align-content: start; }
+.feat-btn {
+  display: grid; gap: 7px;
+  width: 100%;
+  padding: 20px 22px;
+  border-radius: 18px;
+  border: 1.8px solid var(--line-mid);
+  background: var(--card);
+  box-shadow: 0 3.5px 0 var(--line-mid);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s var(--ease), box-shadow 0.18s, background 0.22s, border-color 0.22s;
+}
+.feat-btn:hover { transform: translateY(-2px); border-color: var(--line); box-shadow: 0 5px 0 var(--shadow); }
+.feat-btn[aria-selected="true"] {
+  border-color: var(--line);
+  background: var(--f-bg, var(--cobalt-wash));
+  box-shadow: 0 5px 0 var(--shadow);
+}
+.feat-btn-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.feat-btn h3 { font-size: 1.32rem; line-height: 1.15; font-weight: 550; }
+.feat-btn p { font-size: 0.92rem; color: var(--ink-soft); line-height: 1.55; }
+
+.stage-frame {
+  border-radius: 22px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 8px 0 var(--shadow);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 410px;
+  position: relative;
+  overflow: hidden;
+}
+.stage-panel { display: none; flex-direction: column; gap: 14px; height: 100%; animation: fadePop 0.32s var(--ease); }
+.stage-panel[data-active="true"] { display: flex; }
+.stage-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-bottom: 12px; border-bottom: 1.4px solid var(--line-soft);
+  font: 600 0.74rem/1 var(--mono); color: var(--ink-soft);
+  flex-wrap: wrap;
+}
+
+.clip-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; }
+.clip-box {
+  border-radius: 14px; border: 1.5px solid var(--line);
+  padding: 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.clip-box.noisy { background: var(--paper-2); }
+.clip-box.clean { background: #0a0d14; color: #f3efe6; font: 400 0.74rem/1.55 var(--mono); }
+.clip-box h4 { font: 600 0.72rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
+.ad-junk {
+  padding: 7px 9px; border-radius: 8px;
+  background: var(--blush-wash); border: 1px dashed var(--blush-deep);
+  font: 500 0.7rem/1.3 var(--mono); color: var(--blush-deep);
+}
+.clean-md-line { display: block; }
+.clean-md-line .k { color: #f2c48d; }
+.clean-md-line .v { color: #86d0c6; }
+.clean-md-line .h { color: #8eb4ff; font-weight: 700; }
+
+.panel-tabs { display: flex; gap: 6px; }
+.panel-tab {
+  flex: 1; padding: 8px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: var(--paper);
+  font: 600 0.78rem/1 var(--sans); cursor: pointer;
+}
+.panel-tab[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.panel-cards { display: grid; gap: 9px; flex: 1; align-content: start; }
+.p-card {
+  padding: 12px 14px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: var(--paper);
+  box-shadow: 0 2.5px 0 var(--shadow);
+  font-size: 0.86rem; line-height: 1.48;
+}
+.p-card small { display: block; margin-top: 5px; font: 500 0.7rem/1 var(--mono); color: var(--ink-faint); }
+
+.sync-flow {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.sync-node {
+  padding: 16px; border-radius: 16px;
+  border: 1.6px solid var(--line); background: var(--paper);
+  box-shadow: 0 3px 0 var(--shadow);
+  display: grid; gap: 8px;
+}
+.sync-node h4 { font: 600 0.95rem/1.2 var(--display); }
+.sync-file {
+  padding: 7px 9px; border-radius: 8px;
+  border: 1.2px solid var(--line-mid); background: var(--card);
+  font: 500 0.72rem/1.3 var(--mono);
+}
+.sync-mid {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font: 600 0.68rem/1 var(--mono); color: var(--ink-soft);
+}
+.sync-badge {
+  padding: 7px 10px; border-radius: 999px;
+  background: var(--lavender-wash); border: 1.5px solid var(--line);
+  color: var(--ink); white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .showcase-grid { grid-template-columns: 1fr; }
+  .clip-split, .sync-flow { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   SECTION 4: WORKSPACES & BRIDGE DUO (#alanlar & #kopru)
+   ========================================================================== */
+.duo-sec { padding: 40px 0 80px; }
+.duo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.duo-card {
+  border-radius: 22px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 6px 0 var(--shadow);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.duo-card h2 { font-size: clamp(1.75rem, 3vw, 2.35rem); line-height: 1.08; }
+.duo-card > p { color: var(--ink-soft); font-size: 0.95rem; line-height: 1.6; }
+
+.guide-window {
+  margin-top: auto;
+  border-radius: 16px;
+  border: 1.6px solid var(--line);
+  background: var(--paper);
+  padding: 14px;
+}
+.guide-head {
+  display: flex; justify-content: space-between;
+  font: 600 0.72rem/1 var(--mono); color: var(--ink-faint);
+  margin-bottom: 10px;
+}
+.guide-panel {
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  padding: 14px;
+  min-height: 98px;
+  box-shadow: 0 2.5px 0 var(--shadow);
+}
+.guide-panel h3 { font-size: 1.12rem; margin-bottom: 5px; font-weight: 550; }
+.guide-panel p { font-size: 0.86rem; color: var(--ink-soft); }
+.guide-tabs {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px; margin-top: 10px;
+}
+.guide-tabs button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  min-height: 58px; padding: 6px;
+  border-radius: 11px;
+  border: 1.5px solid var(--line-mid);
+  background: var(--card);
+  color: var(--ink-soft);
+  font: 600 0.74rem/1.1 var(--sans);
+  cursor: pointer;
+  transition: transform 0.14s, background 0.16s, border-color 0.16s, box-shadow 0.14s;
+}
+.guide-tabs button[aria-selected="true"] {
+  background: var(--cobalt-wash);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: 0 2.5px 0 var(--shadow);
+}
+.guide-tabs button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+.cloud-steps { display: grid; gap: 10px; margin-top: auto; }
+.cloud-step {
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  display: grid; gap: 3px;
+}
+.cloud-step strong { font: 600 0.94rem/1.2 var(--display); }
+.cloud-step span { font-size: 0.84rem; color: var(--ink-soft); line-height: 1.48; }
+.cloud-note {
+  font: 500 0.76rem/1.5 var(--mono);
+  color: var(--ink-faint);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--paper-2);
+  border: 1px dashed var(--line-mid);
+}
+
+@media (max-width: 860px) { .duo-grid { grid-template-columns: 1fr; } }
+
+/* ==========================================================================
+   SECTION 5: PRIVATE & OPEN MANIFESTO BAND (#yerel)
+   ========================================================================== */
+.trust-band {
+  margin: 30px 0;
+  padding: 76px 0;
+  background: var(--paper-2);
+  border-top: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+}
+.trust-grid {
+  margin-top: 34px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.trust-card {
+  padding: 26px 24px;
+  border-radius: 20px;
+  border: 1.8px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 5px 0 var(--shadow);
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.trust-ico {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  border: 1.6px solid var(--line);
+  background: var(--t-bg, var(--cobalt-wash));
+  box-shadow: 0 2.5px 0 var(--shadow);
+  display: grid; place-items: center;
+  color: #1b1712;
+}
+.trust-card h3 { font-size: 1.32rem; font-weight: 550; }
+.trust-card p { font-size: 0.92rem; color: var(--ink-soft); line-height: 1.58; }
+
+@media (max-width: 820px) { .trust-grid { grid-template-columns: 1fr; } }
+
+/* ==========================================================================
+   SECTION 6: BENTO GRID (#araclar)
+   ========================================================================== */
+.bento-sec { padding: 80px 0; }
+.bento-grid {
+  margin-top: 34px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.bento-card {
+  border-radius: 20px;
+  border: 1.8px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 5px 0 var(--shadow);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s;
+}
+.bento-card:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--shadow); }
+.bento-vis {
+  height: 112px;
+  border-radius: 14px;
+  border: 1.4px solid var(--line-mid);
+  background: var(--b-bg, var(--paper));
+  display: grid; place-items: center;
+  padding: 12px;
+  overflow: hidden;
+  position: relative;
+}
+.bento-card h3 { font-size: 1.22rem; font-weight: 550; line-height: 1.18; }
+.bento-card p { font-size: 0.89rem; color: var(--ink-soft); line-height: 1.55; }
+.bento-meta {
+  margin-top: auto;
+  font: 600 0.7rem/1 var(--mono);
+  color: var(--ink-faint);
+}
+
+.bv-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.bv-pill {
+  padding: 6px 10px; border-radius: 9px;
+  border: 1.4px solid var(--line); background: var(--card);
+  box-shadow: 0 2px 0 var(--shadow);
+  font: 600 0.72rem/1 var(--mono); color: var(--ink);
+}
+.bv-pill.on { background: var(--peach); color: #1b1712; }
+.bv-pill.cobalt { background: var(--cobalt-light); color: #101624; }
+.bv-pill.lav { background: var(--lavender); color: #171221; }
+.bv-pill.sage { background: var(--sage); color: #101624; }
+.bv-swatch-row { display: flex; gap: 6px; align-items: center; }
+.bv-swatch {
+  width: 28px; height: 28px; border-radius: 8px;
+  border: 1.5px solid var(--line);
+  box-shadow: 0 2px 0 var(--shadow);
+}
+
+@media (max-width: 920px) { .bento-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 580px) { .bento-grid { grid-template-columns: 1fr; } }
+
+/* ==========================================================================
+   SECTION 7: FOUNDER LETTER, INSTALL, FAQ, FINAL CTA
+   ========================================================================== */
+.letter-sec { padding: 36px 0 84px; }
+.letter-paper {
+  position: relative;
+  max-width: 780px;
+  margin-inline: auto;
+  padding: clamp(28px, 5vw, 52px);
+  border-radius: 22px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  box-shadow: 8px 8px 0 var(--shadow);
+  transform: rotate(-0.45deg);
+  transition: transform 0.35s var(--ease);
+}
+.letter-paper:hover { transform: rotate(0deg); }
+.letter-paper::before {
+  content: "";
+  position: absolute;
+  top: -13px; left: 50%;
+  width: 112px; height: 24px;
+  margin-left: -56px;
+  border-radius: 4px;
+  background: var(--cobalt-light);
+  border: 1.5px solid var(--line);
+  opacity: 0.92;
+  transform: rotate(1.6deg);
+}
+.letter-kicker {
+  font: 600 0.72rem/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.letter-paper blockquote {
+  margin-top: 18px;
+  font: 440 clamp(1.32rem, 2.7vw, 1.88rem)/1.42 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.letter-paper p {
+  margin-top: 16px;
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+.letter-sign {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1.5px dashed var(--line-mid);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.letter-author { display: flex; align-items: center; gap: 12px; }
+.letter-author img { width: 44px; height: 44px; object-fit: contain; }
+.letter-author strong { display: block; font: 600 1rem/1.2 var(--display); }
+.letter-author span { font: 500 0.74rem/1 var(--mono); color: var(--ink-faint); }
+
+/* Install section */
+.install-sec { padding: 40px 0 80px; }
+.install-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr);
+  gap: 28px;
+  align-items: start;
+}
+.install-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.install-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 12px; border-radius: 10px;
+  border: 1.4px solid var(--line); background: var(--card);
+  font: 550 0.78rem/1 var(--mono);
+}
+.install-pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--p-c, var(--cobalt)); border: 1px solid #1b1712; }
+
+.term-card {
+  border-radius: 20px;
+  border: 2px solid var(--line);
+  background: #0a0d14;
+  color: #f3efe6;
+  box-shadow: 0 7px 0 var(--shadow);
+  overflow: hidden;
+}
+.term-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  background: #171d29;
+  border-bottom: 1px solid rgba(243, 239, 230, 0.14);
+  font: 500 0.74rem/1 var(--mono); color: #b4b9c4;
+}
+.term-body {
+  padding: 16px 18px;
+  font: 400 0.8rem/1.7 var(--mono);
+  min-height: 168px;
+}
+.term-body .p { color: #8eb4ff; font-weight: 700; }
+.term-body .ok { color: #86d0c6; }
+.term-body .dim { color: #858d9f; }
+
+.cmd-stack { margin-top: 14px; display: grid; gap: 10px; }
+.cmd-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.6px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 3.5px 0 var(--shadow);
+}
+.cmd-row-main { flex: 1; min-width: 0; }
+.cmd-row-main small { display: block; font: 600 0.68rem/1 var(--mono); color: var(--ink-faint); margin-bottom: 4px; }
+.cmd-row-main code {
+  display: block; font: 500 0.8rem/1.35 var(--mono); color: var(--ink);
+  overflow-x: auto; white-space: nowrap;
+}
+.cmd-copy {
+  flex: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--paper-2);
+  box-shadow: 0 2px 0 var(--shadow);
+  font: 600 0.74rem/1 var(--mono);
+  cursor: pointer;
+  transition: transform 0.14s, background 0.18s;
+}
+.cmd-copy:hover { background: var(--cobalt-light); color: #101624; }
+.cmd-copy:active { transform: translateY(1.5px); }
+.cmd-copy[data-done="true"] { background: var(--sage); color: #101624; }
+
+@media (max-width: 860px) { .install-grid { grid-template-columns: 1fr; } }
+
+/* FAQ */
+.faq-sec { padding: 40px 0 80px; }
+.faq-list { margin-top: 28px; display: grid; gap: 10px; max-width: 840px; }
+.faq-item {
+  border-radius: 16px;
+  border: 1.6px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 3.5px 0 var(--shadow);
+  overflow: hidden;
+}
+.faq-item summary {
+  list-style: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 18px 20px;
+  font: 550 1.04rem/1.35 var(--display);
+  cursor: pointer;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: "+";
+  flex: none;
+  width: 28px; height: 28px; border-radius: 8px;
+  border: 1.4px solid var(--line); background: var(--paper-2);
+  display: grid; place-items: center;
+  font: 600 1rem/1 var(--mono);
+  transition: transform 0.25s var(--ease), background 0.2s;
+}
+.faq-item[open] summary::after { transform: rotate(45deg); background: var(--cobalt-light); color: #101624; }
+.faq-item p {
+  padding: 0 20px 18px;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+.faq-item code {
+  font: 500 0.82rem/1 var(--mono);
+  padding: 2px 6px; border-radius: 5px;
+  background: var(--paper-2); border: 1px solid var(--line-soft);
+}
+
+/* Final CTA */
+.final-sec {
+  padding: 50px 0 100px;
+  text-align: center;
+}
+.final-mascot {
+  width: 88px; height: 88px;
+  object-fit: contain;
+  margin: 0 auto 18px;
+  animation: bobWave 3.6s ease-in-out infinite;
+}
+@keyframes bobWave {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-9px) rotate(3deg); }
+}
+.final-sec .sec-title { margin-inline: auto; max-width: 15ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .hero h1 .hl-wave path { stroke-dashoffset: 0; }
+}
+</style>
+</head>
+<body id="top">
+
+<!-- ======================================================================
+     SHARED NITOREL HEADER (Paper-adapted capsule + Tema toggle)
+     ====================================================================== -->
+<div class="hd-wrap">
+  <header class="hd" id="hd" data-open="false" data-scrolled="false">
+    <div class="hd-bar">
+      <a class="hd-brand" href="/" aria-label="Nitorel Locus ana sayfa">
+        <img src="img/nitorel-locus.png" alt="" width="38" height="38" />
+        <span class="wordmark"><span class="wordmark-long">Nitorel </span><b>Locus</b></span>
+      </a>
+      <button type="button" class="hd-icon theme-toggle" id="theme-toggle" aria-label="Kâğıt / Night Edition temasını değiştir" title="Tema değiştir (Kâğıt ↔ Night Edition)">
+        <svg class="ic-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="ic-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <a class="hd-icon" href="https://github.com/chaoticbrainst-stack/nitorel-locus" target="_blank" rel="noopener" aria-label="Kaynak kodu (GitHub)" title="Kaynak kodu (GitHub)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+      </a>
+      <button type="button" class="hd-burger" id="hd-burger" aria-label="Menüyü aç" aria-expanded="false" aria-controls="hd-menu"><span></span><span></span></button>
+    </div>
+    <div class="hd-menu" id="hd-menu" aria-hidden="true" inert>
+      <div class="hd-menu-inner">
+        <nav aria-label="Ana menü">
+          <a class="hd-feature" href="#kurulum" style="--i:0">
+            <span class="hd-badge">OMARCHY</span>
+            <span><strong>Locus'u kur</strong><small>Arch & Hyprland · PKGBUILD + locus-setup · v0.1.0-3</small></span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <div class="hd-group" role="group" aria-label="Keşfet" style="--i:1">
+            <span class="hd-label">Keşfet</span>
+            <div class="hd-grid">
+              <a href="/#akis"><span>Akış</span><small>6 anlamsal çalışma alanı</small></a>
+              <a href="#paneller"><span>Komuta panelleri</span><small>Dump, Marks, Arama, Habit, Day</small></a>
+              <a href="#alanlar"><span>BarWidget & Alanlar</span><small>Slot 5–10 canlı masaüstü</small></a>
+              <a href="#kopru"><span>Güvenli köprü</span><small>OAuth PKCE · libsecret · MCP</small></a>
+            </div>
+          </div>
+          <div class="hd-group" role="group" aria-label="Bağla" style="--i:2">
+            <span class="hd-label">Bağla</span>
+            <div class="hd-grid">
+              <a href="#araclar"><span>İnce işçilik</span><small>Night Edition, CLI, Katalog</small></a>
+              <a href="#nitorel"><span>Mektup</span><small>Neden Nitorel Locus?</small></a>
+              <a href="/#kurulum"><span>Kurulum</span><small>Arch / Omarchy + Hyprland</small></a>
+              <a href="https://nitorel.com/profil" target="_blank" rel="noopener"><span>Profilim</span><small>nitorel.com/profil</small></a>
+            </div>
+          </div>
+        </nav>
+        <div class="hd-foot">
+          <a href="#sss">Sık sorulanlar</a>
+          <a href="https://github.com/chaoticbrainst-stack/nitorel-locus" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </header>
+</div>
+<div class="hd-scrim" id="hd-scrim" hidden></div>
+<div class="hd-spacer"></div>
+
+<main>
+  <!-- ====================================================================
+       1. HERO + PLAYABLE NITORELLOCUS COMMAND CENTER
+       ==================================================================== -->
+  <section class="hero">
+    <div class="shell">
+      <div class="hero-head">
+        <a href="#kurulum" class="eyebrow-tag">
+          <span class="dot-live" aria-hidden="true"></span>
+          v0.1.0-3 · Omarchy & Hyprland PKM komuta merkezi · Açık kaynak
+        </a>
+        <h1>
+          Düşünmek için<br />
+          <span class="hl-wave">sakin bir yer.
+            <svg viewBox="0 0 360 28" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M4 18 C 52 4, 108 26, 168 14 S 290 6, 356 16" />
+            </svg>
+          </span>
+        </h1>
+        <p class="hero-lead">
+          Omarchy ve Hyprland masaüstünü <strong>Super+N</strong> ile kişisel bilgi merkezine dönüştüren yerel-öncelikli Quickshell komuta merkezi ve teması.
+          Tarayıcı açmadan <strong>Dump</strong>'a yakala, <strong>Marks</strong>'a kaydet, <strong>Habit</strong> ve <strong>Day</strong>'i yönet.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn-tactile btn-locus" href="#kurulum">
+            Locus'u kur — Omarchy
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn-tactile btn-paper" href="#canli-merkez">
+            Aşağıda canlı dene
+          </a>
+        </div>
+      </div>
+
+      <!-- Interactive Playable Mini Nitorel Locus -->
+      <div class="desk-wrap" id="canli-merkez">
+        <div class="desk-note">
+          <span class="badge-live">Canlı Önizleme</span>
+          <span>Aşağıdaki <b>Super+N</b> komuta merkezi gerçekten çalışıyor — üst çubuktan alan değiştir, <b>Dump'a not yaz</b>, <b>Marks kaydet</b> veya <b>tüm bilginde ara</b>.</span>
+        </div>
+
+        <div class="locus-app" aria-label="Etkileşimli Nitorel Locus komuta merkezi önizlemesi">
+          <!-- Simulated Omarchy BarWidget -->
+          <div class="lc-bar">
+            <div class="lc-bar-left">
+              <button type="button" class="lc-bar-logo" id="lc-bar-toggle" title="Super+N · Başlatıcıya dön">
+                <img src="img/nitorel-locus.png" alt="" width="18" height="18" />
+                <span>locus</span>
+              </button>
+              <div class="lc-bar-spaces" role="tablist" aria-label="Hyprland anlamsal çalışma alanları">
+                <button type="button" class="lc-ws-pill" role="tab" aria-selected="true" data-space="inbox" style="--ws-c:#F2C48D"><i></i>5 Inbox</button>
+                <button type="button" class="lc-ws-pill" role="tab" aria-selected="false" data-space="research" style="--ws-c:#F0A9B0"><i></i>6 Research</button>
+                <button type="button" class="lc-ws-pill" role="tab" aria-selected="false" data-space="think" style="--ws-c:#B8A3FF"><i></i>7 Think</button>
+                <button type="button" class="lc-ws-pill" role="tab" aria-selected="false" data-space="create" style="--ws-c:#86D0C6"><i></i>8 Create</button>
+                <button type="button" class="lc-ws-pill" role="tab" aria-selected="false" data-space="review" style="--ws-c:#94B5E8"><i></i>9 Review</button>
+                <button type="button" class="lc-ws-pill" role="tab" aria-selected="false" data-space="personal" style="--ws-c:#B4B9C4"><i></i>10 Personal</button>
+              </div>
+            </div>
+            <div class="lc-bar-right">
+              <span class="lc-bar-key">Super + N</span>
+              <span id="lc-active-label">Alan 5 · Inbox</span>
+            </div>
+          </div>
+
+          <!-- 2-column Command Center + Live MCP Rail -->
+          <div class="lc-body">
+            <div class="lc-overlay-wrap">
+              <div class="lc-card">
+                <div class="lc-card-head">
+                  <div class="lc-brand-lock">
+                    <img src="img/nitorel-locus.png" alt="" width="40" height="40" />
+                    <div>
+                      <strong>nitorel.locus</strong>
+                      <span>Düşünmek için bir yer · Quickshell LayerShell</span>
+                    </div>
+                  </div>
+                  <div class="lc-mode-tabs" role="tablist" aria-label="Locus panelleri">
+                    <button type="button" class="lc-mode-btn" role="tab" aria-selected="true" data-mode="launcher">Başlatıcı</button>
+                    <button type="button" class="lc-mode-btn" role="tab" aria-selected="false" data-mode="capture">Dump</button>
+                    <button type="button" class="lc-mode-btn" role="tab" aria-selected="false" data-mode="marks">Marks</button>
+                    <button type="button" class="lc-mode-btn" role="tab" aria-selected="false" data-mode="search">Arama</button>
+                    <button type="button" class="lc-mode-btn" role="tab" aria-selected="false" data-mode="ritim">Habit & Day</button>
+                  </div>
+                </div>
+
+                <!-- MODE 0: LAUNCHER -->
+                <div class="lc-panel" data-panel="launcher" data-active="true">
+                  <div class="lc-search-box">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="text" id="lc-filter" placeholder="Uygulama, panel veya çalışma alanı ara... (ör. Dump, Think, Habit)" aria-label="Komuta merkezi araması" />
+                  </div>
+                  <span class="lc-group-lbl">Uygulamalar & Yerel Paneller</span>
+                  <div class="lc-tile-grid" id="lc-app-tiles">
+                    <button type="button" class="lc-tile" data-action="capture" data-name="dump hızlı yakalama not">
+                      <div class="lc-tile-top"><span class="lc-tile-dot" style="--td:#F2C48D"></span><span class="lc-tile-key">Panel</span></div>
+                      <strong>Dump Yakala</strong>
+                      <small>Ctrl+Enter ile anında not</small>
+                    </button>
+                    <button type="button" class="lc-tile" data-action="marks" data-name="marks hızlı kayıt yer imi url">
+                      <div class="lc-tile-top"><span class="lc-tile-dot" style="--td:#F0A9B0"></span><span class="lc-tile-key">Panel</span></div>
+                      <strong>Marks Kaydet</strong>
+                      <small>URL + etiket gelen kutusuna</small>
+                    </button>
+                    <button type="button" class="lc-tile" data-action="search" data-name="bilgi araması search dump marks day">
+                      <div class="lc-tile-top"><span class="lc-tile-dot" style="--td:#8EB4FF"></span><span class="lc-tile-key">MCP</span></div>
+                      <strong>Bilgi Araması</strong>
+                      <small>Dump, Marks ve Day tek yerde</small>
+                    </button>
+                    <button type="button" class="lc-tile" data-action="ritim" data-name="habit alışkanlık takip">
+                      <div class="lc-tile-top"><span class="lc-tile-dot" style="--td:#86D0C6"></span><span class="lc-tile-key">Panel</span></div>
+                      <strong>Habit Takibi</strong>
+                      <small>Günün alışkanlıklarını işaretle</small>
+                    </button>
+                    <button type="button" class="lc-tile" data-action="ritim" data-name="day günlük entry yansıma">
+                      <div class="lc-tile-top"><span class="lc-tile-dot" style="--td:#B8A3FF"></span><span class="lc-tile-key">Panel</span></div>
+                      <strong>Day Günlük</strong>
+                      <small>Ruh hali ve günlük girişi</small>
+                    </button>
+                    <button type="button" class="lc-tile" data-action="surf" data-name="nitorel surf tarayıcı araştırma">
+                      <div class="lc-tile-top"><span class="lc-tile-dot" style="--td:#94B5E8"></span><span class="lc-tile-key">Aç</span></div>
+                      <strong>Nitorel Surf</strong>
+                      <small>Araştırma ve keşif tarayıcısı</small>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- MODE 1: DUMP QUICK CAPTURE -->
+                <div class="lc-panel" data-panel="capture" data-active="false">
+                  <div class="lc-field-lbl">
+                    <span>Dump Hızlı Yakalama · locus-mcp capture</span>
+                    <span>Ctrl+Enter gönderir</span>
+                  </div>
+                  <textarea class="lc-textarea" id="lc-capture-text" aria-label="Dump hızlı yakalama metni">Hyprland 7. çalışma alanını yalnızca yazım ve senteze ayır; gelen kutusu notlarını akşam Review saatinde işle.</textarea>
+                  <div class="lc-panel-actions">
+                    <button type="button" class="lc-btn-sm" data-back="launcher">← Başlatıcı</button>
+                    <button type="button" class="lc-btn-sm peach" id="lc-capture-send">✦ Dump'a kaydet (operation_id)</button>
+                  </div>
+                </div>
+
+                <!-- MODE 2: MARKS QUICK SAVE -->
+                <div class="lc-panel" data-panel="marks" data-active="false">
+                  <div class="lc-field-lbl">
+                    <span>Marks Hızlı Kayıt · locus-mcp save-mark</span>
+                    <span>En fazla 20 etiket</span>
+                  </div>
+                  <input class="lc-input" id="lc-marks-url" type="url" value="https://nitorel.surf/" aria-label="Kaydedilecek bağlantı" />
+                  <div class="lc-form-row">
+                    <input class="lc-input" id="lc-marks-title" type="text" value="Nitorel Surf — Yerel PKM Tarayıcısı" aria-label="Başlık" />
+                    <input class="lc-input" id="lc-marks-tags" type="text" value="omarchy, pkm, arastirma" aria-label="Etiketler" />
+                  </div>
+                  <div class="lc-panel-actions">
+                    <button type="button" class="lc-btn-sm" data-back="launcher">← Başlatıcı</button>
+                    <button type="button" class="lc-btn-sm primary" id="lc-marks-send">🔖 Marks'a kaydet</button>
+                  </div>
+                </div>
+
+                <!-- MODE 3: UNIFIED KNOWLEDGE SEARCH -->
+                <div class="lc-panel" data-panel="search" data-active="false">
+                  <div class="lc-search-box">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="text" id="lc-kb-query" value="" placeholder="Notlarda, yer imlerinde ve günlükte ara... (ör. Hyprland, MCP, okuma)" aria-label="Birleşik bilgi araması" />
+                  </div>
+                  <div class="lc-filter-row" id="lc-kb-filters" role="tablist" aria-label="Kaynak filtresi">
+                    <button type="button" class="lc-chip" role="tab" aria-selected="true" data-src="all">Tümü</button>
+                    <button type="button" class="lc-chip" role="tab" aria-selected="false" data-src="dump">Dump</button>
+                    <button type="button" class="lc-chip" role="tab" aria-selected="false" data-src="marks">Marks</button>
+                    <button type="button" class="lc-chip" role="tab" aria-selected="false" data-src="day">Day</button>
+                  </div>
+                  <div class="lc-results" id="lc-kb-results"></div>
+                  <div class="lc-panel-actions">
+                    <button type="button" class="lc-btn-sm" data-back="launcher">← Başlatıcı</button>
+                    <span class="mono" style="font-size:.7rem;color:var(--ink-faint)">locus-mcp knowledge-search</span>
+                  </div>
+                </div>
+
+                <!-- MODE 4: HABIT & DAY -->
+                <div class="lc-panel" data-panel="ritim" data-active="false">
+                  <div class="lc-field-lbl">
+                    <span>Bugünün Alışkanlıkları & Day Yansıması</span>
+                    <span id="lc-habit-score">2/3 tamamlandı</span>
+                  </div>
+                  <div class="lc-habit-list" id="lc-habit-list">
+                    <div class="lc-habit-row">
+                      <span>Derin okuma · 30 dk</span>
+                      <button type="button" class="lc-habit-check" aria-pressed="true">✓ Tamam</button>
+                    </div>
+                    <div class="lc-habit-row">
+                      <span>Dump gelen kutusunu sıfırla</span>
+                      <button type="button" class="lc-habit-check" aria-pressed="true">✓ Tamam</button>
+                    </div>
+                    <div class="lc-habit-row">
+                      <span>Akşam Day günlük değerlendirmesi</span>
+                      <button type="button" class="lc-habit-check" aria-pressed="false">+ İşaretle</button>
+                    </div>
+                  </div>
+                  <div class="lc-panel-actions">
+                    <button type="button" class="lc-btn-sm" data-back="launcher">← Başlatıcı</button>
+                    <button type="button" class="lc-btn-sm primary" id="lc-day-log">📓 Day'e bugünkü notu ekle</button>
+                  </div>
+                </div>
+
+                <div class="lc-card-foot">
+                  <span>↑ ↓ ← → Gezin · ↵ Aç · Esc Kapat</span>
+                  <span>Locus 0.1.0-3 · OAuth PKCE doğrulandı</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right MCP & Session Rail -->
+            <aside class="lc-rail" aria-label="Canlı MCP köprü akışı">
+              <div class="lc-r-head">
+                <span>MCP Köprüsü</span>
+                <span class="sync-pill">● libsecret</span>
+              </div>
+              <div class="lc-r-stats">
+                <div class="lc-r-stat" id="st-dump" style="--st-bg:var(--peach)"><b id="c-dump">5</b><span>Dump</span></div>
+                <div class="lc-r-stat" id="st-marks" style="--st-bg:var(--blush)"><b id="c-marks">8</b><span>Marks</span></div>
+                <div class="lc-r-stat" id="st-mcp" style="--st-bg:var(--cobalt-light)"><b id="c-mcp">124</b><span>Araç</span></div>
+              </div>
+              <div class="lc-feed" id="lc-feed">
+                <div class="lc-feed-item">
+                  <span class="tag mcp">MCP 0.4.0</span>
+                  <div>OAuth PKCE oturumu libsecret üzerinden doğrulandı; token QML dışı.</div>
+                  <small>locus-auth · az önce</small>
+                </div>
+                <div class="lc-feed-item">
+                  <span class="tag">Dump</span>
+                  <div>Omarchy v4 colors.toml için Night Edition kontrast denetimi tamam.</div>
+                  <small>operation_id doğrulandı · 16:40</small>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Bottom interactive quick prompt pills -->
+          <div class="lc-prompts">
+            <span class="lc-prompts-lbl">Hızlı dene:</span>
+            <button type="button" class="lc-prompt" data-demo="capture">✦ Dump'a not yakala</button>
+            <button type="button" class="lc-prompt" data-demo="marks">🔖 Marks kaydet</button>
+            <button type="button" class="lc-prompt" data-demo="search">🔎 Birleşik bilgi ara</button>
+            <button type="button" class="lc-prompt" data-demo="ritim">✓ Habit & Day aç</button>
+          </div>
+
+          <div class="lc-toast" id="lc-toast" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       2. INTERACTIVE DRAGGABLE WINDOWS -> 6 SEMANTIC SPACES (#akis)
+       ==================================================================== -->
+  <section class="desk-pile-sec" id="akis">
+    <div class="shell">
+      <div class="pile-head reveal">
+        <div>
+          <span class="section-kicker" style="--k-tone:var(--cobalt)"><i></i>01 · Dağınık pencereler biter</span>
+          <h2 class="sec-title">Rastgele çalışma alanları değil.<br /><em style="--hl:var(--cobalt-light)">Altı anlamsal mekân.</em></h2>
+        </div>
+        <div class="pile-controls">
+          <div class="pile-counter" aria-live="polite">
+            <b id="pile-num">10</b>
+            <span id="pile-unit">dağınık pencere</span>
+          </div>
+          <button type="button" class="btn-tactile btn-ink" id="pile-toggle">6 alanda topla ✦</button>
+        </div>
+      </div>
+
+      <div class="pile-arena reveal" id="pile-arena" data-gathered="false" style="--d:1">
+        <div class="pile-hub" aria-hidden="true">
+          <div>
+            <div class="pile-hub-top">Super + N · Hyprland</div>
+            <h3>Nitorel<br />Locus</h3>
+          </div>
+          <div class="pile-hub-slots">
+            <span>5 Inbox</span>
+            <span>6 Research</span>
+            <span>7 Think</span>
+            <span>8 Create</span>
+            <span>9 Review</span>
+            <span>10 Personal</span>
+          </div>
+          <span class="pile-hub-badge" id="pile-hub-badge">Hazır bekliyor</span>
+        </div>
+        <span class="pile-hint">İpucu: Masaüstündeki pencere kartlarını sürükleyebilir ya da tek tuşla 6 Locus alanına toplayabilirsin.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       3. 3-PILLAR INTERACTIVE SHOWCASE (#paneller)
+       ==================================================================== -->
+  <section class="showcase" id="paneller">
+    <div class="shell">
+      <span class="section-kicker reveal" style="--k-tone:var(--lavender)"><i></i>02 · Yakala, ara, bağla</span>
+      <h2 class="sec-title reveal">Sadece bir tema değil,<br /><em style="--hl:var(--lavender)">masaüstü komuta merkezi.</em></h2>
+
+      <div class="showcase-grid reveal" style="--d:1">
+        <div class="feat-list" role="tablist" aria-label="Temel özellikler">
+          <button type="button" class="feat-btn" role="tab" aria-selected="true" data-stage="0" style="--f-bg:var(--peach-wash)">
+            <div class="feat-btn-top">
+              <h3>Dump & Marks Hızlı Paneller</h3>
+              <span class="kbd">Ctrl+Enter</span>
+            </div>
+            <p>Tarayıcı sekmesi aramadan aklındaki fikri Dump'a, elindeki bağlantıyı etiketleriyle Marks'a gönder. Her yazım sabit <code>operation_id</code> ile korunur.</p>
+          </button>
+          <button type="button" class="feat-btn" role="tab" aria-selected="false" data-stage="1" style="--f-bg:var(--cobalt-wash)">
+            <div class="feat-btn-top">
+              <h3>Birleşik Arama, Habit & Day</h3>
+              <span class="kbd">Tek klavye</span>
+            </div>
+            <p>Notlarında, yer imlerinde ve günlüklerinde kaynak filtresiyle ara; bugünün alışkanlıklarını işaretle ve Day günlüğüne ruh halinle kayıt ekle.</p>
+          </button>
+          <button type="button" class="feat-btn" role="tab" aria-selected="false" data-stage="2" style="--f-bg:var(--lavender-wash)">
+            <div class="feat-btn-top">
+              <h3>OAuth PKCE & İzole MCP Köprüsü</h3>
+              <span class="kbd">libsecret</span>
+            </div>
+            <p>Belirteçler QML arayüzüne hiç ulaşmaz. İzole Python köprüleri (<code>locus-auth</code>, <code>locus-mcp</code>) sistem anahtarlığıyla güvenli çalışır.</p>
+          </button>
+        </div>
+
+        <div class="stage-frame">
+          <!-- Stage 0: Context switch vs Locus Capture -->
+          <div class="stage-panel" data-panel="0" data-active="true">
+            <div class="stage-bar">
+              <span>CapturePanel + MarksPanel · Idempotent yazım</span>
+              <span>stdin JSON · Yinelenen kayıt engeli</span>
+            </div>
+            <div class="clip-split">
+              <div class="clip-box noisy">
+                <h4>Eski alışkanlık</h4>
+                <div class="ad-junk">🔀 Kod editöründen çık, tarayıcıyı bul</div>
+                <div class="ad-junk">📑 18 sekme arasında doğru uygulamayı ara</div>
+                <p style="font-size:.82rem;color:var(--ink-soft)">Aklındaki düşünce daha not kutusuna ulaşmadan dağılıp gider…</p>
+                <div class="ad-junk">⚠️ Ağ kopunca yazdığın taslak kaybolur</div>
+              </div>
+              <div class="clip-box clean">
+                <h4 style="color:#8eb4ff">locus-mcp capture</h4>
+                <span class="clean-md-line">{</span>
+                <span class="clean-md-line">&nbsp;&nbsp;<span class="k">"operation_id":</span> <span class="v">"locus-176598-a9f"</span>,</span>
+                <span class="clean-md-line">&nbsp;&nbsp;<span class="k">"subject":</span> <span class="v">"verified-account"</span>,</span>
+                <span class="clean-md-line">&nbsp;&nbsp;<span class="k">"state":</span> <span class="v">"saved"</span>,</span>
+                <span class="clean-md-line">&nbsp;&nbsp;<span class="k">"retry_safe":</span> <span class="h">true</span></span>
+                <span class="clean-md-line">}</span>
+                <span class="clean-md-line" style="margin-top:6px;color:#b4b9c4">Hata anında taslak panelde korunur; aynı kimlikle tekrar denenir.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 1: Unified Search / Habit / Day tabs -->
+          <div class="stage-panel" data-panel="1" data-active="false">
+            <div class="stage-bar">
+              <span>Yerel Quickshell Panelleri · Canlı örnek</span>
+              <span>Aynı odak penceresinde</span>
+            </div>
+            <div class="panel-tabs" id="sp-tabs">
+              <button type="button" class="panel-tab" aria-selected="true" data-sp="search">Bilgi Araması</button>
+              <button type="button" class="panel-tab" aria-selected="false" data-sp="habit">Habit</button>
+              <button type="button" class="panel-tab" aria-selected="false" data-sp="day">Day</button>
+            </div>
+            <div class="panel-cards" id="sp-cards">
+              <div class="p-card"><strong>[Marks]</strong> Nitorel Surf — Yerel PKM tarayıcısı ve Markdown kırpıcı<small>Kaynak filtresi: Marks · Enter ile ilgili uygulamada açılır</small></div>
+              <div class="p-card"><strong>[Dump]</strong> 6 çalışma alanı geçişlerini Wayland barına sabitle.<small>Kaynak filtresi: Dump · locus-mcp knowledge-search</small></div>
+            </div>
+          </div>
+
+          <!-- Stage 2: Security & MCP Flow -->
+          <div class="stage-panel" data-panel="2" data-active="false">
+            <div class="stage-bar">
+              <span>Mimari Sınır · Token İzolasyonu</span>
+              <span>MCP 0.4.0 · Protokol 2025-06-18</span>
+            </div>
+            <div class="sync-flow">
+              <div class="sync-node">
+                <h4>Quickshell UI (QML)</h4>
+                <div class="sync-file">Menu.qml · BarWidget.qml</div>
+                <div class="sync-file">Capture / Marks / Search</div>
+                <div class="sync-file">Token görmez · Yalnız subject</div>
+              </div>
+              <div class="sync-mid">
+                <span class="sync-badge">⇄ stdin JSON</span>
+                <span>İzole süreç sınırı</span>
+              </div>
+              <div class="sync-node">
+                <h4>Python Köprüleri</h4>
+                <div class="sync-file">locus-auth + libsecret</div>
+                <div class="sync-file">locus-mcp (124 araç)</div>
+                <div class="sync-file">systemd --user yenileme</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       4. WORKSPACES & BRIDGE DUO (#alanlar & #kopru)
+       ==================================================================== -->
+  <section class="duo-sec">
+    <div class="shell duo-grid">
+      <div class="duo-card reveal" id="alanlar" aria-labelledby="alanlar-title">
+        <span class="section-kicker" style="--k-tone:var(--cobalt)"><i></i>BarWidget & Çalışma Alanları</span>
+        <h2 id="alanlar-title">Her görevin<br />kendi odası var.</h2>
+        <p>Hyprland çalışma alanları 5'ten 10'a kadar altı net aşamaya ayrılır. Üst çubuktaki BarWidget aktif alanı canlı gösterir; ok tuşlarıyla aşağıdaki grupları gezebilirsin.</p>
+        <div class="guide-window" aria-label="Çalışma alanları etkileşimli örneği">
+          <div class="guide-head"><span>workspace/spaces.json</span><span>Slot 5–10</span></div>
+          <div class="guide-panel" role="tabpanel" id="guide-panel" aria-labelledby="guide-0" aria-live="polite">
+            <h3 id="guide-title">Yakala & Araştır (5–6)</h3>
+            <p id="guide-desc">Slot 5 Inbox (Dump) ve Slot 6 Research (Nitorel Surf + Marks) gelen bilgiyi dağınıklığa çevirmeden karşılar.</p>
+          </div>
+          <div class="guide-tabs" role="tablist" aria-label="Locus çalışma alanı grupları">
+            <button id="guide-0" type="button" role="tab" aria-selected="true" aria-controls="guide-panel">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              Yakala (5–6)
+            </button>
+            <button id="guide-1" type="button" role="tab" aria-selected="false" aria-controls="guide-panel" tabindex="-1">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              Üret (7–8)
+            </button>
+            <button id="guide-2" type="button" role="tab" aria-selected="false" aria-controls="guide-panel" tabindex="-1">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              Ritim (9–10)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="duo-card reveal" id="kopru" aria-labelledby="kopru-title" style="--d:1">
+        <span class="section-kicker" style="--k-tone:var(--sage)"><i></i>Yerel & İsteğe Bağlı Köprü</span>
+        <h2 id="kopru-title">Hesapsız da tam.<br />Bağlanınca tek merkez.</h2>
+        <p>Tema, duvar kâğıtları ve Hyprland çalışma alanı akışı tamamen yereldir. İstersen Nitorel hesabını OAuth PKCE ile bağlayıp MCP panellerini açarsın.</p>
+        <div class="cloud-steps">
+          <div class="cloud-step">
+            <strong>Hesap gerektirmeyen temel</strong>
+            <span>Omarchy v4 <code>colors.toml</code> teması, 5 duvar kâğıdı, BarWidget ve uygulama başlatıcı internetsiz çalışır.</span>
+          </div>
+          <div class="cloud-step">
+            <strong>Sistem anahtarlığı ile tek oturum</strong>
+            <span><code>locus-auth</code> + <code>systemd --user</code> zamanlayıcısı oturumu yeniler; erişim belirteci QML arayüzüne hiç verilmez.</span>
+          </div>
+          <div class="cloud-step">
+            <strong>Hesap ve tarih korumalı taslaklar</strong>
+            <span>Oturum değiştiğinde veya bağlantı kesildiğinde bekleyen taslak başka hesaba yazılmaz, güvenle korunur.</span>
+          </div>
+        </div>
+        <div class="cloud-note">Açık not: Nitorel Locus v0.1.0 şu an aktif yerel geliştirme aşamasındadır; tüm bileşenler GitHub deposunda açıkça incelenebilir.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       5. PRIVATE & OPEN MANIFESTO BAND (#yerel)
+       ==================================================================== -->
+  <section class="trust-band" id="yerel">
+    <div class="shell">
+      <span class="section-kicker reveal" style="--k-tone:var(--sage)"><i></i>03 · Önce kontrol</span>
+      <h2 class="sec-title reveal">Masaüstün senin.<br /><em style="--hl:var(--sage)">Sade, hızlı ve açık.</em></h2>
+      <p class="sec-sub reveal">Arka planda çalışan ağır bir Electron kabuğu ya da yeni bir bulut bağımlılığı değil; Quickshell ve küçük Python betikleriyle kurulan şeffaf bir katman.</p>
+
+      <div class="trust-grid">
+        <article class="trust-card reveal">
+          <div class="trust-ico" style="--t-bg:var(--cobalt-light)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+          </div>
+          <h3>Çalıştırılabilir tema kancası yok</h3>
+          <p>Görsel kimlik saf Omarchy v4 <code>colors.toml</code> dosyasıdır. Tema uygularken gizli betik çalıştırmaz, sistem dosyalarını kurcalamaz.</p>
+        </article>
+        <article class="trust-card reveal" style="--d:1">
+          <div class="trust-ico" style="--t-bg:var(--lavender)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+          </div>
+          <h3>Baştan sona okunabilir kod</h3>
+          <p>QML arayüzü, <code>bridge/locus-*</code> köprüleri, <code>workspace/spaces.json</code> ve Arch <code>PKGBUILD</code> tek depoda, testleriyle birlikte açıktır.</p>
+        </article>
+        <article class="trust-card reveal" style="--d:2">
+          <div class="trust-ico" style="--t-bg:var(--peach)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3>Yeni arka uç yok, sınır MCP</h3>
+          <p>Locus yeni bir sunucu veya aracı servis kurmaz. Yalnızca mevcut Nitorel MCP uç noktasıyla, senin onayladığın oturum üstünden konuşur.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       6. BENTO: "BİTMEDİ — İNCE İŞÇİLİK" (#araclar)
+       ==================================================================== -->
+  <section class="bento-sec" id="araclar" aria-labelledby="araclar-title">
+    <div class="shell">
+      <span class="section-kicker reveal" style="--k-tone:var(--blush)"><i></i>04 · Bitmedi — detaylar</span>
+      <h2 class="sec-title reveal" id="araclar-title">Klavyeden elini kaldırmadan<br /><em style="--hl:var(--blush)">her şey yerli yerinde.</em></h2>
+
+      <div class="bento-grid">
+        <article class="bento-card reveal">
+          <div class="bento-vis" style="--b-bg:var(--cobalt-wash)">
+            <div class="bv-row">
+              <span class="bv-pill cobalt">↑ ↓ ← →</span>
+              <span class="bv-pill">↵ Aç</span>
+              <span class="bv-pill">Esc</span>
+            </div>
+          </div>
+          <h3>Uzamsal Klavye Gezintisi</h3>
+          <p>Başlatıcı ızgarasında kartların gerçek konumuna göre yönlü hareket et; arama boşken sağ-sol tuşlarla akıcı geçiş yap.</p>
+          <span class="bento-meta">Super+N · WlrLayershell Overlay</span>
+        </article>
+
+        <article class="bento-card reveal" style="--d:1">
+          <div class="bento-vis" style="--b-bg:var(--lavender-wash)">
+            <div class="bv-swatch-row" aria-label="Night Edition renk örnekleri">
+              <span class="bv-swatch" style="background:#0A0D14" title="#0A0D14"></span>
+              <span class="bv-swatch" style="background:#171D29" title="#171D29"></span>
+              <span class="bv-swatch" style="background:#B8A3FF" title="#B8A3FF"></span>
+              <span class="bv-swatch" style="background:#94B5E8" title="#94B5E8"></span>
+              <span class="bv-swatch" style="background:#F2C48D" title="#F2C48D"></span>
+              <span class="bv-swatch" style="background:#F3EFE6" title="#F3EFE6"></span>
+            </div>
+          </div>
+          <h3>Night Edition & 5 Duvar Kâğıdı</h3>
+          <p>Göz yormayan gece paleti (<code>colors.toml</code>), Sistem/Açık/Koyu tema seçici ve 5 özel minimal duvar kâğıdı pakete dahildir.</p>
+          <span class="bento-meta">06-synapse → 10-deep-focus</span>
+        </article>
+
+        <article class="bento-card reveal" style="--d:2">
+          <div class="bento-vis" style="--b-bg:var(--sage-wash)">
+            <div class="bv-row">
+              <span class="bv-pill sage">locus-setup install</span>
+              <span class="bv-pill">status</span>
+            </div>
+          </div>
+          <h3>Güvenli Eklenti Aktivasyonu</h3>
+          <p><code>locus-setup</code> yalnız kendi yönettiği sembolik bağlantıyı kurar ve kaldırır; mevcut özel eklentini asla üzerine yazmaz.</p>
+          <span class="bento-meta">install · status · uninstall</span>
+        </article>
+
+        <article class="bento-card reveal">
+          <div class="bento-vis" style="--b-bg:var(--peach-wash)">
+            <div class="bv-row">
+              <span class="bv-pill on">applications.json</span>
+              <span class="bv-pill">spaces.json</span>
+            </div>
+          </div>
+          <h3>Tek Kaynaklı Katalog</h3>
+          <p>Başlatıcı, BarWidget ve kısayollar aynı <code>locus-catalog</code> çıktısından beslenir; uygulama eklemek veya düzenlemek tek dosyadır.</p>
+          <span class="bento-meta">5+ panel · 6 çalışma alanı</span>
+        </article>
+
+        <article class="bento-card reveal" style="--d:1">
+          <div class="bento-vis" style="--b-bg:var(--paper-2)">
+            <div class="bv-row">
+              <span class="bv-pill lav">BarWidget</span>
+              <span class="bv-pill">Yatay / Dikey</span>
+            </div>
+          </div>
+          <h3>Canlı Omarchy BarWidget</h3>
+          <p>Aktif Hyprland monitöründeki çalışma alanını gerçek zamanlı izler; hem yatay hem dikey bar yerleşimine otomatik uyum sağlar.</p>
+          <span class="bento-meta">com.nitorel.locus</span>
+        </article>
+
+        <article class="bento-card reveal" style="--d:2">
+          <div class="bento-vis" style="--b-bg:var(--blush-wash)">
+            <div class="bv-row">
+              <span class="bv-pill">locus-auth</span>
+              <span class="bv-pill cobalt">locus-mcp</span>
+              <span class="bv-pill">locus-space</span>
+            </div>
+          </div>
+          <h3>Komut Satırı Köprüleri</h3>
+          <p>Tüm çekirdek işlevler <code>/usr/bin</code> altında küçük CLI sarmalayıcıları olarak kurulur; kendi Hyprland betiklerinle kolayca birleşir.</p>
+          <span class="bento-meta">Arch / Omarchy PKGBUILD</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       7. FOUNDER LETTER (#nitorel)
+       ==================================================================== -->
+  <section class="letter-sec" id="nitorel">
+    <div class="shell">
+      <div class="letter-paper reveal">
+        <span class="letter-kicker">Kurucudan kısa bir not</span>
+        <blockquote>
+          “Bir fikri kaydetmek için üç pencere değiştirmek gerekiyorsa, o fikir çoğu zaman hiç yazılmaz.”
+        </blockquote>
+        <p>
+          Gün boyu Arch / Omarchy ve Hyprland üzerinde çalışırken en çok dikkatimi dağıtan şey, küçük bir not düşmek, bir yer imini saklamak ya da günün alışkanlıklarına bakmak için işimi bölüp tarayıcıya dönmekti.
+        </p>
+        <p>
+          Nitorel Locus'u tam bu sürtünmeyi ortadan kaldırmak için kurdum: klavyeden tek bir <code>Super+N</code> vuruşuyla açılan, oturumu sistem anahtarlığında saklayan, 6 çalışma alanını zihnindeki düşünme aşamalarına göre düzenleyen sakin bir komuta merkezi.
+        </p>
+        <div class="letter-sign">
+          <div class="letter-author">
+            <img src="img/nitorel-locus.png" alt="" width="44" height="44" />
+            <div>
+              <strong>Ahmet Canal</strong>
+              <span>İstanbul'da özenle geliştirildi · Nitorel</span>
+            </div>
+          </div>
+          <a href="https://nitorel.surf/" target="_blank" rel="noopener" class="btn-tactile btn-paper" style="padding:10px 16px;font-size:.86rem">Nitorel Surf'ü de gör →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       8. INSTALL (#kurulum)
+       ==================================================================== -->
+  <section class="install-sec" id="kurulum">
+    <div class="shell install-grid">
+      <div class="reveal">
+        <span class="section-kicker" style="--k-tone:var(--sage)"><i></i>05 · Kurulum</span>
+        <h2 class="sec-title">Üç komut.<br /><em style="--hl:var(--sage)">Omarchy'de hazır.</em></h2>
+        <p class="sec-sub">Arch Linux ve Omarchy (Wayland / Hyprland) için <code>PKGBUILD</code> ve yönetilen <code>locus-setup</code> aktivasyonu. Hesap bağlamak isteğe bağlıdır.</p>
+        <div class="install-pills">
+          <span class="install-pill"><i style="--p-c:var(--cobalt)"></i>Arch + Omarchy</span>
+          <span class="install-pill"><i style="--p-c:var(--lavender)"></i>Quickshell + Hyprland</span>
+          <span class="install-pill"><i style="--p-c:var(--peach)"></i>v0.1.0-3</span>
+          <span class="install-pill"><i style="--p-c:var(--sage)"></i>Super + N</span>
+        </div>
+      </div>
+
+      <div class="reveal" style="--d:1">
+        <div class="term-card" aria-hidden="true">
+          <div class="term-top">
+            <span>~ zsh · nitorel-locus</span>
+            <span>github.com/chaoticbrainst-stack/nitorel-locus</span>
+          </div>
+          <div class="term-body" id="term-body"></div>
+        </div>
+
+        <div class="cmd-stack">
+          <div class="cmd-row">
+            <div class="cmd-row-main">
+              <small># 1. Depoyu klonla ve Arch / Omarchy paketini kur</small>
+              <code>git clone https://github.com/chaoticbrainst-stack/nitorel-locus.git && cd nitorel-locus && makepkg -si</code>
+            </div>
+            <button type="button" class="cmd-copy" data-copy="git clone https://github.com/chaoticbrainst-stack/nitorel-locus.git && cd nitorel-locus && makepkg -si">Kopyala</button>
+          </div>
+          <div class="cmd-row">
+            <div class="cmd-row-main">
+              <small># 2. Omarchy Quickshell eklentisini etkinleştir</small>
+              <code>locus-setup install && locus-setup status</code>
+            </div>
+            <button type="button" class="cmd-copy" data-copy="locus-setup install && locus-setup status">Kopyala</button>
+          </div>
+          <div class="cmd-row">
+            <div class="cmd-row-main">
+              <small># 3. (İsteğe bağlı) Nitorel OAuth PKCE oturumunu bağla</small>
+              <code>locus-auth login && systemctl --user enable --now locus-auth.timer</code>
+            </div>
+            <button type="button" class="cmd-copy" data-copy="locus-auth login && systemctl --user enable --now locus-auth.timer">Kopyala</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       9. FAQ (#sss)
+       ==================================================================== -->
+  <section class="faq-sec" id="sss" aria-labelledby="sss-heading">
+    <div class="shell">
+      <span class="section-kicker reveal" style="--k-tone:var(--cobalt)"><i></i>06 · Sık sorulanlar</span>
+      <h2 class="sec-title reveal" id="sss-heading">Merak edilenler.<br /><em style="--hl:var(--cobalt-light)">Açık cevaplar.</em></h2>
+
+      <div class="faq-list">
+        <details class="faq-item reveal" open>
+          <summary>Nitorel Locus ücretsiz ve açık kaynak mı? Hesap şart mı?</summary>
+          <p>Evet, ücretsiz ve açık kaynaktır. Omarchy v4 Night Edition teması, 5 duvar kâğıdı, Hyprland çalışma alanları ve yerel uygulama başlatıcı için Nitorel hesabı gerekmez. İsteğe bağlı Nitorel OAuth oturumu yalnız Dump, Marks, Habit, Day ve Birleşik Bilgi Araması köprülerini açar.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>Hangi sistemler ve masaüstü ortamları destekleniyor?</summary>
+          <p>Nitorel Locus doğrudan Arch Linux, Omarchy ve Hyprland (Wayland) için Quickshell eklentisi, Python köprüleri ve <code>systemd</code> kullanıcı servisiyle tasarlanmıştır. Çalışma zamanı bağımlılıkları <code>bash</code>, <code>python</code>, <code>quickshell</code>, <code>libsecret</code>, <code>jq</code>, <code>hyprland</code>, <code>glib2</code> ve <code>xdg-utils</code> paketleridir.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>Dump, Marks, Habit, Day ve Bilgi Araması nasıl çalışır?</summary>
+          <p><code>Super+N</code> ile açılan komuta merkezinden seçtiğin yerel paneller, izole Python köprüsü (<code>locus-mcp</code>) üzerinden Nitorel MCP protokolüyle haberleşir. Her yazma işlemi benzersiz <code>operation_id</code> taşır; ağ veya oturum kesintisinde taslağın korunur ve tekrar denerken yinelenen kayıt oluşmaz.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>Oturum belirteçlerim ve verilerim nasıl korunuyor?</summary>
+          <p>OAuth 2.0 PKCE erişim ve yenileme belirteçleri sistem anahtarlığında (<code>libsecret</code>) saklanır ve QML arayüzüne hiçbir zaman açık edilmez. Tüm istekler <code>stdin</code> üzerinden izole <code>bridge/locus-auth</code> ve <code>bridge/locus-mcp</code> betikleriyle yürütülür; yeni bir ara sunucu veya üçüncü taraf telemetri yoktur. Ayrıntılar <a href="/gizlilik" style="text-decoration:underline;text-underline-offset:3px">Gizlilik Politikası</a> ve <a href="/guvenlik" style="text-decoration:underline;text-underline-offset:3px">Güvenlik</a> sayfalarındadır.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>Kurulum mevcut Omarchy eklentilerime zarar verir mi?</summary>
+          <p>Hayır. <code>locus-setup install</code> komutu yalnız yönetilen sembolik bağlantıyı oluşturur; hedef konumda senin elle kurduğun bir eklenti varsa üzerine yazmaz ve uyarır. İstediğinde <code>locus-setup uninstall</code> ile bağlantıyı temizce kaldırabilirsin.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       10. FINAL CTA
+       ==================================================================== -->
+  <section class="final-sec">
+    <div class="shell reveal">
+      <img class="final-mascot" src="img/nitorel-locus.png" alt="" width="88" height="88" />
+      <h2 class="sec-title">Masaüstünü sadeleştir.<br /><em style="--hl:var(--cobalt-light)">Düşünmeye</em> başla.</h2>
+      <div class="hero-ctas" style="margin-top:26px">
+        <a class="btn-tactile btn-locus" href="#kurulum">
+          Locus'u kur — v0.1.0-3
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn-tactile btn-paper" href="https://github.com/chaoticbrainst-stack/nitorel-locus" target="_blank" rel="noopener">
+          GitHub'da incele
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ======================================================================
+     SHARED NITOREL FOOTER (Byte-identical nitorel-footer.css contract)
+     ====================================================================== -->
+<footer class="nf" id="nf" data-seen="false" style="--nf-brand:#8eb4ff;--nf-chars:12">
+  <div class="nf-tape" aria-hidden="true"><div class="nf-tape-track"><span><span><i>[[</i>Super+N<i>]]</i></span><span><i>[[</i>Inbox<i>]]</i></span><span><i>[[</i>Research<i>]]</i></span><span><i>[[</i>Think<i>]]</i></span><span><i>[[</i>Create<i>]]</i></span><span><i>[[</i>Review<i>]]</i></span><span><i>[[</i>Personal<i>]]</i></span><span><i>[[</i>Quickshell<i>]]</i></span><span><i>[[</i>MCP<i>]]</i></span><span><i>[[</i>Omarchy<i>]]</i></span></span><span><span><i>[[</i>Super+N<i>]]</i></span><span><i>[[</i>Inbox<i>]]</i></span><span><i>[[</i>Research<i>]]</i></span><span><i>[[</i>Think<i>]]</i></span><span><i>[[</i>Create<i>]]</i></span><span><i>[[</i>Review<i>]]</i></span><span><i>[[</i>Personal<i>]]</i></span><span><i>[[</i>Quickshell<i>]]</i></span><span><i>[[</i>MCP<i>]]</i></span><span><i>[[</i>Omarchy<i>]]</i></span></span></div></div>
+  <div class="nf-shell">
+    <div class="nf-panel">
+      <div class="nf-intro">
+        <a href="/" class="nf-brand" aria-label="nitorellocus ana sayfa">
+          <span class="nf-brand-mascot"><img src="img/nitorel-locus.png" alt="" width="42" height="42" /></span>
+          <span class="nf-wordmark">nitorel<b>locus</b></span>
+        </a>
+        <p>Omarchy ve Hyprland için yerel-öncelikli kişisel bilgi komuta merkezi. Tek kısayolla yakala, ara, bağla ve düşün.</p>
+        <a href="#kurulum" class="nf-cta">Locus'u kur <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+        <ul class="nf-social" aria-label="Sosyal medya">
+          <li><a href="https://www.instagram.com/nitorel.originals" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @nitorel.originals" title="Instagram: @nitorel.originals"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a></li>
+          <li><a href="https://www.youtube.com/channel/UCh9mZJpwGuGPgHSfqk3-ATQ" target="_blank" rel="noopener noreferrer" aria-label="YouTube: Not Masası" title="YouTube: Not Masası"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></a></li>
+          <li><a href="https://rss.com/podcasts/not-dustum/" target="_blank" rel="noopener noreferrer" aria-label="Podcast: Not Düştüm" title="Podcast: Not Düştüm"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></a></li>
+        </ul>
+      </div>
+      <nav class="nf-col" aria-label="Bu uygulamada"><span class="nf-index">Bu uygulamada</span><a href="/#kurulum"><span>Kurulum</span></a><a href="/#akis"><span>Akış</span></a><a href="/#paneller"><span>Komuta panelleri</span></a><a href="/#alanlar"><span>Çalışma alanları</span></a><a href="/#sss"><span>Sık sorulanlar</span></a><a href="https://github.com/chaoticbrainst-stack/nitorel-locus" target="_blank" rel="noopener"><span>Kaynak kodu</span></a></nav>
+      <nav class="nf-col" aria-label="Nitorel uygulamaları"><span class="nf-index">Uygulamalar</span><a href="https://nitorel.surf" class="nf-app" style="--nf-app:#8fd0f2" title="PKM tarayıcısı"><span>nitorel<b>surf</b></span></a><a href="https://dump.nitorel.com" class="nf-app" style="--nf-app:#f2c48d" title="Yakala, boşalt"><span>nitorel<b>dump</b></span></a><a href="https://habit.nitorel.com" class="nf-app" style="--nf-app:#86e8b8" title="Alışkanlık"><span>nitorel<b>habit</b></span></a><a href="https://marks.nitorel.com" class="nf-app" style="--nf-app:#f4a6c0" title="Yer imleri ve araştırma"><span>nitorel<b>marks</b></span></a></nav>
+      <nav class="nf-col" aria-label="Nitorel"><span class="nf-index" lang="en">Nitorel</span><a href="https://nitorel.com" target="_blank" rel="noopener"><span>nitorel.com</span></a><a href="https://nitorel.com/yazilar" target="_blank" rel="noopener"><span>Yazılar</span></a><a href="https://nitorel.com/araclar/nitorel" target="_blank" rel="noopener"><span>nitoreltool</span></a><a href="https://nitorel.com/originals" target="_blank" rel="noopener"><span>Originals</span></a><a href="https://nitorel.com/profil" target="_blank" rel="noopener"><span>Profilim</span></a><a href="mailto:hello@ahmetcanal.com"><span>İletişim</span></a></nav>
+    </div>
+    <div class="nf-bottom">
+      <small>© <span id="nf-year">2026</span> Nitorel · nitorellocus, Nitorel ekosisteminin bir parçasıdır. <span class="nf-credit"><a href="https://ahmetcanal.com" target="_blank" rel="noopener">Ahmet Canal</a> tarafından tasarlanmıştır.</span></small>
+      <nav class="nf-legal" aria-label="Yasal"><a href="/gizlilik">Gizlilik</a><a href="/cerez-politikasi">Çerezler</a><a href="/kullanim-sartlari">Koşullar</a><a href="/guvenlik">Güvenlik</a><a href="/lisans">Lisans</a></nav>
+      <span class="nf-clock"><span class="nf-live" aria-hidden="true"></span> İstanbul <span id="nf-time">--:--</span></span>
+      <a href="#top" class="nf-totop" id="nf-totop">Başa dön <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></a>
+    </div>
+  </div>
+  <div class="nf-giant" id="nf-giant" aria-hidden="true">
+    <span class="nf-giant-word" id="nf-word">nit<span class="nf-giant-o">o<span class="nf-giant-mascot"><img src="img/nitorel-locus.png" alt="" width="96" height="96" /></span></span>rel<b>locus</b></span>
+  </div>
+</footer>
+
+<!-- Workspace guide keyboard script (matches landing.test.mjs contract) -->
+<script>
+(() => {
+  const tabs = [...document.querySelectorAll('.guide-tabs [role="tab"]')];
+  const panel = document.getElementById('guide-panel');
+  const title = document.getElementById('guide-title');
+  const desc = document.getElementById('guide-desc');
+  const content = [
+    ['Yakala & Araştır (5–6)', 'Slot 5 Inbox (Dump) ve Slot 6 Research (Nitorel Surf + Marks) gelen bilgiyi dağınıklığa çevirmeden karşılar.'],
+    ['Düşün & Üret (7–8)', 'Slot 7 Think (Marks + Yazım) ve Slot 8 Create (Nitorel) okuduklarını kendi fikir ve ürünlerine dönüştürür.'],
+    ['Gözden Geçir & Kişisel (9–10)', 'Slot 9 Review (Habit) ve Slot 10 Personal (Day günlüğü) günlük ritmini ve uzun vadeli odağını dengede tutar.']
+  ];
+  function select(index, focus) {
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+    });
+    panel.setAttribute('aria-labelledby', tabs[index].id);
+    title.textContent = content[index][0];
+    desc.textContent = content[index][1];
+    if (focus) tabs[index].focus();
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(i, false));
+    tab.addEventListener('keydown', e => {
+      const n = e.key === 'ArrowRight' ? (i + 1) % tabs.length :
+        e.key === 'ArrowLeft' ? (i + tabs.length - 1) % tabs.length :
+        e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+      if (n >= 0) { e.preventDefault(); select(n, true); }
+    });
+  });
+})();
+</script>
+
+<!-- Main interactive script -->
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 1. THEME TOGGLE (Paper Daylight <-> Locus Night Edition)
+  const root = document.documentElement;
+  const metaTheme = document.getElementById("meta-theme-color");
+  const applyTheme = (t) => {
+    root.dataset.theme = t;
+    metaTheme.content = t === "dark" ? "#0a0d14" : "#fbf6ec";
+    try { localStorage.setItem("nitorel-locus-theme", t); } catch {}
+  };
+  try {
+    const saved = localStorage.getItem("nitorel-locus-theme");
+    if (saved === "dark" || saved === "light") applyTheme(saved);
+  } catch {}
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
+  });
+
+  // 2. SHARED HEADER CAPSULE
+  const hd = document.getElementById("hd"), burger = document.getElementById("hd-burger");
+  const menu = document.getElementById("hd-menu"), scrim = document.getElementById("hd-scrim");
+  const setOpen = (open) => {
+    hd.dataset.open = String(open);
+    burger.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-label", open ? "Menüyü kapat" : "Menüyü aç");
+    menu.setAttribute("aria-hidden", String(!open));
+    menu.inert = !open;
+    scrim.hidden = !open;
+  };
+  burger.addEventListener("click", () => setOpen(hd.dataset.open !== "true"));
+  scrim.addEventListener("click", () => setOpen(false));
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+  const onScroll = () => { hd.dataset.scrolled = String(scrollY > 8); };
+  onScroll(); addEventListener("scroll", onScroll, { passive: true });
+
+  // 3. SCROLL REVEAL
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+  // 4. PLAYABLE HERO COMMAND CENTER
+  const elToast = document.getElementById("lc-toast");
+  const elFeed = document.getElementById("lc-feed");
+  const elActiveLbl = document.getElementById("lc-active-label");
+  let toastTimer = null;
+
+  const showToast = (msg) => {
+    elToast.textContent = msg;
+    elToast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => elToast.classList.remove("show"), 2600);
+  };
+  const bumpStat = (statId, cntId) => {
+    const c = document.getElementById(cntId), box = document.getElementById(statId);
+    c.textContent = String(Number(c.textContent) + 1);
+    box.classList.remove("bump"); void box.offsetWidth; box.classList.add("bump");
+    setTimeout(() => box.classList.remove("bump"), 280);
+  };
+  const prependFeed = (tagText, tagClass, body, meta) => {
+    const item = document.createElement("div");
+    item.className = "lc-feed-item";
+    const safeBody = body.replace(/[<>&]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[ch]));
+    item.innerHTML = `<span class="tag ${tagClass}">${tagText}</span><div>${safeBody}</div><small>${meta}</small>`;
+    elFeed.prepend(item);
+  };
+
+  const setMode = (mode) => {
+    document.querySelectorAll(".lc-mode-btn").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === mode)));
+    document.querySelectorAll(".lc-panel").forEach((p) => p.dataset.active = String(p.dataset.panel === mode));
+  };
+
+  document.querySelectorAll(".lc-mode-btn").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.back)));
+  document.getElementById("lc-bar-toggle").addEventListener("click", () => {
+    setMode("launcher");
+    showToast("Super+N · Nitorel Locus başlatıcısı");
+  });
+
+  // BarWidget workspace switching
+  const spaceInfo = {
+    inbox: ["Alan 5 · Inbox", "capture", "Inbox alanı (Slot 5) → Dump odaklandı"],
+    research: ["Alan 6 · Research", "marks", "Research alanı (Slot 6) → Surf + Marks"],
+    think: ["Alan 7 · Think", "search", "Think alanı (Slot 7) → Bilgi Araması"],
+    create: ["Alan 8 · Create", "launcher", "Create alanı (Slot 8) → Nitorel"],
+    review: ["Alan 9 · Review", "ritim", "Review alanı (Slot 9) → Habit takibi"],
+    personal: ["Alan 10 · Personal", "ritim", "Personal alanı (Slot 10) → Day günlüğü"]
+  };
+  document.querySelectorAll(".lc-ws-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll(".lc-ws-pill").forEach((x) => x.setAttribute("aria-selected", String(x === pill)));
+      const info = spaceInfo[pill.dataset.space];
+      if (!info) return;
+      elActiveLbl.textContent = info[0];
+      setMode(info[1]);
+      showToast(info[2]);
+    });
+  });
+
+  // Launcher filter & tile clicks
+  const lcFilter = document.getElementById("lc-filter");
+  const appTiles = [...document.querySelectorAll("#lc-app-tiles .lc-tile")];
+  lcFilter.addEventListener("input", () => {
+    const q = lcFilter.value.trim().toLowerCase();
+    appTiles.forEach((t) => {
+      t.style.display = !q || (t.dataset.name + " " + t.textContent).toLowerCase().includes(q) ? "" : "none";
+    });
+  });
+  appTiles.forEach((tile) => {
+    tile.addEventListener("click", () => {
+      const act = tile.dataset.action;
+      if (act === "surf") {
+        showToast("locus-launch surf → Nitorel Surf başlatılıyor");
+        prependFeed("Launch", "mcp", "Nitorel Surf çalışma alanı 6 (Research) üzerinde odaklandı.", "locus-launch · az önce");
+      } else {
+        setMode(act);
+      }
+    });
+  });
+
+  // Dump Quick Capture
+  const capInput = document.getElementById("lc-capture-text");
+  const sendCapture = () => {
+    const txt = capInput.value.trim();
+    if (!txt) { showToast("Önce bir not yaz"); return; }
+    const opId = "locus-" + Math.random().toString(36).slice(2, 8);
+    bumpStat("st-dump", "c-dump");
+    prependFeed("Dump", "", txt.slice(0, 110), `operation_id: ${opId} · az önce`);
+    showToast(`✓ Dump'a kaydedildi (${opId})`);
+  };
+  document.getElementById("lc-capture-send").addEventListener("click", sendCapture);
+  capInput.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); sendCapture(); }
+  });
+
+  // Marks Quick Save
+  document.getElementById("lc-marks-send").addEventListener("click", () => {
+    const url = document.getElementById("lc-marks-url").value.trim();
+    const title = document.getElementById("lc-marks-title").value.trim() || url;
+    const tags = document.getElementById("lc-marks-tags").value.trim();
+    if (!/^https?:\/\/\S+$/i.test(url)) { showToast("Geçerli bir HTTP/HTTPS adresi gir"); return; }
+    bumpStat("st-marks", "c-marks");
+    prependFeed("Marks", "marks", title, `${tags || "etiketsiz"} · locus-mcp save-mark`);
+    showToast("🔖 Marks gelen kutusuna kaydedildi");
+  });
+
+  // Unified Knowledge Search
+  const kbItems = [
+    { src: "dump", label: "Dump", text: "Hyprland çalışma alanları için 5–10 slot dağılımı netleşti." },
+    { src: "marks", label: "Marks", text: "Quickshell WlrLayershell ve klavye odak belgeleri" },
+    { src: "day", label: "Day", text: "Bugün: Night Edition kontrast doğrulaması ve PKGBUILD paket testi." },
+    { src: "dump", label: "Dump", text: "MCP 0.4.0 protokolünde operation_id ile yineleme koruması." },
+    { src: "marks", label: "Marks", text: "Nitorel Surf — Yerel PKM tarayıcısı ve Markdown kırpıcı" }
+  ];
+  let kbSrc = "all";
+  const kbInput = document.getElementById("lc-kb-query");
+  const kbResults = document.getElementById("lc-kb-results");
+  const renderKb = () => {
+    const q = kbInput.value.trim().toLowerCase();
+    const hits = kbItems.filter((it) => (kbSrc === "all" || it.src === kbSrc) && (!q || it.text.toLowerCase().includes(q) || it.label.toLowerCase().includes(q)));
+    kbResults.innerHTML = hits.length
+      ? hits.map((it) => `<div class="lc-res-item"><span>${it.text}</span><span class="lc-res-src ${it.src}">${it.label}</span></div>`).join("")
+      : `<div class="lc-res-item"><span>Eşleşen kayıt bulunamadı.</span><span class="lc-res-src">0</span></div>`;
+  };
+  renderKb();
+  kbInput.addEventListener("input", renderKb);
+  document.querySelectorAll("#lc-kb-filters .lc-chip").forEach((ch) => {
+    ch.addEventListener("click", () => {
+      document.querySelectorAll("#lc-kb-filters .lc-chip").forEach((x) => x.setAttribute("aria-selected", String(x === ch)));
+      kbSrc = ch.dataset.src;
+      renderKb();
+    });
+  });
+
+  // Habit & Day
+  const updateHabitScore = () => {
+    const btns = [...document.querySelectorAll("#lc-habit-list .lc-habit-check")];
+    const done = btns.filter((b) => b.getAttribute("aria-pressed") === "true").length;
+    document.getElementById("lc-habit-score").textContent = `${done}/${btns.length} tamamlandı`;
+  };
+  document.querySelectorAll("#lc-habit-list .lc-habit-check").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", String(next));
+      btn.textContent = next ? "✓ Tamam" : "+ İşaretle";
+      updateHabitScore();
+      showToast(next ? "✓ Habit kaydı güncellendi" : "Habit işareti geri alındı");
+    });
+  });
+  document.getElementById("lc-day-log").addEventListener("click", () => {
+    prependFeed("Day", "habit", "Günün özeti: Odaklı bir Omarchy çalışma bloğu tamamlandı.", "locus-mcp day-create · az önce");
+    showToast("📓 Day günlüğüne giriş eklendi");
+  });
+
+  // Bottom quick prompt pills
+  document.querySelectorAll(".lc-prompt").forEach((p) => {
+    p.addEventListener("click", () => {
+      setMode(p.dataset.demo);
+      showToast(`Panel açıldı: ${p.textContent.trim()}`);
+    });
+  });
+
+  // 5. DRAGGABLE SCATTERED WINDOWS -> 6 SEMANTIC SPACES (#akis)
+  const arena = document.getElementById("pile-arena");
+  const pileNum = document.getElementById("pile-num");
+  const pileUnit = document.getElementById("pile-unit");
+  const pileBtn = document.getElementById("pile-toggle");
+  const pileBadge = document.getElementById("pile-hub-badge");
+
+  const cardSpecs = [
+    ["Dump · Hızlı fikir", "#F2C48D", -360, -108, -6],
+    ["Nitorel Surf · Araştırma", "#F0A9B0", 345, -88, 5],
+    ["Marks · Yer imleri", "#F0A9B0", -318, 52, 4],
+    ["Folio · Yazım taslağı", "#B8A3FF", 322, 54, -5],
+    ["Nitorel · Üretim", "#86D0C6", -205, -142, 3],
+    ["Habit · Günlük ritim", "#94B5E8", 215, 128, 6],
+    ["Day · Akşam günlüğü", "#B4B9C4", -205, 128, -5],
+    ["Terminal · locus-mcp", "#8EB4FF", 370, -14, 3],
+    ["PDF · Okuma notu", "#F2C48D", -385, -24, 4],
+    ["Hyprland · Slot 5–10", "#B8A3FF", 212, -146, -4]
+  ];
+
+  let topZ = 10;
+  const winCards = cardSpecs.map(([label, color, dx, dy, rot]) => {
+    const el = document.createElement("div");
+    el.className = "win-card";
+    el.innerHTML = `<i style="--tc:${color}"></i><span>${label}</span><em>↗</em>`;
+    const scaleX = innerWidth < 760 ? 0.48 : 1;
+    const state = { x: dx * scaleX, y: dy, rot };
+    const place = () => {
+      el.style.transform = `translate(calc(-50% + ${state.x}px), calc(-50% + ${state.y}px)) rotate(${state.rot}deg)`;
+    };
+    place();
+
+    let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    el.addEventListener("pointerdown", (e) => {
+      if (arena.dataset.gathered === "true") return;
+      dragging = true;
+      el.classList.add("dragging");
+      el.style.zIndex = String(++topZ);
+      el.setPointerCapture(e.pointerId);
+      sx = e.clientX; sy = e.clientY; ox = state.x; oy = state.y;
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      state.x = ox + (e.clientX - sx);
+      state.y = oy + (e.clientY - sy);
+      place();
+    });
+    const endDrag = () => { if (!dragging) return; dragging = false; el.classList.remove("dragging"); };
+    el.addEventListener("pointerup", endDrag);
+    el.addEventListener("pointercancel", endDrag);
+
+    arena.append(el);
+    return { el, state, place };
+  });
+
+  pileBtn.addEventListener("click", () => {
+    const gathered = arena.dataset.gathered !== "true";
+    arena.dataset.gathered = String(gathered);
+    pileNum.textContent = gathered ? "6" : String(winCards.length);
+    pileUnit.textContent = gathered ? "anlamsal çalışma alanı" : "dağınık pencere";
+    pileBtn.textContent = gathered ? "Pencereleri tekrar dağıt" : "6 alanda topla ✦";
+    pileBadge.textContent = gathered ? "✓ 6 alanda düzenlendi" : "Hazır bekliyor";
+  });
+
+  // 6. 3-PILLAR SHOWCASE SWITCHER (#paneller)
+  const featBtns = [...document.querySelectorAll(".feat-btn")];
+  const stagePanels = [...document.querySelectorAll(".stage-panel")];
+  featBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = btn.dataset.stage;
+      featBtns.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+      stagePanels.forEach((p) => p.dataset.active = String(p.dataset.panel === idx));
+    });
+  });
+
+  const spContent = {
+    search: [
+      ["<strong>[Marks]</strong> Nitorel Surf — Yerel PKM tarayıcısı ve Markdown kırpıcı", "Kaynak filtresi: Marks · Enter ile ilgili uygulamada açılır"],
+      ["<strong>[Dump]</strong> 6 çalışma alanı geçişlerini Wayland barına sabitle.", "Kaynak filtresi: Dump · locus-mcp knowledge-search"]
+    ],
+    habit: [
+      ["<strong>✓ Derin okuma (30 dk)</strong> · Bugün tamamlandı", "locus-mcp habit-check-in · tarih & hesap korumalı"],
+      ["<strong>○ Akşam değerlendirmesi</strong> · Bekliyor", "Aynı panelden tek tıkla işaretle veya dakika ekle"]
+    ],
+    day: [
+      ["<strong>Bugün · Odaklı</strong> — Locus panel geçişleri ve klavye akışı tamamlandı.", "locus-mcp day-create · 50.000 karaktere kadar destek"],
+      ["<strong>Taslak koruması</strong> — Bağlantı kesilse de günlük metni kaybolmaz.", "Ruh hali + yerel tarih doğrulaması"]
+    ]
+  };
+  const spCards = document.getElementById("sp-cards");
+  document.querySelectorAll("#sp-tabs .panel-tab").forEach((t) => {
+    t.addEventListener("click", () => {
+      document.querySelectorAll("#sp-tabs .panel-tab").forEach((x) => x.setAttribute("aria-selected", String(x === t)));
+      spCards.innerHTML = spContent[t.dataset.sp].map(([txt, sm]) => `<div class="p-card">${txt}<small>${sm}</small></div>`).join("");
+    });
+  });
+
+  // 7. INSTALL TERMINAL + COPY BUTTONS
+  const termBody = document.getElementById("term-body");
+  const lines = [
+    `<div><span class="p">❯</span> makepkg -si</div>`,
+    `<div class="dim">:: nitorel-locus 0.1.0-3 paketi oluşturuluyor...</div>`,
+    `<div class="ok">✓ /usr/share/nitorel-locus kuruldu</div>`,
+    `<div><span class="p">❯</span> locus-setup install && locus-setup status</div>`,
+    `<div class="ok">✓ Nitorel Locus activated. (active)</div>`,
+    `<div>Super+N → <b>nitorel.locus</b> · Düşünmek için bir yer</div>`
+  ];
+  if (reduce) {
+    termBody.innerHTML = lines.join("");
+  } else {
+    let started = false;
+    new IntersectionObserver((es, obs) => {
+      if (!started && es.some((e) => e.isIntersecting)) {
+        started = true; obs.disconnect();
+        lines.forEach((l, i) => setTimeout(() => { termBody.insertAdjacentHTML("beforeend", l); }, i * 310));
+      }
+    }, { threshold: 0.25 }).observe(termBody);
+  }
+
+  document.querySelectorAll(".cmd-copy").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const txt = btn.dataset.copy;
+      try { await navigator.clipboard.writeText(txt); } catch {}
+      btn.dataset.done = "true";
+      btn.textContent = "Kopyalandı ✓";
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => { btn.dataset.done = "false"; btn.textContent = "Kopyala"; }, 1800);
+    });
+  });
+
+  // 8. SHARED NITOREL FOOTER (Clock, Year, Back to top, Giant wordmark fit)
+  document.getElementById("nf-year").textContent = new Date().getFullYear();
+  const fmt = new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit" });
+  const clock = () => { document.getElementById("nf-time").textContent = fmt.format(new Date()); };
+  clock(); setInterval(clock, 15000);
+  document.getElementById("nf-totop").addEventListener("click", (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); });
+  const giant = document.getElementById("nf-giant"), word = document.getElementById("nf-word");
+  const fit = () => {
+    const width = giant.clientWidth, current = parseFloat(getComputedStyle(giant).fontSize), measured = word.offsetWidth;
+    if (!width || !current || !measured) return;
+    const next = Math.min((current * width * 0.96) / measured, width * 0.33);
+    if (Math.abs(next - current) > 0.5) giant.style.fontSize = next + "px";
+  };
+  fit(); document.fonts && document.fonts.ready.then(fit);
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe(giant);
+  const nf = document.getElementById("nf");
+  const nio = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { nf.dataset.seen = "true"; nio.disconnect(); } }, { rootMargin: "0px 0px -10% 0px" });
+  nio.observe(nf);
+})();
+</script>
+</body>
+</html>
