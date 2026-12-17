@@ -5,6 +5,7 @@ import hashlib
 import hmac
 import json
 import secrets
+import shutil
 import subprocess
 import sys
 import time
@@ -20,6 +21,58 @@ CLIENT_ID = "xthccPFYBennzlUHOdeIZuBkanMMKnpW"
 REDIRECT = "http://127.0.0.1:47824/callback"
 SCOPES = "openid profile email offline_access dump:read dump:write dump:notes:read marks:read marks:write habit:write day:read day:write"
 KEY = ["application", "nitorel-locus", "type", "oauth"]
+STANDALONE_BROWSERS = (
+    "chromium",
+    "chromium-browser",
+    "google-chrome-stable",
+    "google-chrome",
+    "firefox",
+    "brave",
+    "brave-browser",
+    "vivaldi-stable",
+    "microsoft-edge-stable",
+)
+
+
+def default_browser_is_surf():
+    try:
+        p = subprocess.run(
+            ["xdg-settings", "get", "default-web-browser"],
+            capture_output=True, text=True, timeout=5
+        )
+        return p.returncode == 0 and "nitorel-surf" in p.stdout.strip().lower()
+    except Exception:
+        return False
+
+
+def choose_auth_browser():
+    override = os.environ.get("LOCUS_AUTH_BROWSER", "").strip()
+    if override:
+        resolved = shutil.which(override)
+        if resolved:
+            return [resolved]
+
+    if default_browser_is_surf():
+        for candidate in STANDALONE_BROWSERS:
+            resolved = shutil.which(candidate)
+            if resolved:
+                return [resolved]
+
+    return ["xdg-open"]
+
+
+def open_authorize_url(url):
+    cmd = choose_auth_browser()
+    if os.path.basename(cmd[0]) == "xdg-open":
+        subprocess.run([*cmd, url], check=True)
+    else:
+        subprocess.Popen(
+            [*cmd, url],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
 
 def request(path, data=None, token=None, form=False):
     headers = {
@@ -173,10 +226,9 @@ def login():
             "code_challenge_method": "S256"
         }
 
-        subprocess.run([
-            "xdg-open",
+        open_authorize_url(
             BASE + "/authorize?" + urllib.parse.urlencode(params)
-        ], check=True)
+        )
 
         deadline = time.monotonic() + 300
         while not result.get("done"):
