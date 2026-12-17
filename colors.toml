@@ -1,0 +1,33 @@
+# Nitorel Locus — Night Edition
+# Omarchy v4 native theme
+mode = "dark"
+
+accent = "#B8A3FF"
+selection = "#302A45"
+muted = "#858D9F"
+
+background = "#0A0D14"
+dark_background = "#080B11"
+darker_background = "#06080D"
+lighter_background = "#171D29"
+
+foreground = "#F3EFE6"
+dark_foreground = "#B4B9C4"
+light_foreground = "#F7F4ED"
+bright_foreground = "#FFFFFF"
+
+red = "#E38B96"
+yellow = "#F2C48D"
+orange = "#DDA779"
+green = "#A3C9A8"
+cyan = "#86D0C6"
+blue = "#94B5E8"
+magenta = "#B8A3FF"
+brown = "#A98B75"
+
+bright_red = "#F0A9B0"
+bright_yellow = "#FFDBAA"
+bright_green = "#C0E3C4"
+bright_cyan = "#A7E9E0"
+bright_blue = "#B9D2FF"
+bright_magenta = "#D5C8FF"

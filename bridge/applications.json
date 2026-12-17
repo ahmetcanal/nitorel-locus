@@ -1,0 +1,50 @@
+[
+  {
+    "id": "nitorel",
+    "name": "Nitorel",
+    "icon": "nitorel.webp",
+    "description": "Personal knowledge workspace",
+    "argv": [
+      "nitorel"
+    ]
+  },
+  {
+    "id": "surf",
+    "name": "Nitorel Surf",
+    "icon": "surf",
+    "description": "Research and discovery",
+    "argv": [
+      "nitorel-surf"
+    ]
+  },
+  {
+    "id": "dump",
+    "name": "Dump",
+    "icon": "dump",
+    "description": "Capture thoughts",
+    "argv": [
+      "nitorel-surf",
+      "https://dump.nitorel.com"
+    ]
+  },
+  {
+    "id": "marks",
+    "name": "Marks",
+    "icon": "marks",
+    "description": "Collect and organize knowledge",
+    "argv": [
+      "nitorel-surf",
+      "https://marks.nitorel.com/app"
+    ]
+  },
+  {
+    "id": "day",
+    "name": "Day",
+    "icon": "day.webp",
+    "description": "Reflect on your day",
+    "argv": [
+      "nitorel-surf",
+      "https://day.nitorel.com/today"
+    ]
+  }
+]

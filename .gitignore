@@ -1,0 +1,12 @@
+.cache/
+.env
+.env.*
+*.log
+*.tmp
+__pycache__/
+node_modules/
+target/
+dist/
+.DS_Store
+
+.previous-theme

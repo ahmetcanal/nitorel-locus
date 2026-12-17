@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">nitorel surf</title>
+  <desc id="desc">Köpük, the Surf mascot of the Nitorel family: a paper browser window with an ocean title bar, a wave-curl crest, riding a small surfboard.</desc>
+  <defs>
+    <pattern id="sf-dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.5" fill="#cfc4b1"/></pattern>
+    <linearGradient id="sf-paper" x1="0" y1="22" x2="0" y2="51" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fbf6ec"/><stop offset="1" stop-color="#efe4cf"/></linearGradient>
+    <linearGradient id="sf-sea" x1="0" y1="4" x2="0" y2="23" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d4f0fb"/><stop offset=".55" stop-color="#8fd3f2"/><stop offset="1" stop-color="#4fa9d6"/></linearGradient>
+    <clipPath id="sf-win"><rect x="10" y="14.5" width="44" height="37" rx="11"/></clipPath>
+  </defs>
+  <ellipse cx="32" cy="60.5" rx="20" ry="2" fill="#000" opacity=".35"/>
+  <g transform="rotate(-5 32 40)">
+    <!-- sörf tahtası -->
+    <path d="M9 55.5c0-2.2 10-3.6 23-3.6s25 1.2 25 3.6-12 3.6-25 3.6S9 57.7 9 55.5z" fill="#f2c48d" stroke="#1b1712" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M14 55.5h36" stroke="#4fa9d6" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- ayaklar -->
+    <g fill="#f2c48d" stroke="#1b1712" stroke-width="1.3" stroke-linejoin="round">
+      <path d="M22 50h6v3.6q0 .9-.9.9h-4.2q-.9 0-.9-.9z"/>
+      <path d="M36 50h6v3.6q0 .9-.9.9h-4.2q-.9 0-.9-.9z"/>
+    </g>
+    <!-- dalga kıvrımı tepelik -->
+    <path d="M27 14.5c-.6-5.6 3.2-9.8 8.4-9.8 3.6 0 6 2.3 6 5 0 2.2-1.6 3.7-3.5 3.7-1.7 0-2.8-1.2-2.6-2.7-2 .4-3.2 2-3.4 3.8z" fill="url(#sf-sea)" stroke="#1b1712" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M31.4 9.6c.8-1.6 2.4-2.6 4.2-2.6" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>
+    <!-- tarayıcı penceresi gövde -->
+    <rect x="10" y="14.5" width="44" height="37" rx="11" fill="url(#sf-paper)"/>
+    <rect x="10" y="14.5" width="44" height="37" rx="11" fill="url(#sf-dots)"/>
+    <g clip-path="url(#sf-win)">
+      <rect x="10" y="14.5" width="44" height="8.5" fill="url(#sf-sea)"/>
+      <path d="M10 23h44" stroke="#1b1712" stroke-width="1.4"/>
+    </g>
+    <g fill="#fff" stroke="#1b1712" stroke-width="1"><circle cx="17.6" cy="18.8" r="1.4"/><circle cx="22.2" cy="18.8" r="1.4"/></g>
+    <rect x="26.5" y="17.1" width="20" height="3.4" rx="1.7" fill="#fff" stroke="#1b1712" stroke-width="1"/>
+    <rect x="10" y="14.5" width="44" height="37" rx="11" stroke="#1b1712" stroke-width="2.2"/>
+    <path d="M14.2 28a7 7 0 0 1 3.6-3.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
+    <!-- yüz -->
+    <ellipse cx="23" cy="34.5" rx="4" ry="4.6" fill="#1b1712"/><ellipse cx="41" cy="34.5" rx="4" ry="4.6" fill="#1b1712"/>
+    <circle cx="24.6" cy="32.8" r="1.5" fill="#fff"/><circle cx="42.6" cy="32.8" r="1.5" fill="#fff"/>
+    <ellipse cx="16.2" cy="42.6" rx="3.3" ry="2" fill="#f0a9b0"/><ellipse cx="47.8" cy="42.6" rx="3.3" ry="2" fill="#f0a9b0"/>
+    <path d="M27.2 43c2.7 3.2 6.9 3.2 9.6 0" stroke="#1b1712" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+</svg>

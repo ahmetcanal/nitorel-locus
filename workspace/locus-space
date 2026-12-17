@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DATA="$DIR/spaces.json"
+
+case "${1:-list}" in
+    list)
+        jq -r '.[] |
+            "\(.id)\t\(.name)\tSlot \(.slot)"' "$DATA"
+        ;;
+    status)
+        hyprctl activeworkspace -j
+        ;;
+    open)
+        SPACE="${2:-}"
+
+        SLOT="$(jq -er --arg id "$SPACE" \
+            '.[] | select(.id == $id) | .slot' "$DATA")"
+
+        [[ "$SLOT" =~ ^([1-9]|10)$ ]] || exit 2
+
+        hyprctl dispatch "o.workspaces.focus($SLOT)"
+        ;;
+    *)
+        exit 2
+        ;;
+esac

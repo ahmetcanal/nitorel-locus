@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+
+import argparse
+import json
+import shutil
+import subprocess
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parent
+REGISTRY = ROOT / "applications.json"
+
+parser = argparse.ArgumentParser()
+parser.add_argument("application", nargs="?")
+parser.add_argument("--list", action="store_true")
+parser.add_argument("--dry-run", action="store_true")
+args = parser.parse_args()
+
+apps = json.loads(REGISTRY.read_text(encoding="utf-8"))
+
+if args.list:
+    for app in apps:
+        print(f'{app["id"]}\t{app["name"]}')
+    raise SystemExit(0)
+
+app = next(
+    (a for a in apps if a["id"] == args.application),
+    None
+)
+
+if app is None:
+    parser.error("Unknown application")
+
+argv = app["argv"]
+
+if (
+    not isinstance(argv, list)
+    or len(argv) not in (1, 2)
+    or not all(isinstance(v, str) for v in argv)
+    or argv[0] not in {"nitorel", "nitorel-surf"}
+):
+    parser.error("Invalid launch command")
+
+if len(argv) == 2:
+    url = urlsplit(argv[1])
+
+    if (
+        argv[0] != "nitorel-surf"
+        or url.scheme != "https"
+        or url.netloc not in {
+            "dump.nitorel.com",
+            "marks.nitorel.com",
+            "day.nitorel.com"
+        }
+    ):
+        parser.error("Unauthorized route")
+
+executable = shutil.which(argv[0])
+
+if not executable:
+    parser.error("Application not installed")
+
+command = [executable, *argv[1:]]
+
+if args.dry_run:
+    print(json.dumps(command))
+    raise SystemExit(0)
+
+subprocess.Popen(
+    command,
+    shell=False,
+    start_new_session=True,
+    stdin=subprocess.DEVNULL,
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL
+)
+
+print(f'LAUNCH REQUESTED: {app["name"]}')

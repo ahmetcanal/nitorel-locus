@@ -1,0 +1,617 @@
+
+import QtQuick
+import QtQuick.Controls
+import Quickshell
+import Quickshell.Wayland
+import qs.Commons
+
+Item {
+    id: root
+
+    property var shell: null
+    property var manifest: null
+    property string omarchyPath: ""
+    property bool opened: false
+    property int selected: 0
+    property bool captureMode: false
+
+    function showCapture() {
+        captureMode = true
+        Qt.callLater(function() {
+            capturePanel.focusEditor()
+        })
+    }
+
+    function showLauncher() {
+        captureMode = false
+        Qt.callLater(function() {
+            search.forceActiveFocus()
+        })
+    }
+
+    readonly property color ink: "#0A0D14"
+    readonly property color surface: "#171D29"
+    readonly property color paper: "#F3EFE6"
+    readonly property color accent: "#B8A3FF"
+    readonly property color muted: "#B4B9C4"
+    readonly property color outline: "#302A45"
+
+    readonly property var entries: [
+    {
+        "name": "Nitorel",
+        "detail": "Personal knowledge workspace",
+        "icon": "nitorel.webp",
+        "category": "APPLICATIONS",
+        "color": "#B8A3FF",
+        "shortcut": "",
+        "command": "locus-launch nitorel"
+    },
+    {
+        "name": "Nitorel Surf",
+        "detail": "Research and discovery",
+        "icon": "surf",
+        "category": "APPLICATIONS",
+        "color": "#B8A3FF",
+        "shortcut": "",
+        "command": "locus-launch surf"
+    },
+    {
+        "name": "Dump",
+        "detail": "Capture thoughts",
+        "icon": "dump",
+        "category": "APPLICATIONS",
+        "color": "#B8A3FF",
+        "shortcut": "",
+        "command": "locus-launch dump"
+    },
+    {
+        "name": "Marks",
+        "detail": "Collect and organize knowledge",
+        "icon": "marks",
+        "category": "APPLICATIONS",
+        "color": "#B8A3FF",
+        "shortcut": "",
+        "command": "locus-launch marks"
+    },
+    {
+        "name": "Day",
+        "detail": "Reflect on your day",
+        "icon": "day.webp",
+        "category": "APPLICATIONS",
+        "color": "#B8A3FF",
+        "shortcut": "",
+        "command": "locus-launch day"
+    },
+    {
+        "name": "Inbox",
+        "detail": "Dump",
+        "icon": "dump",
+        "category": "WORKSPACES",
+        "color": "#F2C48D",
+        "shortcut": "5",
+        "command": "locus-context inbox"
+    },
+    {
+        "name": "Research",
+        "detail": "Surf · Marks",
+        "icon": "surf",
+        "category": "WORKSPACES",
+        "color": "#F0A9B0",
+        "shortcut": "6",
+        "command": "locus-context research"
+    },
+    {
+        "name": "Think",
+        "detail": "Contour · Obsidian",
+        "icon": "think.webp",
+        "category": "WORKSPACES",
+        "color": "#B8A3FF",
+        "shortcut": "7",
+        "command": "locus-context think"
+    },
+    {
+        "name": "Create",
+        "detail": "Nitorel · Editor",
+        "icon": "create.webp",
+        "category": "WORKSPACES",
+        "color": "#86D0C6",
+        "shortcut": "8",
+        "command": "locus-context create"
+    },
+    {
+        "name": "Review",
+        "detail": "Day · Habit",
+        "icon": "review.webp",
+        "category": "WORKSPACES",
+        "color": "#94B5E8",
+        "shortcut": "9",
+        "command": "locus-context review"
+    },
+    {
+        "name": "Personal",
+        "detail": "",
+        "icon": "personal.webp",
+        "category": "WORKSPACES",
+        "color": "#B4B9C4",
+        "shortcut": "0",
+        "command": "locus-context personal"
+    }
+]
+
+    property var results: entries.filter(function(e) {
+        return (e.name + " " + e.detail)
+            .toLowerCase()
+            .includes(search.text.toLowerCase().trim())
+    })
+
+
+    function visibleCards() {
+        var cards = []
+
+        for (var s = 0; s < sectionRepeater.count; s++) {
+            var section = sectionRepeater.itemAt(s)
+
+            if (!section || !section.visible)
+                continue
+
+            var repeater = section.cardRepeater
+
+            for (var i = 0; i < repeater.count; i++) {
+                var tile = repeater.itemAt(i)
+
+                if (!tile || tile.resultIndex < 0)
+                    continue
+
+                var point = tile.mapToItem(
+                    sections,
+                    tile.width / 2,
+                    tile.height / 2
+                )
+
+                cards.push({
+                    index: tile.resultIndex,
+                    x: point.x,
+                    y: point.y,
+                    item: tile
+                })
+            }
+        }
+
+        return cards
+    }
+
+    function moveSelection(dx, dy) {
+        var cards = visibleCards()
+
+        if (cards.length === 0)
+            return
+
+        var current = cards.find(function(card) {
+            return card.index === selected
+        })
+
+        if (!current) {
+            selected = cards[0].index
+            return
+        }
+
+        var best = null
+        var bestScore = Infinity
+
+        for (var i = 0; i < cards.length; i++) {
+            var candidate = cards[i]
+            var x = candidate.x - current.x
+            var y = candidate.y - current.y
+
+            var forward = x * dx + y * dy
+            var lateral = Math.abs(x * dy - y * dx)
+
+            if (forward <= 1)
+                continue
+
+            if (dx !== 0 && lateral > 10)
+                continue
+
+            var score = forward + lateral * 3
+
+            if (score < bestScore) {
+                bestScore = score
+                best = candidate
+            }
+        }
+
+        if (!best)
+            return
+
+        selected = best.index
+
+        var point = best.item.mapToItem(
+            sections, 0, 0
+        )
+
+        if (point.y < scroll.contentY) {
+            scroll.contentY = Math.max(0, point.y)
+        } else if (
+            point.y + best.item.height >
+            scroll.contentY + scroll.height
+        ) {
+            scroll.contentY = Math.min(
+                Math.max(0, scroll.contentHeight - scroll.height),
+                point.y + best.item.height - scroll.height
+            )
+        }
+    }
+
+    function open(payloadJson) {
+        captureMode = false
+
+        search.text = ""
+        selected = 0
+        opened = true
+        Qt.callLater(function() {
+            search.forceActiveFocus()
+        })
+    }
+
+    function close() {
+        opened = false
+    }
+
+    function ping() {
+        return "ok"
+    }
+
+    function activate(index) {
+        if (index < 0 || index >= results.length)
+            return
+
+        var command = results[index].command
+
+        if (command === "locus-launch dump") {
+            showCapture()
+            return
+        }
+
+        close()
+        Util.execDetached(command)
+    }
+
+    PanelWindow {
+        id: window
+
+        visible: root.opened
+        color: "transparent"
+
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+
+        exclusionMode: ExclusionMode.Ignore
+
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus:
+            WlrKeyboardFocus.Exclusive
+
+        Rectangle {
+            anchors.fill: parent
+            color: "#44000000"
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: root.close()
+            }
+
+            Rectangle {
+                id: card
+
+                anchors.centerIn: parent
+                width: Math.min(780, parent.width - 32)
+                height: Math.min(
+                    (root.captureMode
+        ? capturePanel.implicitHeight
+        : content.implicitHeight) + 48,
+                    parent.height - 32
+                )
+
+                radius: 24
+                color: root.ink
+                border.width: 1
+                border.color: root.outline
+
+                MouseArea {
+                    anchors.fill: parent
+                }
+
+                CapturePanel {
+                    id: capturePanel
+                    visible: root.captureMode
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 24
+                    onBackRequested: root.showLauncher()
+                }
+
+                Column {
+                    id: content
+                    visible: !root.captureMode
+
+                    anchors.fill: parent
+                    anchors.margins: 24
+                    spacing: 16
+
+                    Row {
+                        width: parent.width
+                        spacing: 14
+
+                        Image {
+                            width: 48
+                            height: 48
+                            source: "assets/locus.svg"
+                            fillMode: Image.PreserveAspectFit
+                        }
+
+                        Column {
+                            spacing: 4
+
+                            Text {
+                                text: "nitorel.locus"
+                                color: root.paper
+                                font.family: "Fraunces"
+                                font.pixelSize: 30
+                                font.weight: Font.DemiBold
+                            }
+
+                            Text {
+                                text: "A place for thought."
+                                color: root.muted
+                                font.pixelSize: 13
+                            }
+                        }
+                    }
+
+                    TextField {
+                        id: search
+
+                        width: parent.width
+                        height: 48
+
+                        placeholderText:
+                            "Search your knowledge workspace..."
+
+                        color: root.paper
+                        placeholderTextColor: root.muted
+                        font.pixelSize: 15
+                        leftPadding: 16
+
+                        background: Rectangle {
+                            color: root.surface
+                            radius: 12
+                            border.width: 1
+                            border.color: search.activeFocus
+                                ? root.accent : root.outline
+                        }
+
+                        onTextChanged: {
+                            root.selected = 0
+                            scroll.contentY = 0
+                        }
+
+                        Keys.onEscapePressed: root.close()
+
+
+Keys.onDownPressed: root.moveSelection(0, 1)
+                        Keys.onUpPressed: root.moveSelection(0, -1)
+
+                        Keys.onLeftPressed: function(event) {
+                            if (search.text.length === 0) {
+                                root.moveSelection(-1, 0)
+                                event.accepted = true
+                            } else {
+                                event.accepted = false
+                            }
+                        }
+
+                        Keys.onRightPressed: function(event) {
+                            if (search.text.length === 0) {
+                                root.moveSelection(1, 0)
+                                event.accepted = true
+                            } else {
+                                event.accepted = false
+                            }
+                        }
+
+                        onAccepted: root.activate(root.selected)
+                    }
+
+                    Flickable {
+                        id: scroll
+
+                        width: parent.width
+                        height: Math.min(
+                            sections.implicitHeight,
+                            Math.max(80, window.height - 250)
+                        )
+
+                        contentWidth: width
+                        contentHeight: sections.implicitHeight
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        ScrollBar.vertical: ScrollBar {
+                            policy: ScrollBar.AsNeeded
+                        }
+
+                        Column {
+                            id: sections
+
+                            width: scroll.width - 10
+                            spacing: 18
+
+                            Repeater {
+                                id: sectionRepeater
+                                model: [
+                                    "APPLICATIONS",
+                                    "WORKSPACES"
+                                ]
+
+                                delegate: Column {
+                                    id: section
+                                    property alias cardRepeater: cardRepeater
+
+                                    required property string modelData
+
+                                    property var items:
+                                        root.results.filter(function(e) {
+                                            return e.category === section.modelData
+                                        })
+
+                                    width: sections.width
+                                    spacing: 10
+                                    visible: items.length > 0
+
+                                    Text {
+                                        text: section.modelData
+                                        color: root.muted
+                                        font.pixelSize: 11
+                                        font.letterSpacing: 1.5
+                                    }
+
+                                    Grid {
+                                        id: tiles
+
+                                        width: parent.width
+                                        columns: width >= 420 ? 3 : 2
+                                        spacing: 8
+
+                                        Repeater {
+                                            id: cardRepeater
+                                            model: section.items
+
+                                            delegate: Rectangle {
+                                                id: tile
+
+                                                required property var modelData
+
+                                                property int resultIndex:
+                                                    root.results.findIndex(function(entry) {
+                                                        return entry.command === tile.modelData.command
+                                                    })
+
+                                                width: Math.floor(
+                                                    (tiles.width -
+                                                    (tiles.columns - 1) *
+                                                    tiles.spacing) /
+                                                    tiles.columns
+                                                )
+
+                                                height: section.modelData ===
+                                                    "APPLICATIONS" ? 100 : 76
+
+                                                radius: 12
+
+                                                color: resultIndex >= 0 && root.selected === resultIndex
+                                                    ? root.outline : root.surface
+
+                                                border.width: 1
+
+                                                border.color:
+                                                    resultIndex >= 0 && root.selected === resultIndex
+                                                    ? modelData.color
+                                                    : "transparent"
+
+                                                Column {
+                                                    anchors.centerIn: parent
+                                                    spacing: 6
+
+                                                    Image {
+                                                        anchors.horizontalCenter:
+                                                            parent.horizontalCenter
+
+                                                        width: section.modelData ===
+                                                            "APPLICATIONS" ? 46 : 30
+
+                                                        height: width
+
+                                                        source: "assets/" +
+                                                            tile.modelData.icon + (tile.modelData.icon.endsWith(".webp") ? "" : ".svg")
+
+                                                        fillMode:
+                                                            Image.PreserveAspectFit
+                                                    }
+
+                                                    Text {
+                                                        width: tile.width - 16
+
+                                                        text: tile.modelData.name
+                                                        color: root.paper
+                                                        font.pixelSize: 14
+                                                        font.weight: Font.Medium
+
+                                                        horizontalAlignment:
+                                                            Text.AlignHCenter
+
+                                                        elide: Text.ElideRight
+                                                    }
+                                                }
+
+                                                Text {
+                                                    anchors.top: parent.top
+                                                    anchors.right: parent.right
+                                                    anchors.margins: 8
+
+                                                    visible:
+                                                        tile.modelData.shortcut !== ""
+
+                                                    text: tile.modelData.shortcut
+                                                    color: tile.modelData.color
+                                                    font.pixelSize: 11
+                                                }
+
+                                                MouseArea {
+                                                    anchors.fill: parent
+                                                    hoverEnabled: true
+
+                                                    onEntered:
+                                                        {
+                                                            if (tile.resultIndex >= 0)
+                                                                root.selected = tile.resultIndex
+                                                        }
+
+                                                    onClicked:
+                                                        root.activate(tile.resultIndex)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Text {
+                        visible: root.results.length === 0
+                        text: "No matching applications or spaces"
+                        color: root.muted
+                        font.pixelSize: 14
+                    }
+
+                    Rectangle {
+                        width: parent.width
+                        height: 1
+                        color: root.outline
+                    }
+
+                    Text {
+                        text: "↑ ↓ ← → Navigate    ↵ Open    Esc Close     ·     Locus 0.1.0-dev"
+                        color: root.muted
+                        font.pixelSize: 12
+                    }
+                }
+            }
+        }
+    }
+}

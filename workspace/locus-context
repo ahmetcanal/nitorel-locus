@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SPACE="${1:-}"
+MAP="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/monitors/workspaces"
+
+case "$SPACE" in
+    research) APP="nitorel-surf";;
+    think) APP="obsidian";;
+    create) APP="nitorel";;
+    inbox|review|personal) APP="";;
+    *) echo "Invalid context: $SPACE"; exit 2;;
+esac
+
+SLOT="$(jq -er --arg id "$SPACE" \
+    '.[] | select(.id == $id) | .slot' "$DIR/spaces.json")"
+
+MONITOR="$(hyprctl monitors -j |
+    jq -er '.[] | select(.focused) | .name')"
+
+BLOCK="$(awk -F '\t' -v m="$MONITOR" \
+    '$2 == m {print $1}' "$MAP")"
+
+[[ "$BLOCK" =~ ^[0-9]+$ ]]
+EXPECTED=$(( BLOCK * 10 + SLOT ))
+
+"$DIR/locus-space" open "$SPACE"
+
+for i in $(seq 1 20); do
+    ACTIVE="$(hyprctl monitors -j |
+        jq -er --arg m "$MONITOR" \
+        '.[] | select(.name == $m) | .activeWorkspace.id')"
+
+    [[ "$ACTIVE" == "$EXPECTED" ]] && break
+    sleep 0.1
+done
+
+[[ "$ACTIVE" == "$EXPECTED" ]] || {
+    notify-send "Nitorel Locus" "Workspace transition failed."
+    exit 1
+}
+
+echo "PASS: $SPACE / $MONITOR / $EXPECTED"
+
+[[ -n "$APP" ]] || exit 0
+
+command -v "$APP" >/dev/null || {
+    notify-send "Nitorel Locus" "$APP is not installed."
+    exit 1
+}
+
+if hyprctl clients -j |
+    jq -e --arg app "$APP" \
+    'any(.[]; .mapped == true and
+    (.class | ascii_downcase) == $app)' >/dev/null; then
+
+    echo "PRESERVED: Existing $APP window"
+    notify-send "Nitorel Locus" "$APP is already open."
+    exit 0
+fi
+
+if ! hyprctl activeworkspace -j |
+    jq -e --argjson id "$EXPECTED" \
+    --arg m "$MONITOR" \
+    '.id == $id and .monitor == $m' >/dev/null; then
+
+    echo "BLOCKED: Focus changed before launch"
+    exit 1
+fi
+
+nohup "$APP" >/dev/null 2>&1 &
+echo "LAUNCH REQUESTED: $APP"

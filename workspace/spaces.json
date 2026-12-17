@@ -1,0 +1,64 @@
+[
+  {
+    "id": "inbox",
+    "name": "Inbox",
+    "color": "#F2C48D",
+    "icon": "dump",
+    "apps": [
+      "Dump"
+    ],
+    "slot": 5
+  },
+  {
+    "id": "research",
+    "name": "Research",
+    "color": "#F0A9B0",
+    "icon": "surf",
+    "apps": [
+      "Surf",
+      "Marks"
+    ],
+    "slot": 6
+  },
+  {
+    "id": "think",
+    "name": "Think",
+    "color": "#B8A3FF",
+    "icon": "think.webp",
+    "apps": [
+      "Contour",
+      "Obsidian"
+    ],
+    "slot": 7
+  },
+  {
+    "id": "create",
+    "name": "Create",
+    "color": "#86D0C6",
+    "icon": "create.webp",
+    "apps": [
+      "Nitorel",
+      "Editor"
+    ],
+    "slot": 8
+  },
+  {
+    "id": "review",
+    "name": "Review",
+    "color": "#94B5E8",
+    "icon": "review.webp",
+    "apps": [
+      "Day",
+      "Habit"
+    ],
+    "slot": 9
+  },
+  {
+    "id": "personal",
+    "name": "Personal",
+    "color": "#B4B9C4",
+    "icon": "personal.webp",
+    "apps": [],
+    "slot": 10
+  }
+]

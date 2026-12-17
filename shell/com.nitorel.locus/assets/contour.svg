@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">nitorel contour</title>
+  <desc id="desc">Düğüm, the Contour mascot of the Nitorel family: a selected chartreuse diagram node with a rotation-handle antenna, resize-handle ears and a smiling face.</desc>
+  <defs>
+    <linearGradient id="b" x1="0" y1="12" x2="0" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f7fbe4"/><stop offset=".55" stop-color="#c3e35a"/><stop offset="1" stop-color="#9cc43a"/></linearGradient>
+  </defs>
+  <path d="M32 12.5V7.6" stroke="#1b1712" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="32" cy="5.6" r="3" fill="#fff" stroke="#1b1712" stroke-width="1.6"/>
+  <rect x="7" y="12.5" width="50" height="47" rx="13" fill="url(#b)" stroke="#1b1712" stroke-width="2.4"/>
+  <path d="M12.5 23a9 9 0 0 1 5.4-6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+  <rect x="3.5" y="9" width="7.4" height="7.4" rx="1.8" fill="#fff" stroke="#1b1712" stroke-width="1.8"/>
+  <rect x="53.1" y="9" width="7.4" height="7.4" rx="1.8" fill="#fff" stroke="#1b1712" stroke-width="1.8"/>
+  <ellipse cx="22.5" cy="32" rx="4.3" ry="5" fill="#1b1712"/>
+  <ellipse cx="41.5" cy="32" rx="4.3" ry="5" fill="#1b1712"/>
+  <circle cx="24.2" cy="30.2" r="1.6" fill="#fff"/>
+  <circle cx="43.2" cy="30.2" r="1.6" fill="#fff"/>
+  <ellipse cx="15" cy="41" rx="3.5" ry="2.1" fill="#f0a9b0"/>
+  <ellipse cx="49" cy="41" rx="3.5" ry="2.1" fill="#f0a9b0"/>
+  <path d="M27 41.5c2.8 3.3 7.2 3.3 10 0" stroke="#1b1712" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
