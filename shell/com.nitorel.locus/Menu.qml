@@ -1,5 +1,6 @@
 
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
@@ -297,13 +298,14 @@ Item {
 
         exclusionMode: ExclusionMode.Ignore
 
+        WlrLayershell.namespace: "nitorel-locus"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus:
             WlrKeyboardFocus.Exclusive
 
         Rectangle {
             anchors.fill: parent
-            color: "#44000000"
+            color: Qt.rgba(0, 0, 0, 0.28)
 
             MouseArea {
                 anchors.fill: parent
@@ -314,26 +316,17 @@ Item {
                 id: card
 
                 anchors.centerIn: parent
-                width: Math.min(780, parent.width - 32)
-                height: Math.min(
-                    (root.panelMode === "capture"
-                        ? capturePanel.implicitHeight
-                        : root.panelMode === "marks"
-                        ? marksPanel.implicitHeight
-                        : root.panelMode === "habit"
-                        ? habitPanel.implicitHeight
-                        : root.panelMode === "day"
-                        ? dayPanel.implicitHeight
-                        : root.panelMode === "knowledge-search"
-                        ? knowledgePanel.implicitHeight
-                        : root.panelMode === "settings"
-                        ? settingsPanel.implicitHeight
-                        : content.implicitHeight) + 48,
-                    parent.height - 32
-                )
+                width: Math.max(0, Math.min(locusTheme.launcherWidth, parent.width - 32))
+                height: Math.max(0, Math.min(locusTheme.launcherHeight, parent.height - 32))
+                clip: true
 
                 radius: locusTheme.radiusLarge
-                color: root.ink
+                color: Qt.rgba(
+                    root.ink.r,
+                    root.ink.g,
+                    root.ink.b,
+                    locusTheme.panelOpacity
+                )
                 border.width: 1
                 border.color: root.outline
 
@@ -345,12 +338,14 @@ Item {
 
                     theme: locusTheme
                     id: capturePanel
-                    accountSubject: accountProfile.sessionState === "verified"
-                        ? accountProfile.accountSubject : ""
+                    accountSubject: accountProfile.accountSubject
+                    accessReady: accountProfile.accessReady
+                    sessionGeneration: accountProfile.sessionGeneration
+                    onSessionRejected: function(state, subject) {
+                        accountProfile.rejectSession(state, subject)
+                    }
                     visible: root.panelMode === "capture"
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.right: parent.right
+                    anchors.fill: parent
                     anchors.margins: 24
                     onBackRequested: root.showLauncher()
                     onSaved: root.close()
@@ -360,15 +355,16 @@ Item {
 
                     theme: locusTheme
                     id: marksPanel
-                    accountSubject:
-                        accountProfile.sessionState === "verified"
-                        ? accountProfile.accountSubject : ""
+                    accountSubject: accountProfile.accountSubject
+                    accessReady: accountProfile.accessReady
+                    sessionGeneration: accountProfile.sessionGeneration
+                    onSessionRejected: function(state, subject) {
+                        accountProfile.rejectSession(state, subject)
+                    }
 
                     visible: root.panelMode === "marks"
 
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.right: parent.right
+                    anchors.fill: parent
                     anchors.margins: 24
 
                     onBackRequested: root.showLauncher()
@@ -379,15 +375,16 @@ Item {
 
                     theme: locusTheme
                     id: habitPanel
-                    accountSubject:
-                        accountProfile.sessionState === "verified"
-                        ? accountProfile.accountSubject : ""
+                    accountSubject: accountProfile.accountSubject
+                    accessReady: accountProfile.accessReady
+                    sessionGeneration: accountProfile.sessionGeneration
+                    onSessionRejected: function(state, subject) {
+                        accountProfile.rejectSession(state, subject)
+                    }
 
                     visible: root.opened && root.panelMode === "habit"
 
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.right: parent.right
+                    anchors.fill: parent
                     anchors.margins: 24
 
                     onBackRequested: root.showLauncher()
@@ -397,15 +394,16 @@ Item {
 
                     theme: locusTheme
                     id: dayPanel
-                    accountSubject:
-                        accountProfile.sessionState === "verified"
-                        ? accountProfile.accountSubject : ""
+                    accountSubject: accountProfile.accountSubject
+                    accessReady: accountProfile.accessReady
+                    sessionGeneration: accountProfile.sessionGeneration
+                    onSessionRejected: function(state, subject) {
+                        accountProfile.rejectSession(state, subject)
+                    }
 
                     visible: root.opened && root.panelMode === "day"
 
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.right: parent.right
+                    anchors.fill: parent
                     anchors.margins: 24
 
                     onBackRequested: root.showLauncher()
@@ -416,16 +414,17 @@ Item {
                     theme: locusTheme
                     id: knowledgePanel
 
-                    accountSubject:
-                        accountProfile.sessionState === "verified"
-                        ? accountProfile.accountSubject : ""
+                    accountSubject: accountProfile.accountSubject
+                    accessReady: accountProfile.accessReady
+                    sessionGeneration: accountProfile.sessionGeneration
+                    onSessionRejected: function(state, subject) {
+                        accountProfile.rejectSession(state, subject)
+                    }
 
                     visible: root.opened &&
                         root.panelMode === "knowledge-search"
 
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.right: parent.right
+                    anchors.fill: parent
                     anchors.margins: 24
 
                     onBackRequested: root.showLauncher()
@@ -442,284 +441,178 @@ Item {
                 SettingsPanel {
                     id: settingsPanel
                     theme: locusTheme
-
-                    visible: root.opened &&
-                        root.panelMode === "settings"
-
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.right: parent.right
+                    visible: root.opened && root.panelMode === "settings"
+                    anchors.fill: parent
                     anchors.margins: 24
-
                     onBackRequested: root.showLauncher()
                 }
 
-                Column {
+                ColumnLayout {
                     id: content
                     visible: root.panelMode === "launcher"
-
                     anchors.fill: parent
                     anchors.margins: 24
-                    spacing: 16
+                    spacing: 12
 
-                    Item {
-                        width: parent.width
-                        height: 52
-
-                        Row {
-                            anchors.left: parent.left
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 14
-
-                        Image {
-                            width: 48
-                            height: 48
-                            source: "assets/locus.svg"
-                            fillMode: Image.PreserveAspectFit
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 10
+                        LocusPageHeader {
+                            theme: locusTheme
+                            title: "nitorel.locus"
+                            subtitle: ""
+                            iconSource: "assets/locus.svg"
                         }
-
-                        Column {
-                            spacing: 4
-
-                            Text {
-                                text: "nitorel.locus"
-                                color: root.paper
-                                font.family: "Fraunces"
-                                font.pixelSize: 30
-                                font.weight: Font.DemiBold
-                            }
-
-                            Text {
-                                text: "A place for thought."
-                                color: root.muted
-                                font.pixelSize: 13
-                            }
-                        }
-
-                        }
-
                         Profile {
                             id: accountProfile
                             theme: locusTheme
-                            onSettingsRequested: root.showSettings()
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: Math.min(240, parent.width * 0.42)
+                            Layout.preferredWidth: Math.min(192, content.width * 0.36)
+                            Layout.preferredHeight: 40
                             active: root.opened
+                            onSettingsRequested: root.showSettings()
+                        }
+                        LocusButton {
+                            theme: locusTheme
+                            text: "Settings"
+                            variant: "ghost"
+                            onClicked: root.showSettings()
                         }
                     }
 
                     LocusTextField {
-                        theme: locusTheme
                         id: search
-
-                        width: parent.width
-                        height: 48
-
-                        placeholderText:
-                            "Search your knowledge workspace..."
-
-                        color: root.paper
-                        placeholderTextColor: root.muted
+                        theme: locusTheme
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 48
+                        placeholderText: "Search apps and workspaces"
                         font.pixelSize: 15
-                        leftPadding: 16
-
-                        background: Rectangle {
-                            color: root.surface
-                            radius: 12
-                            border.width: 1
-                            border.color: search.activeFocus
-                                ? root.accent : root.outline
-                        }
-
+                        leftPadding: 15
                         onTextChanged: {
                             root.selected = 0
                             scroll.contentY = 0
                         }
-
                         Keys.onEscapePressed: root.close()
-
-
-Keys.onDownPressed: root.moveSelection(0, 1)
+                        Keys.onDownPressed: root.moveSelection(0, 1)
                         Keys.onUpPressed: root.moveSelection(0, -1)
-
                         Keys.onLeftPressed: function(event) {
-                            if (search.text.length === 0) {
+                            if (text.length === 0) {
                                 root.moveSelection(-1, 0)
                                 event.accepted = true
-                            } else {
-                                event.accepted = false
-                            }
+                            } else event.accepted = false
                         }
-
                         Keys.onRightPressed: function(event) {
-                            if (search.text.length === 0) {
+                            if (text.length === 0) {
                                 root.moveSelection(1, 0)
                                 event.accepted = true
-                            } else {
-                                event.accepted = false
-                            }
+                            } else event.accepted = false
                         }
-
                         onAccepted: root.activate(root.selected)
                     }
 
                     Flickable {
                         id: scroll
-
-                        width: parent.width
-                        height: Math.min(
-                            sections.implicitHeight,
-                            Math.max(80, window.height - 250)
-                        )
-
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
                         contentWidth: width
                         contentHeight: sections.implicitHeight
-                        clip: true
                         boundsBehavior: Flickable.StopAtBounds
-
                         ScrollBar.vertical: ScrollBar {
                             policy: ScrollBar.AsNeeded
+                            palette.highlight: locusTheme.accent
                         }
-
                         Column {
                             id: sections
-
-                            width: scroll.width - 10
-                            spacing: 18
-
+                            width: Math.max(0, scroll.width - 8)
+                            spacing: 16
                             Repeater {
                                 id: sectionRepeater
-                                model: [
-                                    "APPLICATIONS",
-                                    "WORKSPACES"
-                                ]
-
+                                model: ["APPLICATIONS", "WORKSPACES"]
                                 delegate: Column {
                                     id: section
-                                    property alias cardRepeater: cardRepeater
-
                                     required property string modelData
-
-                                    property var items:
-                                        root.results.filter(function(e) {
-                                            return e.category === section.modelData
-                                        })
-
-                                    width: sections.width
-                                    spacing: 10
+                                    property alias cardRepeater: cardRepeater
+                                    property var items: root.results.filter(e => e.category === section.modelData)
                                     visible: items.length > 0
-
+                                    width: sections.width
+                                    spacing: 8
                                     Text {
-                                        text: section.modelData
+                                        text: section.modelData === "APPLICATIONS" ? "Applications" : "Workspaces"
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
                                         color: root.muted
-                                        font.pixelSize: 11
-                                        font.letterSpacing: 1.5
                                     }
-
                                     Grid {
                                         id: tiles
-
                                         width: parent.width
-                                        columns: width >= 420 ? 3 : 2
+                                        columns: width >= 620 ? 3 : 2
                                         spacing: 8
-
                                         Repeater {
                                             id: cardRepeater
                                             model: section.items
-
                                             delegate: Rectangle {
                                                 id: tile
-
                                                 required property var modelData
-
-                                                property int resultIndex:
-                                                    root.results.findIndex(function(entry) {
-                                                        return entry.command === tile.modelData.command
-                                                    })
-
-                                                width: Math.floor(
-                                                    (tiles.width -
-                                                    (tiles.columns - 1) *
-                                                    tiles.spacing) /
-                                                    tiles.columns
-                                                )
-
-                                                height: section.modelData ===
-                                                    "APPLICATIONS" ? 88 : 72
-
-                                                radius: 12
-
-                                                color: resultIndex >= 0 && root.selected === resultIndex
-                                                    ? locusTheme.selection : root.surface
-
+                                                property int resultIndex: root.results.findIndex(e => e.command === tile.modelData.command)
+                                                readonly property bool current: resultIndex >= 0 && root.selected === resultIndex
+                                                width: Math.floor((tiles.width - (tiles.columns - 1)*tiles.spacing)/tiles.columns)
+                                                height: Math.max(62, Math.min(92, Math.floor((scroll.height - 96)/5)))
+                                                radius: locusTheme.radiusMedium
+                                                color: current ? locusTheme.selection : pointer.containsMouse ? locusTheme.hover : locusTheme.surface
                                                 border.width: 1
-
-                                                border.color:
-                                                    resultIndex >= 0 && root.selected === resultIndex
-                                                    ? locusTheme.accent
-                                                    : "transparent"
-
-                                                Column {
-                                                    anchors.centerIn: parent
-                                                    spacing: 6
-
+                                                border.color: current ? locusTheme.accent : locusTheme.outline
+                                                Row {
+                                                    anchors.fill: parent
+                                                    anchors.leftMargin: 11
+                                                    anchors.rightMargin: 12
+                                                    spacing: 8
                                                     Image {
-                                                        anchors.horizontalCenter:
-                                                            parent.horizontalCenter
-
-                                                        width: section.modelData ===
-                                                            "APPLICATIONS" ? 46 : 30
-
-                                                        height: width
-
-                                                        source: "assets/" +
-                                                            tile.modelData.icon + (tile.modelData.icon.endsWith(".webp") ? "" : ".svg")
-
-                                                        fillMode:
-                                                            Image.PreserveAspectFit
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        width: 34; height: 34
+                                                        source: "assets/" + tile.modelData.icon + (tile.modelData.icon.endsWith(".webp") ? "" : ".svg")
+                                                        fillMode: Image.PreserveAspectFit
+                                                        mipmap: true
                                                     }
-
+                                                    Column {
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        width: Math.max(0, parent.width - 46 - (hint.visible ? hint.width+6 : 0))
+                                                        spacing: 3
+                                                        Text {
+                                                            width: parent.width
+                                                            text: tile.modelData.name
+                                                            textFormat: Text.PlainText
+                                                            color: root.paper
+                                                            font.pixelSize: 13
+                                                            font.weight: Font.DemiBold
+                                                            elide: Text.ElideRight
+                                                        }
+                                                        Text {
+                                                            width: parent.width
+                                                            visible: text.length > 0 && tile.height >= 66
+                                                            text: tile.modelData.detail || ""
+                                                            textFormat: Text.PlainText
+                                                            color: root.muted
+                                                            font.pixelSize: 11
+                                                            elide: Text.ElideRight
+                                                            maximumLineCount: 1
+                                                        }
+                                                    }
                                                     Text {
-                                                        width: tile.width - 16
-
-                                                        text: tile.modelData.name
-                                                        color: root.paper
-                                                        font.pixelSize: 14
-                                                        font.weight: Font.Medium
-
-                                                        horizontalAlignment:
-                                                            Text.AlignHCenter
-
-                                                        elide: Text.ElideRight
+                                                        id: hint
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        visible: locusTheme.showShortcuts && !!tile.modelData.shortcut
+                                                        text: tile.modelData.shortcut || ""
+                                                        font.pixelSize: 10
+                                                        color: locusTheme.shortcut
                                                     }
                                                 }
-
-                                                Text {
-                                                    anchors.top: parent.top
-                                                    anchors.right: parent.right
-                                                    anchors.margins: 8
-
-                                                    visible:
-                                                        tile.modelData.shortcut !== ""
-
-                                                    text: tile.modelData.shortcut
-                                                    color: root.accent
-                                                    font.pixelSize: 11
-                                                }
-
                                                 MouseArea {
+                                                    id: pointer
                                                     anchors.fill: parent
                                                     hoverEnabled: true
-
-                                                    onEntered:
-                                                        {
-                                                            if (tile.resultIndex >= 0)
-                                                                root.selected = tile.resultIndex
-                                                        }
-
-                                                    onClicked:
-                                                        root.activate(tile.resultIndex)
+                                                    cursorShape: Qt.PointingHandCursor
+                                                    onEntered: if (tile.resultIndex >= 0) root.selected = tile.resultIndex
+                                                    onClicked: root.activate(tile.resultIndex)
                                                 }
                                             }
                                         }
@@ -727,25 +620,29 @@ Keys.onDownPressed: root.moveSelection(0, 1)
                                 }
                             }
                         }
+                        Text {
+                            anchors.centerIn: parent
+                            visible: root.results.length === 0
+                            color: root.muted
+                            text: root.catalogState === "loading" ? "Loading…" :
+                                  root.catalogState === "error" ? "Catalog unavailable" : "No matching results"
+                            font.pixelSize: 14
+                        }
                     }
-
-                    Text {
-                        visible: root.results.length === 0
-                        text: "No matching applications or spaces"
-                        color: root.muted
-                        font.pixelSize: 14
-                    }
-
-                    Rectangle {
-                        width: parent.width
-                        height: 1
-                        color: root.outline
-                    }
-
-                    Text {
-                        text: "↑ ↓ ← → Navigate    ↵ Open    Esc Close     ·     Locus 0.1.0-dev"
-                        color: root.muted
-                        font.pixelSize: 12
+                    LocusDivider { theme: locusTheme }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text {
+                            Layout.fillWidth: true
+                            text: locusTheme.showShortcuts ? "↑ ↓ ← →  Navigate     ↵  Open     Esc  Close" : ""
+                            color: locusTheme.shortcut
+                            font.pixelSize: 11
+                        }
+                        Text {
+                            text: root.results.length + " items"
+                            color: root.muted
+                            font.pixelSize: 11
+                        }
                     }
                 }
             }

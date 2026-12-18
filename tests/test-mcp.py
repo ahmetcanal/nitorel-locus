@@ -2,6 +2,8 @@ import io
 import json
 import runpy
 import unittest
+import tempfile
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch, Mock
 
@@ -134,6 +136,139 @@ class MCPTests(unittest.TestCase):
                 "operation_id": "wrong-operation",
                 "habits": [HABIT]
             })
+
+
+class MCPExecutionSecurityTests(unittest.TestCase):
+
+    def setUp(self):
+        self.execute = MCP["execute"]
+        self.globals = self.execute.__globals__
+
+        self.session = {
+            "sub": "qa-user",
+            "access_token": "old-access",
+            "refresh_token": "old-refresh",
+            "expires_at": 0
+        }
+
+        self.rotated = {
+            **self.session,
+            "access_token": "new-access",
+            "refresh_token": "new-refresh",
+            "expires_at": 9999999999,
+            "verification_pending": True
+        }
+
+        self.verified = dict(self.rotated)
+        self.verified.pop("verification_pending")
+
+        self.auth = {
+            "ReauthRequired": self.globals["AUTH"]["ReauthRequired"]
+        }
+        self.auth["AuthBusy"] = self.globals["AUTH"]["AuthBusy"]
+        self.auth["acquire_auth_lock"] = Mock()
+        self.auth["load"] = Mock(return_value=self.session)
+        self.auth["ensure_active"] = Mock()
+        self.auth["refresh"] = Mock(return_value=self.rotated)
+        self.auth["verify_account"] = Mock(
+            return_value=(self.verified, {"sub": "qa-user"})
+        )
+
+        self.auth["verify_pending_account"] = (
+            self.auth["verify_account"]
+        )
+
+        self.auth["require_reauth"] = Mock(
+            side_effect=self.auth["ReauthRequired"]()
+        )
+
+        self.rpc = Mock(return_value={"ok": True})
+
+        runtime = tempfile.TemporaryDirectory()
+        self.addCleanup(runtime.cleanup)
+
+        env = patch.dict(
+            "os.environ", {"XDG_RUNTIME_DIR": runtime.name}
+        )
+        env.start()
+        self.addCleanup(env.stop)
+
+        context = patch.dict(self.globals, {
+            "AUTH": self.auth,
+            "rpc": self.rpc
+        })
+        context.start()
+        self.addCleanup(context.stop)
+
+    def call(self):
+        return self.execute(
+            "tools/call", {},
+            expected_subject="qa-user"
+        )
+
+    def test_refresh_verified_before_rpc(self):
+        def rpc(token, method, params):
+            self.auth["verify_account"].assert_called_once()
+            self.assertEqual(token, "new-access")
+            return {"ok": True}
+
+        self.rpc.side_effect = rpc
+        self.assertEqual(self.call(), {"ok": True})
+
+    def test_verification_failure_blocks_rpc(self):
+        self.auth["verify_account"].side_effect = (
+            self.auth["ReauthRequired"]()
+        )
+
+        with self.assertRaises(self.auth["ReauthRequired"]):
+            self.call()
+
+        self.rpc.assert_not_called()
+
+    def test_verification_network_failure_blocks_rpc(self):
+        self.auth["verify_account"].side_effect = TimeoutError()
+
+        with self.assertRaises(TimeoutError):
+            self.call()
+
+        self.rpc.assert_not_called()
+
+    def test_verified_subject_mismatch_blocks_rpc(self):
+        self.auth["verify_account"].return_value = (
+            {**self.verified, "sub": "other-user"},
+            {"sub": "other-user"}
+        )
+
+        with self.assertRaises(MCP["AccountMismatch"]):
+            self.call()
+
+        self.rpc.assert_not_called()
+
+    def test_pending_verification_after_restart(self):
+        self.auth["load"].return_value = self.rotated
+
+        self.call()
+
+        self.auth["refresh"].assert_not_called()
+        self.auth["verify_account"].assert_called_once()
+        self.rpc.assert_called_once()
+
+    def test_no_second_refresh_after_rpc_401(self):
+        error = urllib.error.HTTPError(
+            "https://example.invalid/mcp",
+            401, "Unauthorized", {}, io.BytesIO(b"")
+        )
+        self.addCleanup(error.close)
+        self.rpc.side_effect = error
+
+        with self.assertRaises(self.auth["ReauthRequired"]):
+            self.call()
+
+        self.auth["refresh"].assert_called_once()
+        self.auth["require_reauth"].assert_called_once_with(
+            self.verified
+        )
+        self.rpc.assert_called_once()
 
 
 if __name__ == "__main__":

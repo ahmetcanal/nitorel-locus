@@ -13,9 +13,31 @@ Item {
     property string sessionState: "checking"
     property string accountName: ""
     property string accountSubject: ""
+    readonly property bool accessReady:
+        sessionState === "verified" && accountSubject !== ""
     property string action: "status"
+    property int sessionGeneration: 0
 
     height: 48
+
+    function rejectSession(state, subject) {
+        if (!subject || subject !== accountSubject)
+            return
+
+        if (["reauth_required", "account_mismatch",
+             "logout_pending"].indexOf(state) < 0)
+            return
+
+        sessionGeneration += 1
+        sessionState = state
+        accountSubject = ""
+        accountName = ""
+
+        if (state === "account_mismatch")
+            Qt.callLater(function() {
+                profile.run("status")
+            })
+    }
 
     function run(command) {
         if (auth.running)
@@ -23,8 +45,11 @@ Item {
 
         action = command
         sessionState = "checking"
-        accountSubject = ""
-        accountName = ""
+        if (command !== "status") {
+            sessionGeneration += 1
+            accountSubject = ""
+            accountName = ""
+        }
         auth.command = [
             "bash", "-c",
             'exec "locus-auth" "$1"',
@@ -54,83 +79,114 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    const data = JSON.parse(text)
-                    profile.sessionState = data.state
+                    if (profile.sessionState !== "checking")
+                        return
 
+                    const data = JSON.parse(text)
                     if (data.state === "verified") {
-                        profile.accountSubject = data.profile.sub || ""
+                        if (!data.profile ||
+                            typeof data.profile.sub !== "string" ||
+                            !data.profile.sub.trim())
+                            throw new Error("Invalid account identity")
+
+                        if (profile.accountSubject !== data.profile.sub)
+                            profile.sessionGeneration += 1
+
+                        profile.accountSubject = data.profile.sub
                         profile.accountName =
                             data.profile.name || data.profile.email || ""
-                    } else {
+                        profile.sessionState = "verified"
+                    } else if (
+                        data.state !== "busy" &&
+                        data.state !== "offline"
+                    ) {
                         profile.accountName = ""
                         profile.accountSubject = ""
                     }
+
+                    if (data.state !== "verified")
+                        profile.sessionState = data.state
+
                 } catch (e) {
                     profile.sessionState = "error"
+                    profile.accountName = ""
+                    profile.accountSubject = ""
                 }
             }
         }
 
         onExited: function(exitCode, exitStatus) {
             if (exitCode !== 0 &&
-                profile.sessionState === "checking")
+                profile.sessionState === "checking") {
                 profile.sessionState = "error"
+                profile.accountName = ""
+                profile.accountSubject = ""
+            }
         }
     }
 
     Rectangle {
         anchors.fill: parent
-        radius: 12
-        color: profile.theme.surface
+        radius: profile.theme.radiusMedium
+        color: accountPointer.containsMouse ? profile.theme.hover : profile.theme.surface
         border.color: profile.theme.outline
+        border.width: 1
 
         Row {
             anchors.fill: parent
-            anchors.margins: 10
-            spacing: 9
-
+            anchors.leftMargin: 10
+            anchors.rightMargin: 9
+            spacing: 8
             Rectangle {
-                width: 8
-                height: 8
+                width: 7
+                height: 7
                 radius: 4
                 anchors.verticalCenter: parent.verticalCenter
-                color: profile.sessionState === "verified"
-                    ? profile.theme.success : profile.theme.warning
+                color: profile.accessReady ? profile.theme.success : profile.theme.warning
             }
-
             Column {
-                width: parent.width - 20
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 3
-
+                width: Math.max(0, parent.width - 36)
+                spacing: 2
+                Text {
+                    width: parent.width
+                    text: profile.accountName || "Nitorel Account"
+                    textFormat: Text.PlainText
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: profile.theme.foreground
+                    elide: Text.ElideRight
+                }
                 Text {
                     width: parent.width
                     elide: Text.ElideRight
-                    color: profile.theme.foreground
-                    font.pixelSize: 13
-                    text: profile.accountName || "Nitorel Account"
-                }
-
-                Text {
+                    font.pixelSize: 10
                     color: profile.theme.muted
-                    font.pixelSize: 11
-
                     text: {
                         switch (profile.sessionState) {
-                        case "verified": return "Verified session"
+                        case "verified": return "Verified"
                         case "signed_out": return "Sign in"
                         case "reauth_required": return "Sign in again"
                         case "logout_pending": return "Sign-out incomplete"
-                        case "checking": return "Checking session..."
-                        default: return "Session unavailable"
+                        case "checking": return "Checking…"
+                        case "busy": return "Session busy"
+                        case "offline": return "Offline"
+                        default: return "Unavailable"
                         }
                     }
                 }
             }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "⌄"
+                font.pixelSize: 13
+                color: profile.theme.muted
+            }
         }
-
         MouseArea {
+            id: accountPointer
             anchors.fill: parent
+            hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: accountMenu.open()
         }
@@ -138,6 +194,22 @@ Item {
 
     Menu {
         id: accountMenu
+
+        palette.window: profile.theme.background
+        palette.windowText: profile.theme.foreground
+        palette.base: profile.theme.surface
+        palette.text: profile.theme.foreground
+        palette.button: profile.theme.surface
+        palette.buttonText: profile.theme.foreground
+        palette.highlight: profile.theme.accent
+        palette.highlightedText: profile.theme.accentForeground
+        palette.mid: profile.theme.outline
+        palette.dark: profile.theme.outline
+        palette.light: profile.theme.elevated
+
+        padding: 6
+
+
 
         MenuItem {
             text: "Settings"
@@ -178,6 +250,19 @@ Item {
 
     Dialog {
         id: recoveryDialog
+
+        palette.window: profile.theme.background
+        palette.windowText: profile.theme.foreground
+        palette.base: profile.theme.surface
+        palette.text: profile.theme.foreground
+        palette.button: profile.theme.surface
+        palette.buttonText: profile.theme.foreground
+        palette.highlight: profile.theme.accent
+        palette.highlightedText: profile.theme.accentForeground
+        palette.mid: profile.theme.outline
+        palette.dark: profile.theme.outline
+        palette.light: profile.theme.elevated
+
         title: "Clear local session?"
         width: 320
         modal: true

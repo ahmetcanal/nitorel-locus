@@ -1,16 +1,21 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell.Io
 
-Column {
+ColumnLayout {
     id: panel
 
     required property LocusTheme theme
 
     signal backRequested()
+    signal sessionRejected(string state, string subject)
 
     property string accountSubject: ""
+    required property bool accessReady
+    required property int sessionGeneration
+    property int requestSessionGeneration: -1
     property string draftSubject: ""
     property string draftDate: ""
     property string mood: ""
@@ -54,6 +59,9 @@ Column {
     }
 
     function request(command, payload) {
+        if (!accessReady)
+            return
+
         if (saving)
             return
 
@@ -63,10 +71,14 @@ Column {
         saving = true
         statusMessage = "Connecting..."
         worker.stdinEnabled = true
+        requestSessionGeneration = sessionGeneration
         worker.running = true
     }
 
     function load() {
+        if (!accessReady)
+            return
+
         if (saving || pending)
             return
 
@@ -85,6 +97,9 @@ Column {
     }
 
     function submit() {
+        if (!accessReady)
+            return
+
         if (saving || !accountSubject)
             return
 
@@ -146,6 +161,11 @@ Column {
         }
     }
 
+    onAccessReadyChanged: {
+        if (accessReady && visible && !saving && !pending)
+            Qt.callLater(load)
+    }
+
     onAccountSubjectChanged: {
         entryCount = -1
         moreEntries = false
@@ -180,6 +200,12 @@ Column {
         onExited: function(exitCode, exitStatus) {
             stdinEnabled = false
             panel.saving = false
+
+            if (panel.requestSessionGeneration !== panel.sessionGeneration) {
+                panel.statusMessage = "Session changed. Previous response ignored."
+                return
+            }
+
 
             let result = {}
 
@@ -221,6 +247,19 @@ Column {
                 return
             }
 
+            if (["reauth_required", "account_mismatch", "logout_pending"].indexOf(result.state) >= 0) {
+                panel.sessionRejected(result.state, sent.subject)
+                return
+            }
+
+            if (result.state === "busy" ||
+                result.state === "offline") {
+                panel.statusMessage = result.state === "busy"
+                    ? "Session busy. Retry shortly."
+                    : "Connection unavailable. Retry when online."
+                return
+            }
+
             if (result.state === "reauth_required") {
                 panel.statusMessage = "Sign in again."
                 return
@@ -242,129 +281,131 @@ Column {
         }
     }
 
-    Row {
-        spacing: 12
-
-        Image {
-            width: 42
-            height: 42
-            source: "assets/day.webp"
-            fillMode: Image.PreserveAspectFit
+    LocusPageHeader {
+        theme: panel.theme
+        title: "Nitorel Day"
+        subtitle: panel.today()
+        iconSource: "assets/day.webp"
+    }
+    LocusDivider { theme: panel.theme }
+    Flickable {
+        id: pageScroll
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        clip: true
+        contentWidth: width
+        contentHeight: pageBody.implicitHeight
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            palette.highlight: panel.theme.accent
         }
-
         Column {
+            id: pageBody
+            width: Math.max(0, pageScroll.width - 8)
+            spacing: 10
             Text {
-                text: "Nitorel Day"
-                color: panel.theme.foreground
-                font.pixelSize: 24
-                font.weight: Font.DemiBold
+                text: panel.entryCount < 0
+                    ? "Journal status unavailable"
+                    : panel.entryCount === 0
+                        ? "No entries today"
+                        : panel.entryCount +
+                            (panel.moreEntries ? "+" : "") +
+                            " entries today"
+
+                color: panel.theme.muted
+                font.pixelSize: 13
+            }
+
+            ScrollView {
+                width: parent.width
+                height: panel.draftHidden ? 0 : Math.max(160, pageScroll.height - 172)
+                visible: !panel.draftHidden
+                clip: true
+
+                LocusTextArea {
+                    theme: panel.theme
+                    id: editor
+
+                    placeholderText: "How was your day?"
+                    wrapMode: TextEdit.Wrap
+                    color: panel.theme.foreground
+
+                    readOnly: panel.locked ||
+                        !panel.accountSubject ||
+                        (!!panel.draftSubject &&
+                         panel.draftSubject !== panel.accountSubject)
+
+
+                    onTextChanged: {
+                        if (text.length > 0)
+                            panel.bindDraft()
+                    }
+
+                }
             }
 
             Text {
-                text: panel.today()
+                visible: !panel.draftHidden
+                text: "Mood · optional"
                 color: panel.theme.muted
+                font.pixelSize: 12
+            }
+
+            Grid {
+                width: parent.width
+                visible: !panel.draftHidden
+                columns: 3
+                spacing: 6
+
+                Repeater {
+                    model: [
+                        { key: "toprak", label: "Toprak" },
+                        { key: "su", label: "Su" },
+                        { key: "denge", label: "Denge" },
+                        { key: "ruzgar", label: "Rüzgar" },
+                        { key: "ates", label: "Ateş" },
+                        { key: "isik", label: "Işık" }
+                    ]
+
+                    delegate: LocusButton {
+                        theme: panel.theme
+                        required property var modelData
+
+                        width: (pageBody.width - 12) / 3
+                        height: 36
+                        text: modelData.label
+                        checkable: true
+                        checked: panel.mood === modelData.key
+
+                        enabled: !panel.locked &&
+                            !!panel.accountSubject &&
+                            (!panel.draftSubject ||
+                             panel.draftSubject === panel.accountSubject)
+
+                        onClicked: {
+                            panel.bindDraft()
+                            panel.mood = panel.mood === modelData.key
+                                ? "" : modelData.key
+                        }
+                    }
+                }
+            }
+
+            Text {
+                width: parent.width
+                visible: text.length > 0
+                text: panel.statusMessage
+                color: panel.theme.muted
+                wrapMode: Text.WordWrap
                 font.pixelSize: 12
             }
         }
     }
+    LocusDivider { theme: panel.theme }
 
-    Text {
-        text: panel.entryCount < 0
-            ? "Journal status unavailable"
-            : panel.entryCount === 0
-                ? "No entries today"
-                : panel.entryCount +
-                    (panel.moreEntries ? "+" : "") +
-                    " entries today"
-
-        color: panel.theme.muted
-        font.pixelSize: 13
-    }
-
-    ScrollView {
-        width: parent.width
-        height: panel.draftHidden ? 0 : 200
-        visible: !panel.draftHidden
-        clip: true
-
-        LocusTextArea {
-            theme: panel.theme
-            id: editor
-
-            placeholderText: "How was your day?"
-            wrapMode: TextEdit.Wrap
-            color: panel.theme.foreground
-
-            readOnly: panel.locked ||
-                !panel.accountSubject ||
-                (!!panel.draftSubject &&
-                 panel.draftSubject !== panel.accountSubject)
-
-
-            onTextChanged: {
-                if (text.length > 0)
-                    panel.bindDraft()
-            }
-
-        }
-    }
-
-    Text {
-        visible: !panel.draftHidden
-        text: "Mood · optional"
-        color: panel.theme.muted
-        font.pixelSize: 12
-    }
-
-    Grid {
-        width: parent.width
-        visible: !panel.draftHidden
-        columns: 3
-        spacing: 6
-
-        Repeater {
-            model: [
-                { key: "toprak", label: "Toprak" },
-                { key: "su", label: "Su" },
-                { key: "denge", label: "Denge" },
-                { key: "ruzgar", label: "Rüzgar" },
-                { key: "ates", label: "Ateş" },
-                { key: "isik", label: "Işık" }
-            ]
-
-            delegate: LocusButton {
-                theme: panel.theme
-                required property var modelData
-
-                width: (panel.width - 12) / 3
-                height: 48
-                text: modelData.label
-                checkable: true
-                checked: panel.mood === modelData.key
-
-                enabled: !panel.locked &&
-                    !!panel.accountSubject &&
-                    (!panel.draftSubject ||
-                     panel.draftSubject === panel.accountSubject)
-
-                onClicked: {
-                    panel.bindDraft()
-                    panel.mood = panel.mood === modelData.key
-                        ? "" : modelData.key
-                }
-            }
-        }
-    }
-
-    Text {
-        width: parent.width
-        text: panel.statusMessage
-        color: panel.theme.muted
-        wrapMode: Text.WordWrap
-        font.pixelSize: 12
-    }
-
-    Row {
+    RowLayout {
+        Layout.fillWidth: true
         spacing: 8
 
         LocusButton {
@@ -373,6 +414,8 @@ Column {
             enabled: !panel.saving
             onClicked: panel.backRequested()
         }
+
+        Item { Layout.fillWidth: true }
 
         LocusButton {
             theme: panel.theme
@@ -389,7 +432,7 @@ Column {
             variant: "primary"
             text: panel.pending ? "Retry" : "Save entry"
 
-            enabled: !panel.saving &&
+            enabled: panel.accessReady && !panel.saving &&
                 !!panel.accountSubject &&
                 editor.text.length <= 50000 &&
                 (!panel.draftSubject ||
@@ -402,12 +445,20 @@ Column {
 
     Dialog {
         id: discardDialog
+        palette.window: panel.theme.background
+        palette.windowText: panel.theme.foreground
+        palette.base: panel.theme.field
+        palette.text: panel.theme.foreground
+        palette.button: panel.theme.surface
+        palette.buttonText: panel.theme.foreground
+        palette.highlight: panel.theme.accent
+        palette.highlightedText: panel.theme.accentForeground
+        width: Math.min(360, panel.width - 16)
         title: "Discard local draft?"
         modal: true
         standardButtons: Dialog.Ok | Dialog.Cancel
 
         contentItem: Text {
-            width: 280
             wrapMode: Text.WordWrap
             color: panel.theme.foreground
             text: "The local draft will be cleared. "
@@ -419,7 +470,7 @@ Column {
 
     Shortcut {
         sequence: "Ctrl+Return"
-        enabled: panel.visible && !panel.saving
+        enabled: panel.accessReady && panel.visible && !panel.saving
         onActivated: panel.submit()
     }
 

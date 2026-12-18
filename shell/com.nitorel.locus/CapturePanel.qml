@@ -1,21 +1,44 @@
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell.Io
 
-Column {
+ColumnLayout {
     id: panel
 
     required property LocusTheme theme
     signal backRequested()
+    signal sessionRejected(string state, string subject)
     signal saved()
     property bool saving: false
     property string accountSubject: ""
+    required property bool accessReady
+    required property int sessionGeneration
+    property int requestSessionGeneration: -1
+    property string draftSubject: ""
+
+    readonly property bool draftHidden:
+        !!draftSubject && draftSubject !== accountSubject
+
+    function bindDraft() {
+        if (!draftSubject && accessReady && accountSubject)
+            draftSubject = accountSubject
+    }
+
     property string pendingSubject: ""
     property string operationId: ""
     property string pendingText: ""
     property string statusMessage: ""
 
     function submit() {
+        if (!accessReady || draftHidden)
+            return
+
+        bindDraft()
+
+        if (draftSubject !== accountSubject)
+            return
+
         if (saving || editor.text.trim().length === 0)
             return
 
@@ -41,6 +64,7 @@ Column {
         saving = true
         statusMessage = "Kaydediliyor..."
 
+        requestSessionGeneration = sessionGeneration
         captureProcess.running = true
     }
 
@@ -76,8 +100,21 @@ Column {
             stdinEnabled = true
             panel.saving = false
 
+            if (panel.requestSessionGeneration !== panel.sessionGeneration) {
+                panel.statusMessage = "Session changed. Previous response ignored."
+                return
+            }
+
+
             try {
                 const data = JSON.parse(responseText)
+
+                if (panel.pendingSubject !== panel.accountSubject ||
+                    !panel.accountSubject) {
+                    panel.statusMessage = "Account changed. Draft preserved."
+                    return
+                }
+
 
                 console.log("LOCUS_CAPTURE",
                     "exit=" + exitCode,
@@ -87,6 +124,19 @@ Column {
                     "idPresent=" + Boolean(data.id),
                     "operationMatch=" +
                         (data.operation_id === panel.operationId))
+
+                if (["reauth_required", "account_mismatch", "logout_pending"].indexOf(data.state) >= 0) {
+                    panel.sessionRejected(data.state, panel.pendingSubject)
+                    return
+                }
+
+                if (data.state === "busy" ||
+                    data.state === "offline") {
+                    panel.statusMessage = data.state === "busy"
+                        ? "Oturum meşgul. Tekrar deneyin."
+                        : "Bağlantı yok. Taslak korundu."
+                    return
+                }
 
                 if (data.state === "account_mismatch") {
                     panel.statusMessage =
@@ -108,6 +158,7 @@ Column {
                     panel.pendingText = ""
                     panel.pendingSubject = ""
                     editor.clear()
+                    panel.draftSubject = ""
                     panel.statusMessage = ""
                     panel.saved()
                     return
@@ -129,95 +180,108 @@ Column {
         editor.forceActiveFocus()
     }
 
-    Row {
-        spacing: 14
-
-        Image {
-            width: 48
-            height: 48
-            source: "assets/dump.svg"
-            fillMode: Image.PreserveAspectFit
-        }
-
-        Column {
-            spacing: 4
-
-            Text {
-                text: "Nitorel Dump"
-                color: panel.theme.foreground
-                font.family: "Fraunces"
-                font.pixelSize: 24
-            }
-
-            Text {
-                text: "Capture thoughts."
-                color: panel.theme.muted
-                font.pixelSize: 13
-            }
-        }
+    LocusPageHeader {
+        theme: panel.theme
+        title: "Nitorel Dump"
+        subtitle: "Quick capture"
+        iconSource: "assets/dump.svg"
     }
-
-    Text {
-        text: "Aklında ne var?"
-        color: panel.theme.foreground
-        font.pixelSize: 20
-    }
-
-    ScrollView {
-        width: parent.width
-        height: 220
+    LocusDivider { theme: panel.theme }
+    Flickable {
+        id: pageScroll
+        Layout.fillWidth: true
+        Layout.fillHeight: true
         clip: true
-
-        LocusTextArea {
-            theme: panel.theme
-            id: editor
-            readOnly: panel.saving || panel.operationId !== ""
-            color: panel.theme.foreground
-            placeholderText: "Aklındakini yaz..."
-            placeholderTextColor: panel.theme.muted
-            font.pixelSize: 16
-            wrapMode: TextEdit.Wrap
-            padding: 16
-
-
-            onTextChanged: {
-                if (length > 2000)
-                    remove(2000, length)
+        contentWidth: width
+        contentHeight: pageBody.implicitHeight
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            palette.highlight: panel.theme.accent
+        }
+        Column {
+            id: pageBody
+            width: Math.max(0, pageScroll.width - 8)
+            spacing: 10
+            Text {
+                text: "Aklında ne var?"
+                color: panel.theme.foreground
+                font.pixelSize: 15
             }
 
-            Keys.onEscapePressed: {
-                if (!panel.saving)
-                    panel.backRequested()
-            }
+            ScrollView {
+                width: parent.width
+                height: panel.draftHidden ? 0 : Math.max(180, pageScroll.height - 90)
+                visible: !panel.draftHidden
+                clip: true
 
-            Keys.onPressed: function(event) {
-                if ((event.key === Qt.Key_Return ||
-                     event.key === Qt.Key_Enter) &&
-                    (event.modifiers & Qt.ControlModifier)) {
-                    panel.submit()
-                    event.accepted = true
+                LocusTextArea {
+                    theme: panel.theme
+                    id: editor
+                    readOnly: !panel.accessReady || panel.draftHidden ||
+                        panel.saving || panel.operationId !== ""
+                    color: panel.theme.foreground
+                    placeholderText: "Aklındakini yaz..."
+                    placeholderTextColor: panel.theme.muted
+                    font.pixelSize: 15
+                    wrapMode: TextEdit.Wrap
+                    padding: 16
+
+
+                    onTextChanged: {
+                        if (length > 0)
+                            panel.bindDraft()
+
+                        if (length > 2000)
+                            remove(2000, length)
+                    }
+
+                    Keys.onEscapePressed: {
+                        if (!panel.saving)
+                            panel.backRequested()
+                    }
+
+                    Keys.onPressed: function(event) {
+                        if ((event.key === Qt.Key_Return ||
+                             event.key === Qt.Key_Enter) &&
+                            (event.modifiers & Qt.ControlModifier)) {
+                            panel.submit()
+                            event.accepted = true
+                        }
+                    }
                 }
             }
+
+            Text {
+                visible: !panel.draftHidden
+                text: editor.length + " / 2000"
+                color: panel.theme.muted
+                font.pixelSize: 12
+            }
+
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: panel.statusMessage ||
+                    "Nitorel Dump · Ctrl + Enter ile kaydet"
+                color: panel.statusMessage
+                    ? panel.theme.warning : panel.theme.muted
+                font.pixelSize: 12
+            }
+
+            Text {
+                width: parent.width
+                visible: panel.draftHidden
+                text: "Taslak başka bir hesaba ait."
+                color: panel.theme.warning
+                wrapMode: Text.WordWrap
+            }
         }
     }
+    LocusDivider { theme: panel.theme }
 
-    Text {
-        text: editor.length + " / 2000"
-        color: panel.theme.muted
-        font.pixelSize: 12
-    }
-
-    Text {
-        width: parent.width
-        wrapMode: Text.WordWrap
-        text: panel.statusMessage ||
-            "Nitorel Dump · Ctrl + Enter ile kaydet"
-        color: panel.statusMessage
-            ? panel.theme.warning : panel.theme.muted
-        font.pixelSize: 12
-    }
-
-    Row {
+    RowLayout {
+        Layout.fillWidth: true
         spacing: 12
 
         LocusButton {
@@ -227,12 +291,15 @@ Column {
             onClicked: panel.backRequested()
         }
 
+        Item { Layout.fillWidth: true }
+
         LocusButton {
             theme: panel.theme
             variant: "primary"
             text: panel.saving ? "Kaydediliyor..." :
                 panel.operationId !== "" ? "Tekrar dene" : "Kaydet"
-            enabled: !panel.saving &&
+            enabled: panel.accessReady && !panel.draftHidden &&
+                !panel.saving &&
                 editor.text.trim().length > 0
             onClicked: panel.submit()
         }

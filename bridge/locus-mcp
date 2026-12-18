@@ -105,7 +105,7 @@ def execute(method, params, expected_subject=None):
     )
 
     with os.fdopen(fd, "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        AUTH["acquire_auth_lock"](lock)
 
         session = AUTH["load"]()
 
@@ -118,8 +118,37 @@ def execute(method, params, expected_subject=None):
 
         AUTH["ensure_active"](session)
 
+        refreshed = False
+
+        def verify_session(value):
+            verifier = (
+                AUTH["verify_pending_account"]
+                if value.get("verification_pending")
+                else AUTH["verify_account"]
+            )
+            value, _ = verifier(value)
+
+            if (
+                expected_subject is not None
+                and value.get("sub") != expected_subject
+            ):
+                raise AccountMismatch()
+
+            return value
+
+        if session.get("verification_pending"):
+            session = verify_session(session)
+
         if session["expires_at"] <= time.time() + 60:
             session = AUTH["refresh"](session)
+            refreshed = True
+
+        if (
+            refreshed
+            or session.get("verification_pending")
+            or not session.get("sub")
+        ):
+            session = verify_session(session)
 
         try:
             return rpc(
@@ -129,11 +158,24 @@ def execute(method, params, expected_subject=None):
             if exc.code != 401:
                 raise
 
-            session = AUTH["refresh"](session)
+            exc.close()
 
-            return rpc(
-                session["access_token"], method, params
-            )
+            if refreshed:
+                AUTH["require_reauth"](session)
+
+            session = AUTH["refresh"](session)
+            session = verify_session(session)
+
+            try:
+                return rpc(
+                    session["access_token"], method, params
+                )
+            except urllib.error.HTTPError as retry_error:
+                if retry_error.code != 401:
+                    raise
+
+                retry_error.close()
+                AUTH["require_reauth"](session)
 
 
 def personal_app(command):
@@ -428,7 +470,13 @@ def knowledge_search():
                         or len(rows) >= limit
             }
 
-        except (AccountMismatch, AUTH["ReauthRequired"], AUTH["LogoutPending"]):
+        except (
+            AccountMismatch,
+            AUTH["ReauthRequired"],
+            AUTH["LogoutPending"],
+            AUTH["AuthBusy"],
+            AUTH["OfflineRefresh"]
+        ):
             raise
 
         except Exception as exc:
@@ -616,6 +664,12 @@ if __name__ == "__main__":
     except AccountMismatch:
         print(json.dumps({"state": "account_mismatch"}))
         sys.exit(3)
+    except AUTH["OfflineRefresh"]:
+        print(json.dumps({"state": "offline"}))
+        sys.exit(6)
+    except AUTH["AuthBusy"]:
+        print(json.dumps({"state": "busy"}))
+        sys.exit(5)
     except AUTH["LogoutPending"]:
         print(json.dumps({"state": "logout_pending"}))
         sys.exit(4)
@@ -631,6 +685,7 @@ if __name__ == "__main__":
         }))
         sys.exit(1)
     except urllib.error.HTTPError as exc:
+        exc.close()
         print(json.dumps({
             "state": "error",
             "http_status": exc.code

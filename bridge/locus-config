@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+
+import argparse
+import configparser
+import os
+import re
+import shutil
+import tempfile
+from pathlib import Path
+from datetime import datetime
+
+root = Path(os.environ.get(
+    "XDG_CONFIG_HOME", Path.home() / ".config"
+)) / "nitorel-locus"
+
+config = root / "settings.ini"
+
+def validate(path):
+    parser = configparser.ConfigParser(interpolation=None)
+    with path.open(encoding="utf-8") as f:
+        parser.read_file(f)
+
+    if not parser.has_section("Appearance"):
+        raise ValueError("Missing Appearance section")
+
+    s = parser["Appearance"]
+
+    if s.get("appearance", "system") not in (
+        "system", "light", "dark"
+    ):
+        raise ValueError("Invalid appearance mode")
+
+    if not re.fullmatch(
+        r"#[0-9a-fA-F]{6}",
+        s.get("accentColor", "#B8A3FF")
+    ):
+        raise ValueError("Invalid accent color")
+
+    for key, low, high, default in [
+        ("panelOpacity", 0.70, 1, 0.92),
+        ("cornerRadius", 8, 32, 24),
+        ("launcherWidth", 560, 900, 720),
+        ("launcherHeight", 620, 860, 720)
+    ]:
+        value = float(s.get(key, default))
+        if not low <= value <= high:
+            raise ValueError(f"Invalid {key}")
+
+    s.getboolean("showShortcuts", fallback=True)
+    if s.get("themeScope", "locus") not in ("locus", "desktop"):
+        raise ValueError("Invalid theme scope")
+
+def backup():
+    validate(config)
+    folder = root / "backups"
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    target = folder / f"settings-{stamp}.ini"
+
+    shutil.copyfile(config, target)
+    target.chmod(0o600)
+    print(target)
+
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "action",
+    choices=["path", "validate", "backup", "restore"]
+)
+parser.add_argument("source", nargs="?")
+args = parser.parse_args()
+
+try:
+    if args.action == "path":
+        print(config)
+
+    elif args.action == "validate":
+        validate(config)
+        print("Configuration valid")
+
+    elif args.action == "backup":
+        backup()
+
+    elif args.action == "restore":
+        if not args.source:
+            raise ValueError("Backup path required")
+
+        source = Path(args.source).expanduser()
+        validate(source)
+
+        if config.exists():
+            backup()
+
+        root.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+        with tempfile.NamedTemporaryFile(
+            dir=root, delete=False
+        ) as tmp:
+            temporary = Path(tmp.name)
+
+        try:
+            shutil.copyfile(source, temporary)
+            temporary.chmod(0o600)
+            os.replace(temporary, config)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+        print("Restored. Restart Locus.")
+
+except (OSError, ValueError, configparser.Error) as exc:
+    parser.exit(1, f"Error: {exc}\n")
