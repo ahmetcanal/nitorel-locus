@@ -15,6 +15,8 @@ import urllib.error
 import http.server
 import os
 import fcntl
+import socket
+import errno
 
 BASE = "https://auth.nitorel.com/api/auth/oauth2"
 CLIENT_ID = "xthccPFYBennzlUHOdeIZuBkanMMKnpW"
@@ -74,6 +76,30 @@ def open_authorize_url(url):
             start_new_session=True,
         )
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def connection_not_established(exc):
+    if not isinstance(exc, urllib.error.URLError):
+        return False
+
+    reason = exc.reason
+
+    if isinstance(reason, socket.gaierror):
+        return True
+
+    return (
+        isinstance(reason, OSError)
+        and reason.errno in {
+            errno.ECONNREFUSED,
+            errno.ENETUNREACH,
+            errno.EHOSTUNREACH
+        }
+    )
+
+
 def request(path, data=None, token=None, form=False):
     headers = {
         "Accept": "application/json",
@@ -94,9 +120,26 @@ def request(path, data=None, token=None, form=False):
     req = urllib.request.Request(
         BASE + "/" + path, data=body, headers=headers
     )
-    with urllib.request.urlopen(req, timeout=20) as res:
+    if (
+        path == "token"
+        and isinstance(data, dict)
+        and data.get("grant_type") == "refresh_token"
+    ):
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}),
+            NoRedirect()
+        )
+        response = opener.open(req, timeout=20)
+    else:
+        response = urllib.request.urlopen(req, timeout=20)
+
+    with response as res:
         raw = res.read()
         return json.loads(raw) if raw else {}
+
+class OfflineRefresh(RuntimeError):
+    pass
+
 
 class ReauthRequired(RuntimeError):
     pass
@@ -106,10 +149,157 @@ class LogoutPending(RuntimeError):
     pass
 
 
+def security_barrier_path():
+    from pathlib import Path
+
+    base = Path(
+        os.environ.get("XDG_STATE_HOME")
+        or Path.home() / ".local/state"
+    )
+
+    return base / "nitorel-locus" / "security" / "reauth-required"
+
+
+def set_security_barrier():
+    path = security_barrier_path()
+    directory = path.parent
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    import stat
+
+    info = directory.lstat()
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or info.st_uid != os.getuid()
+        or info.st_mode & 0o077
+    ):
+        raise RuntimeError("Unsafe security directory")
+
+    fd = os.open(
+        path,
+        os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW,
+        0o600
+    )
+
+    with os.fdopen(fd, "wb") as handle:
+        os.fchmod(handle.fileno(), 0o600)
+        handle.truncate(0)
+        handle.write(b"reauth_required")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+    sync_security_directory(directory)
+
+
+def sync_security_directory(directory):
+    fd = os.open(
+        directory,
+        os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    )
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def security_barrier_active():
+    try:
+        security_barrier_path().lstat()
+        return True
+    except FileNotFoundError:
+        return False
+
+
+def clear_security_barrier():
+    path = security_barrier_path()
+
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        return
+
+    sync_security_directory(path.parent)
+
+
+def security_barrier_path():
+    from pathlib import Path
+
+    base = Path(
+        os.environ.get("XDG_STATE_HOME")
+        or Path.home() / ".local/state"
+    )
+
+    return base / "nitorel-locus" / "security" / "reauth-required"
+
+
+def set_security_barrier():
+    path = security_barrier_path()
+    directory = path.parent
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    import stat
+
+    info = directory.lstat()
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or info.st_uid != os.getuid()
+        or info.st_mode & 0o077
+    ):
+        raise RuntimeError("Unsafe security directory")
+
+    fd = os.open(
+        path,
+        os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW,
+        0o600
+    )
+
+    with os.fdopen(fd, "wb") as handle:
+        os.fchmod(handle.fileno(), 0o600)
+        handle.truncate(0)
+        handle.write(b"reauth_required")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+    sync_security_directory(directory)
+
+
+def sync_security_directory(directory):
+    fd = os.open(
+        directory,
+        os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    )
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def security_barrier_active():
+    try:
+        security_barrier_path().lstat()
+        return True
+    except FileNotFoundError:
+        return False
+
+
+def clear_security_barrier():
+    path = security_barrier_path()
+
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        return
+
+    sync_security_directory(path.parent)
+
+
 def ensure_active(value):
     if value.get("logout_state"):
         raise LogoutPending()
-    if value.get("reauth_required"):
+    if (
+        value.get("reauth_required")
+        or security_barrier_active()
+    ):
         raise ReauthRequired()
 
 
@@ -159,6 +349,8 @@ def store_token(client, token, previous=None):
     if previous and previous.get("sub"):
         value["sub"] = previous["sub"]
 
+    value["verification_pending"] = True
+
     save(value)
     persisted = load()
 
@@ -171,7 +363,11 @@ def login():
     previous = load()
     if previous and previous.get("logout_state"):
         raise LogoutPending()
-    if previous and not previous.get("reauth_required"):
+    if (
+        previous
+        and not previous.get("reauth_required")
+        and not security_barrier_active()
+    ):
         raise RuntimeError("Existing session; use status or logout")
 
     verifier = secrets.token_urlsafe(48)
@@ -247,86 +443,170 @@ def login():
         "code_verifier": verifier
     }, form=True)
 
-    store_token(client, token)
+    complete_login(client, token)
     status()
+
+
+def complete_login(client, token):
+    value = store_token(client, token)
+    verified, profile = verify_identity(value)
+    clear_security_barrier()
+    return verified, profile
 
 def refresh(value):
     ensure_active(value)
 
+    if value.get("verification_pending"):
+        value, _ = verify_pending_account(value)
+
     if not value.get("refresh_token"):
         raise ReauthRequired()
 
+    # Persist a fail-closed state before a potentially
+    # irreversible server-side token rotation.
+    pending = dict(value)
+    pending["reauth_required"] = True
+    pending["refresh_pending"] = True
+    persist_state(pending)
+
     try:
-        token = request("token", {
-            "grant_type": "refresh_token",
-            "client_id": value["client_id"],
-            "refresh_token": value["refresh_token"]
-        }, form=True)
-    except urllib.error.HTTPError as exc:
         try:
-            body = json.loads(exc.read(4096))
-        except Exception:
-            body = {}
-
-        if (
-            exc.code == 400
-            and isinstance(body, dict)
-            and body.get("error") == "invalid_grant"
-        ):
-            blocked = dict(value)
-            blocked["reauth_required"] = True
-            save(blocked)
-
-            if load() != blocked:
-                raise RuntimeError("Auth state persistence failed")
-
-            raise ReauthRequired() from None
-
-        raise
-
-    return store_token(value["client_id"], token, value)
-
-
-def status():
-    value = load()
-    if not value:
-        print(json.dumps({"state": "signed_out"}))
-        return
-
-    ensure_active(value)
-
-    if value["expires_at"] <= time.time() + 60:
-        value = refresh(value)
-
-    try:
-        profile = request(
-            "userinfo", token=value["access_token"]
-        )
-    except urllib.error.HTTPError as exc:
-        if exc.code != 401:
+            token = request("token", {
+                "grant_type": "refresh_token",
+                "client_id": value["client_id"],
+                "refresh_token": value["refresh_token"]
+            }, form=True)
+        except urllib.error.HTTPError:
             raise
-        value = refresh(value)
-        profile = request(
-            "userinfo", token=value["access_token"]
-        )
+        except urllib.error.URLError as exc:
+            if not connection_not_established(exc):
+                raise
 
-    subject = profile.get("sub")
+            persist_state(value)
+            raise OfflineRefresh() from None
+
+        # The provider rotates refresh tokens.
+        # Never fall back to a potentially consumed token.
+        if (
+            not isinstance(token, dict)
+            or not isinstance(token.get("access_token"), str)
+            or not token["access_token"]
+            or not isinstance(token.get("refresh_token"), str)
+            or not token["refresh_token"]
+            or token["refresh_token"] == value["refresh_token"]
+        ):
+            raise RuntimeError("Invalid rotation response")
+
+        expires = token.get("expires_in")
+        if type(expires) is not int or expires <= 0:
+            raise RuntimeError("Invalid token expiry")
+
+        return store_token(value["client_id"], token, value)
+
+    except OfflineRefresh:
+        raise
+    except urllib.error.HTTPError as exc:
+        exc.close()
+        raise ReauthRequired() from None
+    except Exception:
+        # Do not retry a refresh whose outcome is uncertain.
+        raise ReauthRequired() from None
+
+
+def verify_account(value):
+    ensure_active(value)
+    return verify_identity(value)
+
+
+def verify_identity(value):
+
+    # Persist the verification barrier before contacting
+    # the identity provider.
+    if not value.get("verification_pending"):
+        pending = dict(value)
+        pending["verification_pending"] = True
+        persist_state(pending)
+        value = pending
+
+    profile = request(
+        "userinfo", token=value["access_token"]
+    )
+
+    subject = (
+        profile.get("sub")
+        if isinstance(profile, dict) else None
+    )
 
     if not isinstance(subject, str) or not subject:
         raise RuntimeError("Unverified profile")
 
     if value.get("sub") and value["sub"] != subject:
-        blocked = dict(value)
-        blocked["reauth_required"] = True
-        save(blocked)
-        raise ReauthRequired()
+        require_reauth(value)
 
-    if value.get("sub") != subject:
-        value["sub"] = subject
-        save(value)
+    verified = dict(value)
+    verified["sub"] = subject
+    verified.pop("verification_pending", None)
 
-        if load() != value:
-            raise RuntimeError("Account binding persistence failed")
+    if verified != value:
+        persist_state(verified)
+
+    return verified, profile
+
+
+def require_reauth(value):
+    set_security_barrier()
+
+    blocked = dict(value)
+    blocked["reauth_required"] = True
+    blocked["verification_pending"] = True
+    persist_state(blocked)
+    raise ReauthRequired()
+
+
+def verify_pending_account(value):
+    try:
+        return verify_account(value)
+    except urllib.error.HTTPError as exc:
+        if exc.code != 401:
+            raise
+
+        exc.close()
+        require_reauth(value)
+
+
+def status():
+    value = load()
+
+    if not value:
+        print(json.dumps({"state": "signed_out"}))
+        return
+
+    ensure_active(value)
+    refreshed = False
+
+    if value.get("verification_pending"):
+        value, _ = verify_pending_account(value)
+
+    if value["expires_at"] <= time.time() + 60:
+        value = refresh(value)
+        refreshed = True
+
+    try:
+        if value.get("verification_pending"):
+            value, profile = verify_pending_account(value)
+        else:
+            value, profile = verify_account(value)
+    except urllib.error.HTTPError as exc:
+        if exc.code != 401 or refreshed:
+            raise
+
+        exc.close()
+
+        persisted = load()
+        if not persisted:
+            raise ReauthRequired()
+
+        require_reauth(persisted)
 
     print(json.dumps({
         "state": "verified",
@@ -337,10 +617,14 @@ def status():
         }
     }, ensure_ascii=False))
 
+
 def finish_logout():
     clear()
     if load() is not None:
         raise RuntimeError("Credential cleanup failed")
+
+    clear_security_barrier()
+
     print(json.dumps({"state": "signed_out"}))
 
 
@@ -348,6 +632,7 @@ def logout():
     value = load()
 
     if not value:
+        clear_security_barrier()
         print(json.dumps({"state": "signed_out"}))
         return
 
@@ -356,6 +641,12 @@ def logout():
         return
 
     if value.get("logout_state"):
+        raise LogoutPending()
+
+    if value.get("refresh_pending"):
+        blocked = dict(value)
+        blocked["logout_state"] = "pending"
+        persist_state(blocked)
         raise LogoutPending()
 
     pending = dict(value)
@@ -383,11 +674,78 @@ def discard_session():
     finish_logout()
 
 
+def service_status():
+    import io
+    from contextlib import redirect_stdout
+
+    output = io.StringIO()
+
+    try:
+        with redirect_stdout(output):
+            status()
+
+        result = json.loads(output.getvalue())
+        state = result.get("state")
+
+        if state not in ("verified", "signed_out"):
+            raise RuntimeError("Unexpected service state")
+
+        print(json.dumps({"state": state}))
+
+    except LogoutPending:
+        print(json.dumps({"state": "logout_pending"}))
+        sys.exit(4)
+
+    except ReauthRequired:
+        print(json.dumps({"state": "reauth_required"}))
+        sys.exit(2)
+
+    except OfflineRefresh:
+        print(json.dumps({"state": "offline"}))
+        sys.exit(0)
+
+    except urllib.error.HTTPError as exc:
+        code = exc.code
+        exc.close()
+        print(json.dumps({
+            "state": "error",
+            "http_status": code
+        }))
+        sys.exit(1)
+
+    except Exception:
+        print(json.dumps({"state": "error"}))
+        sys.exit(1)
+
+
+class AuthBusy(RuntimeError):
+    pass
+
+
+def acquire_auth_lock(lock, timeout=15):
+    deadline = time.monotonic() + timeout
+
+    while True:
+        try:
+            fcntl.flock(
+                lock, fcntl.LOCK_EX | fcntl.LOCK_NB
+            )
+            return
+        except BlockingIOError:
+            remaining = deadline - time.monotonic()
+
+            if remaining <= 0:
+                raise AuthBusy("Auth operation in progress")
+
+            time.sleep(min(0.1, remaining))
+
+
 def main():
     command = sys.argv[1] if len(sys.argv) == 2 else "status"
     commands = {
         "login": login,
         "status": status,
+        "service-status": service_status,
         "logout": logout,
         "discard-session": discard_session
     }
@@ -400,12 +758,25 @@ def main():
         os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600
     )
     with os.fdopen(fd, "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            acquire_auth_lock(
+                lock,
+                timeout=0 if command == "service-status" else 15
+            )
+        except AuthBusy:
+            print(json.dumps({"state": "busy"}))
+            if command == "service-status":
+                return
+            raise SystemExit(5)
+
         commands[command]()
 
 if __name__ == "__main__":
     try:
         main()
+    except OfflineRefresh:
+        print(json.dumps({"state": "offline"}))
+        sys.exit(6)
     except LogoutPending:
         print(json.dumps({"state": "logout_pending"}))
         sys.exit(4)
@@ -419,6 +790,8 @@ if __name__ == "__main__":
                 body = {}
         except Exception:
             body = {}
+        finally:
+            exc.close()
         print(json.dumps({
             "oauth_error": body.get("error"),
             "oauth_description": body.get("error_description"),

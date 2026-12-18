@@ -3,8 +3,8 @@ Description=Nitorel Locus Session Verification
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/locus-auth status
-TimeoutStartSec=60
-StandardOutput=null
+ExecStart=/usr/bin/locus-auth service-status
+TimeoutStartSec=600
+StandardOutput=journal
 StandardError=null
 NoNewPrivileges=true
