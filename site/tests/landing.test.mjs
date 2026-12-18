@@ -67,3 +67,83 @@ test('version, self-hosted assets, privacy copy, and worker bundle agree', () =>
     assert.ok(existsSync(pubUrl(rel)), `Worker import missing on disk: public/${rel}`)
   }
 })
+
+test('0.2.0 appearance preview, interactive controls, asset routing and release link', () => {
+  assert.equal((html.match(/id="gorunum"/g) || []).length, 1)
+  assert.ok(html.includes('href="#gorunum"'))
+  assert.ok(html.includes('releases/tag/v0.2.0'))
+  assert.match(html, /gerçek sistem ayarlarını değiştirmez/)
+  assert.match(workerSrc, /'\/img\/locus-synapse-preview\.webp': \[locusSynapse, 'image\/webp'/)
+  assert.ok(existsSync(pubUrl('img/locus-synapse-preview.webp')))
+  for (const file of ['llms.txt', 'llms-full.txt']) {
+    assert.match(read(file), /Island/)
+    assert.match(read(file), /releases\/tag\/v0\.2\.0/)
+  }
+  const script = html.match(/<script id="appearance-preview-script">([\s\S]*?)<\/script>/)
+  assert.ok(script)
+  const styles = {}
+  const desktop = {dataset: {}, style: {setProperty: (k, v) => styles[k] = v}}
+  const button = (custom, value) => ({
+    dataset: {custom, value},
+    attrs: {}, events: {},
+    addEventListener(k, fn) { this.events[k] = fn },
+    setAttribute(k, v) { this.attrs[k] = v }
+  })
+  const buttons = [...html.matchAll(/data-custom="([^"]+)" data-value="([^"]+)"/g)].map(m => button(m[1], m[2]))
+  const root = {querySelectorAll: () => buttons}
+  const system = {matches: true, addEventListener(_, fn) { this.change = fn }}
+  const range = value => ({value, addEventListener(_, fn) { this.input = fn }})
+  const opacity = range('92'), corners = range('24')
+  const nodes = {
+    'appearance-preview': root,
+    'custom-desktop': desktop,
+    'custom-size': {},
+    'custom-opacity': opacity,
+    'custom-opacity-value': {},
+    'custom-corners': corners,
+    'custom-corners-value': {}
+  }
+  vm.runInNewContext(script[1], {
+    document: {getElementById: id => nodes[id]},
+    window: {matchMedia: () => system}
+  })
+  const click = (group, value) => {
+    const chosen = buttons.find(b => b.dataset.custom === group && b.dataset.value === value)
+    assert.ok(chosen)
+    chosen.events.click()
+    assert.equal(chosen.attrs['aria-pressed'], 'true')
+    assert.ok(buttons.filter(b => b.dataset.custom === group && b !== chosen).every(b => b.attrs['aria-pressed'] === 'false'))
+  }
+  assert.equal(desktop.dataset.mode, 'dark')
+  system.matches = false
+  system.change()
+  assert.equal(desktop.dataset.mode, 'light')
+  click('mode', 'dark')
+  system.change()
+  assert.equal(desktop.dataset.mode, 'dark')
+  click('mode', 'system')
+  assert.equal(desktop.dataset.mode, 'light')
+  click('accent', '#79C9A1')
+  assert.equal(styles['--demo-accent'], '#79C9A1')
+  click('size', 'compact')
+  assert.equal(nodes['custom-size'].textContent, '560 × 620')
+  const compact = [parseInt(styles['--demo-width']), parseInt(styles['--demo-height'])]
+  click('size', 'spacious')
+  assert.equal(nodes['custom-size'].textContent, '900 × 860')
+  assert.ok(parseInt(styles['--demo-width']) > compact[0])
+  assert.ok(parseInt(styles['--demo-height']) > compact[1])
+  click('scope', 'desktop')
+  assert.equal(desktop.dataset.scope, 'desktop')
+  click('island', 'off')
+  assert.equal(desktop.dataset.island, 'off')
+  click('island', 'on')
+  assert.equal(desktop.dataset.island, 'on')
+  opacity.value = '75'
+  opacity.input()
+  assert.equal(styles['--demo-opacity'], '0.75')
+  assert.equal(nodes['custom-opacity-value'].textContent, '75%')
+  corners.value = '8'
+  corners.input()
+  assert.equal(nodes['custom-corners-value'].textContent, '8 px')
+  assert.ok(parseFloat(styles['--demo-radius']) < 10)
+})

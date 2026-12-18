@@ -22,7 +22,17 @@
   - Omarchy v4 Night Edition teması saf `colors.toml` dosyasıdır; çalıştırılabilir tema kancası içermez.
   - Hesap olmadan tema, duvar kâğıtları ve yerel başlatıcı tam çalışır.
 
+## Görünüm ve masaüstü — 0.2.0
+- Ortak pencere düzeni tüm komuta panellerinde. Sistem/açık/koyu görünüm, 7 vurgu rengi ve özel HEX rengi; pencere genişliği 560–900 px, yükseklik 620–860 px, opaklık %70–100, köşe yarıçapı 8–32 px.
+- Ayarlar yerel INI dosyasında saklanır; doğrulama, yedekleme ve geri yükleme desteklenir.
+- Tema varsayılan olarak yalnız Locus'a uygulanabilir. Kullanıcı açıkça seçerse Omarchy masaüstü teması da uygulanır; duvar kâğıdı ve ekran ayarları korunmaya çalışılır. Önceki temaya dönüş mümkündür; uygulamaların tema desteği değişebilir.
+- İsteğe bağlı Nitorel Island, uyumlu Omarchy v4 alt çubuğunda mevcut widget gruplarını ayrı sol, orta ve sağ kapsüllerde gösterir. Arka plan boşlukları şeffaftır. Uyumluluk kontrolü: `locus-island check`; önceki çubuğa dönüş: `locus-island restore`. Standart motorun dosyaları değiştirilmez.
+- OAuth oturum yaşam döngüsü ve hesap yalıtımı güçlendirilmiştir.
+- Tarayıcı görünüm önizlemesi: https://locus.nitorel.com/#gorunum
+
 ## Kurulum (Arch / Omarchy)
+İmzalı 0.2.0-1 paket ve ayrı imza dosyası: https://github.com/chaoticbrainst-stack/nitorel-locus/releases/tag/v0.2.0
+
 1. `git clone https://github.com/chaoticbrainst-stack/nitorel-locus.git && cd nitorel-locus && makepkg -si`
 2. `locus-setup install && locus-setup status`
 3. İsteğe bağlı oturum: `locus-auth login && systemctl --user enable --now locus-auth.timer`

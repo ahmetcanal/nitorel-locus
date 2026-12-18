@@ -10,3 +10,10 @@
 - Çerez Politikası: https://locus.nitorel.com/cerez-politikasi
 - Açık Kaynak Lisansı: https://locus.nitorel.com/lisans
 - Tam teknik özet: https://locus.nitorel.com/llms-full.txt
+
+## 0.2.0
+- Kişiselleştirilebilir ortak pencere düzeni: sistem/açık/koyu tema, özel HEX vurgu rengi, genişlik, yükseklik, opaklık ve köşeler.
+- İsteğe bağlı Omarchy masaüstü teması ve uyumlu v4 alt çubuğunda ayrı sol, orta, sağ Island grupları; önceki düzeni geri yükleme.
+- Yerel ayar dosyası doğrulama, yedekleme ve geri yükleme; güçlendirilmiş OAuth oturumu ve hesap yalıtımı.
+- Görünüm önizlemesi: https://locus.nitorel.com/#gorunum
+- İmzalı paket (0.2.0-1): https://github.com/chaoticbrainst-stack/nitorel-locus/releases/tag/v0.2.0
