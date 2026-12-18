@@ -9,8 +9,12 @@ Column {
     required property LocusTheme theme
 
     signal backRequested()
+    signal sessionRejected(string state, string subject)
 
     property string accountSubject: ""
+    required property bool accessReady
+    required property int sessionGeneration
+    property int requestSessionGeneration: -1
     property string loadedSubject: ""
     property string loadedDate: ""
     property var habits: []
@@ -34,6 +38,9 @@ Column {
     }
 
     function load() {
+        if (!accessReady)
+            return
+
         if (saving || pending)
             return
 
@@ -53,6 +60,9 @@ Column {
     }
 
     function request(command, payload) {
+        if (!accessReady)
+            return
+
         if (saving)
             return
 
@@ -62,10 +72,14 @@ Column {
         saving = true
         statusMessage = "Connecting..."
         worker.stdinEnabled = true
+        requestSessionGeneration = sessionGeneration
         worker.running = true
     }
 
     function changeHabit(habit, action, minutes) {
+        if (!accessReady)
+            return
+
         if (saving || pending || !accountSubject)
             return
 
@@ -94,6 +108,9 @@ Column {
     }
 
     function retry() {
+        if (!accessReady)
+            return
+
         if (!pending || saving)
             return
 
@@ -113,6 +130,11 @@ Column {
             loadedSubject = ""
             loadedDate = ""
         }
+    }
+
+    onAccessReadyChanged: {
+        if (accessReady && visible && !saving && !pending)
+            Qt.callLater(load)
     }
 
     onAccountSubjectChanged: {
@@ -151,6 +173,12 @@ Column {
             stdinEnabled = false
             panel.saving = false
 
+            if (panel.requestSessionGeneration !== panel.sessionGeneration) {
+                panel.statusMessage = "Session changed. Previous response ignored."
+                return
+            }
+
+
             let result = {}
 
             try {
@@ -188,6 +216,19 @@ Column {
             if (result.code === "conflict") {
                 panel.pending = null
                 panel.load()
+                return
+            }
+
+            if (["reauth_required", "account_mismatch", "logout_pending"].indexOf(result.state) >= 0) {
+                panel.sessionRejected(result.state, sent.subject)
+                return
+            }
+
+            if (result.state === "busy" ||
+                result.state === "offline") {
+                panel.statusMessage = result.state === "busy"
+                    ? "Session busy. Retry shortly."
+                    : "Connection unavailable. Retry when online."
                 return
             }
 
@@ -309,7 +350,7 @@ Column {
                                 theme: panel.theme
                                 implicitWidth: 40
                                 text: "−"
-                                enabled: !panel.saving &&
+                                enabled: panel.accessReady && !panel.saving &&
                                     !panel.pending &&
                                     habitRow.modelData.progress > 0
 
@@ -325,7 +366,7 @@ Column {
                                 text: habitRow.modelData.duration
                                     ? "Log time" : "+"
 
-                                enabled: !panel.saving &&
+                                enabled: panel.accessReady && !panel.saving &&
                                     !panel.pending &&
                                     !habitRow.modelData.complete
 
@@ -396,7 +437,7 @@ Column {
             id: refreshButton
             variant: "primary"
             text: panel.pending ? "Retry" : "Refresh"
-            enabled: !panel.saving
+            enabled: panel.accessReady && !panel.saving
 
             onClicked: {
                 if (panel.pending)

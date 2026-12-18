@@ -8,9 +8,13 @@ Column {
     required property LocusTheme theme
 
     signal backRequested()
+    signal sessionRejected(string state, string subject)
     signal openRequested(string source)
 
     property string accountSubject: ""
+    required property bool accessReady
+    required property int sessionGeneration
+    property int requestSessionGeneration: -1
     property string sourceFilter: "all"
     property string responseText: ""
     property string statusMessage: ""
@@ -36,6 +40,9 @@ Column {
     }
 
     function search() {
+        if (!accessReady)
+            return
+
         let query = queryField.text.trim()
 
         if (saving || !accountSubject || !query)
@@ -56,10 +63,14 @@ Column {
         saving = true
         statusMessage = "Searching..."
         worker.stdinEnabled = true
+        requestSessionGeneration = sessionGeneration
         worker.running = true
     }
 
     function activate(index) {
+        if (!accessReady)
+            return
+
         if (saving || !accountSubject ||
             index < 0 || index >= results.length)
             return
@@ -113,6 +124,12 @@ Column {
             stdinEnabled = false
             panel.saving = false
 
+            if (panel.requestSessionGeneration !== panel.sessionGeneration) {
+                panel.statusMessage = "Session changed. Previous response ignored."
+                return
+            }
+
+
             let raw = panel.responseText
             panel.responseText = ""
 
@@ -150,6 +167,19 @@ Column {
                 return
             }
 
+            if (["reauth_required", "account_mismatch", "logout_pending"].indexOf(result.state) >= 0) {
+                panel.sessionRejected(result.state, sent.subject)
+                return
+            }
+
+            if (result.state === "busy" ||
+                result.state === "offline") {
+                panel.statusMessage = result.state === "busy"
+                    ? "Session busy. Retry shortly."
+                    : "Connection unavailable."
+                return
+            }
+
             panel.statusMessage =
                 result.state === "reauth_required"
                     ? "Sign in again."
@@ -179,7 +209,7 @@ Column {
         width: parent.width
         placeholderText: "Search your knowledge..."
         maximumLength: 200
-        enabled: !panel.saving && !!panel.accountSubject
+        enabled: panel.accessReady && !panel.saving && !!panel.accountSubject
 
         color: panel.theme.foreground
 
@@ -347,7 +377,7 @@ Column {
             theme: panel.theme
             variant: "primary"
             text: "Search"
-            enabled: !panel.saving &&
+            enabled: panel.accessReady && !panel.saving &&
                 !!panel.accountSubject &&
                 !!queryField.text.trim()
 
@@ -357,7 +387,7 @@ Column {
         LocusButton {
             theme: panel.theme
             text: "Open source app"
-            enabled: !panel.saving && panel.selected >= 0
+            enabled: panel.accessReady && !panel.saving && panel.selected >= 0
 
             onClicked: panel.activate(panel.selected)
         }
@@ -365,7 +395,7 @@ Column {
 
     Shortcut {
         sequence: "Ctrl+Return"
-        enabled: panel.visible && !panel.saving
+        enabled: panel.accessReady && panel.visible && !panel.saving
         onActivated: panel.activate(panel.selected)
     }
 

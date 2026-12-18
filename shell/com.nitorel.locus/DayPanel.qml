@@ -9,8 +9,12 @@ Column {
     required property LocusTheme theme
 
     signal backRequested()
+    signal sessionRejected(string state, string subject)
 
     property string accountSubject: ""
+    required property bool accessReady
+    required property int sessionGeneration
+    property int requestSessionGeneration: -1
     property string draftSubject: ""
     property string draftDate: ""
     property string mood: ""
@@ -54,6 +58,9 @@ Column {
     }
 
     function request(command, payload) {
+        if (!accessReady)
+            return
+
         if (saving)
             return
 
@@ -63,10 +70,14 @@ Column {
         saving = true
         statusMessage = "Connecting..."
         worker.stdinEnabled = true
+        requestSessionGeneration = sessionGeneration
         worker.running = true
     }
 
     function load() {
+        if (!accessReady)
+            return
+
         if (saving || pending)
             return
 
@@ -85,6 +96,9 @@ Column {
     }
 
     function submit() {
+        if (!accessReady)
+            return
+
         if (saving || !accountSubject)
             return
 
@@ -146,6 +160,11 @@ Column {
         }
     }
 
+    onAccessReadyChanged: {
+        if (accessReady && visible && !saving && !pending)
+            Qt.callLater(load)
+    }
+
     onAccountSubjectChanged: {
         entryCount = -1
         moreEntries = false
@@ -180,6 +199,12 @@ Column {
         onExited: function(exitCode, exitStatus) {
             stdinEnabled = false
             panel.saving = false
+
+            if (panel.requestSessionGeneration !== panel.sessionGeneration) {
+                panel.statusMessage = "Session changed. Previous response ignored."
+                return
+            }
+
 
             let result = {}
 
@@ -218,6 +243,19 @@ Column {
 
                 panel.clearDraft()
                 panel.load()
+                return
+            }
+
+            if (["reauth_required", "account_mismatch", "logout_pending"].indexOf(result.state) >= 0) {
+                panel.sessionRejected(result.state, sent.subject)
+                return
+            }
+
+            if (result.state === "busy" ||
+                result.state === "offline") {
+                panel.statusMessage = result.state === "busy"
+                    ? "Session busy. Retry shortly."
+                    : "Connection unavailable. Retry when online."
                 return
             }
 
@@ -389,7 +427,7 @@ Column {
             variant: "primary"
             text: panel.pending ? "Retry" : "Save entry"
 
-            enabled: !panel.saving &&
+            enabled: panel.accessReady && !panel.saving &&
                 !!panel.accountSubject &&
                 editor.text.length <= 50000 &&
                 (!panel.draftSubject ||
@@ -419,7 +457,7 @@ Column {
 
     Shortcut {
         sequence: "Ctrl+Return"
-        enabled: panel.visible && !panel.saving
+        enabled: panel.accessReady && panel.visible && !panel.saving
         onActivated: panel.submit()
     }
 

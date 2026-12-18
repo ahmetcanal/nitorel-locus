@@ -8,9 +8,23 @@ Column {
     required property LocusTheme theme
 
     signal backRequested()
+    signal sessionRejected(string state, string subject)
     signal saved()
 
     property string accountSubject: ""
+    required property bool accessReady
+    required property int sessionGeneration
+    property int requestSessionGeneration: -1
+    property string draftSubject: ""
+
+    readonly property bool draftHidden:
+        !!draftSubject && draftSubject !== accountSubject
+
+    function bindDraft() {
+        if (!draftSubject && accessReady && accountSubject)
+            draftSubject = accountSubject
+    }
+
     property bool saving: false
     property string operationId: ""
     property var pendingPayload: null
@@ -24,6 +38,14 @@ Column {
     }
 
     function submit() {
+        if (!accessReady || draftHidden)
+            return
+
+        bindDraft()
+
+        if (draftSubject !== accountSubject)
+            return
+
         if (saving)
             return
 
@@ -72,6 +94,7 @@ Column {
 
         saving = true
         statusMessage = "Kaydediliyor..."
+        requestSessionGeneration = sessionGeneration
         saveProcess.running = true
     }
 
@@ -102,8 +125,21 @@ Column {
             stdinEnabled = true
             panel.saving = false
 
+            if (panel.requestSessionGeneration !== panel.sessionGeneration) {
+                panel.statusMessage = "Session changed. Previous response ignored."
+                return
+            }
+
+
             try {
                 const data = JSON.parse(responseText)
+
+                if ((panel.pendingPayload && panel.pendingPayload.subject) !== panel.accountSubject ||
+                    !panel.accountSubject) {
+                    panel.statusMessage = "Account changed. Draft preserved."
+                    return
+                }
+
 
                 console.log("LOCUS_MARKS",
                     "exit=" + exitCode,
@@ -123,9 +159,23 @@ Column {
                     titleField.clear()
                     noteField.clear()
                     tagsField.clear()
+                    panel.draftSubject = ""
 
                     panel.statusMessage = ""
                     panel.saved()
+                    return
+                }
+
+                if (["reauth_required", "account_mismatch", "logout_pending"].indexOf(data.state) >= 0) {
+                    panel.sessionRejected(data.state, panel.pendingPayload.subject)
+                    return
+                }
+
+                if (data.state === "busy" ||
+                    data.state === "offline") {
+                    panel.statusMessage = data.state === "busy"
+                        ? "Oturum meşgul. Tekrar deneyin."
+                        : "Bağlantı yok. Taslak korundu."
                     return
                 }
 
@@ -161,7 +211,7 @@ Column {
 
     Shortcut {
         sequence: "Ctrl+Return"
-        enabled: panel.visible && !panel.saving
+        enabled: panel.accessReady && panel.visible && !panel.saving
         onActivated: panel.submit()
     }
 
@@ -196,10 +246,12 @@ Column {
     LocusTextField {
         theme: panel.theme
         id: urlField
+        visible: !panel.draftHidden
+        onTextEdited: panel.bindDraft()
         width: parent.width
         height: 44
         maximumLength: 2048
-        readOnly: panel.locked
+        readOnly: !panel.accessReady || panel.draftHidden || panel.locked
         placeholderText: "URL · https://"
         color: panel.theme.foreground
         placeholderTextColor: panel.theme.muted
@@ -210,10 +262,12 @@ Column {
     LocusTextField {
         theme: panel.theme
         id: titleField
+        visible: !panel.draftHidden
+        onTextEdited: panel.bindDraft()
         width: parent.width
         height: 44
         maximumLength: 500
-        readOnly: panel.locked
+        readOnly: !panel.accessReady || panel.draftHidden || panel.locked
         placeholderText: "Başlık · İsteğe bağlı"
         color: panel.theme.foreground
         placeholderTextColor: panel.theme.muted
@@ -222,13 +276,14 @@ Column {
 
     ScrollView {
         width: parent.width
-        height: 120
+        height: panel.draftHidden ? 0 : 120
+        visible: !panel.draftHidden
         clip: true
 
         LocusTextArea {
             theme: panel.theme
             id: noteField
-            readOnly: panel.locked
+            readOnly: !panel.accessReady || panel.draftHidden || panel.locked
             placeholderText: "Bu bağlantıyı neden saklıyorsun?"
             color: panel.theme.foreground
             placeholderTextColor: panel.theme.muted
@@ -236,6 +291,9 @@ Column {
             padding: 12
 
             onTextChanged: {
+                if (length > 0)
+                    panel.bindDraft()
+
                 if (length > 10000)
                     remove(10000, length)
             }
@@ -246,10 +304,12 @@ Column {
     LocusTextField {
         theme: panel.theme
         id: tagsField
+        visible: !panel.draftHidden
+        onTextEdited: panel.bindDraft()
         width: parent.width
         height: 44
         maximumLength: 1220
-        readOnly: panel.locked
+        readOnly: !panel.accessReady || panel.draftHidden || panel.locked
         placeholderText: "Etiketler · araştırma, pkm"
         color: panel.theme.foreground
         placeholderTextColor: panel.theme.muted
@@ -263,6 +323,14 @@ Column {
             "Marks Inbox · Ctrl + Enter ile kaydet"
         color: panel.theme.accent
         font.pixelSize: 12
+    }
+
+    Text {
+        width: parent.width
+        visible: panel.draftHidden
+        text: "Taslak başka bir hesaba ait."
+        color: panel.theme.warning
+        wrapMode: Text.WordWrap
     }
 
     Row {
@@ -282,7 +350,8 @@ Column {
                 panel.operationId !== "" ?
                 "Tekrar dene" : "Marks'a kaydet"
 
-            enabled: !panel.saving &&
+            enabled: panel.accessReady && !panel.draftHidden &&
+                !panel.saving &&
                 urlField.text.trim().length > 0
 
             onClicked: panel.submit()

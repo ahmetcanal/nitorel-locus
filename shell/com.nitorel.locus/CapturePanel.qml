@@ -7,15 +7,37 @@ Column {
 
     required property LocusTheme theme
     signal backRequested()
+    signal sessionRejected(string state, string subject)
     signal saved()
     property bool saving: false
     property string accountSubject: ""
+    required property bool accessReady
+    required property int sessionGeneration
+    property int requestSessionGeneration: -1
+    property string draftSubject: ""
+
+    readonly property bool draftHidden:
+        !!draftSubject && draftSubject !== accountSubject
+
+    function bindDraft() {
+        if (!draftSubject && accessReady && accountSubject)
+            draftSubject = accountSubject
+    }
+
     property string pendingSubject: ""
     property string operationId: ""
     property string pendingText: ""
     property string statusMessage: ""
 
     function submit() {
+        if (!accessReady || draftHidden)
+            return
+
+        bindDraft()
+
+        if (draftSubject !== accountSubject)
+            return
+
         if (saving || editor.text.trim().length === 0)
             return
 
@@ -41,6 +63,7 @@ Column {
         saving = true
         statusMessage = "Kaydediliyor..."
 
+        requestSessionGeneration = sessionGeneration
         captureProcess.running = true
     }
 
@@ -76,8 +99,21 @@ Column {
             stdinEnabled = true
             panel.saving = false
 
+            if (panel.requestSessionGeneration !== panel.sessionGeneration) {
+                panel.statusMessage = "Session changed. Previous response ignored."
+                return
+            }
+
+
             try {
                 const data = JSON.parse(responseText)
+
+                if (panel.pendingSubject !== panel.accountSubject ||
+                    !panel.accountSubject) {
+                    panel.statusMessage = "Account changed. Draft preserved."
+                    return
+                }
+
 
                 console.log("LOCUS_CAPTURE",
                     "exit=" + exitCode,
@@ -87,6 +123,19 @@ Column {
                     "idPresent=" + Boolean(data.id),
                     "operationMatch=" +
                         (data.operation_id === panel.operationId))
+
+                if (["reauth_required", "account_mismatch", "logout_pending"].indexOf(data.state) >= 0) {
+                    panel.sessionRejected(data.state, panel.pendingSubject)
+                    return
+                }
+
+                if (data.state === "busy" ||
+                    data.state === "offline") {
+                    panel.statusMessage = data.state === "busy"
+                        ? "Oturum meşgul. Tekrar deneyin."
+                        : "Bağlantı yok. Taslak korundu."
+                    return
+                }
 
                 if (data.state === "account_mismatch") {
                     panel.statusMessage =
@@ -108,6 +157,7 @@ Column {
                     panel.pendingText = ""
                     panel.pendingSubject = ""
                     editor.clear()
+                    panel.draftSubject = ""
                     panel.statusMessage = ""
                     panel.saved()
                     return
@@ -165,13 +215,15 @@ Column {
 
     ScrollView {
         width: parent.width
-        height: 220
+        height: panel.draftHidden ? 0 : 220
+        visible: !panel.draftHidden
         clip: true
 
         LocusTextArea {
             theme: panel.theme
             id: editor
-            readOnly: panel.saving || panel.operationId !== ""
+            readOnly: !panel.accessReady || panel.draftHidden ||
+                panel.saving || panel.operationId !== ""
             color: panel.theme.foreground
             placeholderText: "Aklındakini yaz..."
             placeholderTextColor: panel.theme.muted
@@ -181,6 +233,9 @@ Column {
 
 
             onTextChanged: {
+                if (length > 0)
+                    panel.bindDraft()
+
                 if (length > 2000)
                     remove(2000, length)
             }
@@ -202,6 +257,7 @@ Column {
     }
 
     Text {
+        visible: !panel.draftHidden
         text: editor.length + " / 2000"
         color: panel.theme.muted
         font.pixelSize: 12
@@ -215,6 +271,14 @@ Column {
         color: panel.statusMessage
             ? panel.theme.warning : panel.theme.muted
         font.pixelSize: 12
+    }
+
+    Text {
+        width: parent.width
+        visible: panel.draftHidden
+        text: "Taslak başka bir hesaba ait."
+        color: panel.theme.warning
+        wrapMode: Text.WordWrap
     }
 
     Row {
@@ -232,7 +296,8 @@ Column {
             variant: "primary"
             text: panel.saving ? "Kaydediliyor..." :
                 panel.operationId !== "" ? "Tekrar dene" : "Kaydet"
-            enabled: !panel.saving &&
+            enabled: panel.accessReady && !panel.draftHidden &&
+                !panel.saving &&
                 editor.text.trim().length > 0
             onClicked: panel.submit()
         }

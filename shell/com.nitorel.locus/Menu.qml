@@ -345,8 +345,12 @@ Item {
 
                     theme: locusTheme
                     id: capturePanel
-                    accountSubject: accountProfile.sessionState === "verified"
-                        ? accountProfile.accountSubject : ""
+                    accountSubject: accountProfile.accountSubject
+                    accessReady: accountProfile.accessReady
+                    sessionGeneration: accountProfile.sessionGeneration
+                    onSessionRejected: function(state, subject) {
+                        accountProfile.rejectSession(state, subject)
+                    }
                     visible: root.panelMode === "capture"
                     anchors.top: parent.top
                     anchors.left: parent.left
@@ -360,9 +364,12 @@ Item {
 
                     theme: locusTheme
                     id: marksPanel
-                    accountSubject:
-                        accountProfile.sessionState === "verified"
-                        ? accountProfile.accountSubject : ""
+                    accountSubject: accountProfile.accountSubject
+                    accessReady: accountProfile.accessReady
+                    sessionGeneration: accountProfile.sessionGeneration
+                    onSessionRejected: function(state, subject) {
+                        accountProfile.rejectSession(state, subject)
+                    }
 
                     visible: root.panelMode === "marks"
 
@@ -379,9 +386,12 @@ Item {
 
                     theme: locusTheme
                     id: habitPanel
-                    accountSubject:
-                        accountProfile.sessionState === "verified"
-                        ? accountProfile.accountSubject : ""
+                    accountSubject: accountProfile.accountSubject
+                    accessReady: accountProfile.accessReady
+                    sessionGeneration: accountProfile.sessionGeneration
+                    onSessionRejected: function(state, subject) {
+                        accountProfile.rejectSession(state, subject)
+                    }
 
                     visible: root.opened && root.panelMode === "habit"
 
@@ -397,9 +407,12 @@ Item {
 
                     theme: locusTheme
                     id: dayPanel
-                    accountSubject:
-                        accountProfile.sessionState === "verified"
-                        ? accountProfile.accountSubject : ""
+                    accountSubject: accountProfile.accountSubject
+                    accessReady: accountProfile.accessReady
+                    sessionGeneration: accountProfile.sessionGeneration
+                    onSessionRejected: function(state, subject) {
+                        accountProfile.rejectSession(state, subject)
+                    }
 
                     visible: root.opened && root.panelMode === "day"
 
@@ -416,9 +429,12 @@ Item {
                     theme: locusTheme
                     id: knowledgePanel
 
-                    accountSubject:
-                        accountProfile.sessionState === "verified"
-                        ? accountProfile.accountSubject : ""
+                    accountSubject: accountProfile.accountSubject
+                    accessReady: accountProfile.accessReady
+                    sessionGeneration: accountProfile.sessionGeneration
+                    onSessionRejected: function(state, subject) {
+                        accountProfile.rejectSession(state, subject)
+                    }
 
                     visible: root.opened &&
                         root.panelMode === "knowledge-search"

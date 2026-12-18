@@ -13,9 +13,31 @@ Item {
     property string sessionState: "checking"
     property string accountName: ""
     property string accountSubject: ""
+    readonly property bool accessReady:
+        sessionState === "verified" && accountSubject !== ""
     property string action: "status"
+    property int sessionGeneration: 0
 
     height: 48
+
+    function rejectSession(state, subject) {
+        if (!subject || subject !== accountSubject)
+            return
+
+        if (["reauth_required", "account_mismatch",
+             "logout_pending"].indexOf(state) < 0)
+            return
+
+        sessionGeneration += 1
+        sessionState = state
+        accountSubject = ""
+        accountName = ""
+
+        if (state === "account_mismatch")
+            Qt.callLater(function() {
+                profile.run("status")
+            })
+    }
 
     function run(command) {
         if (auth.running)
@@ -23,8 +45,11 @@ Item {
 
         action = command
         sessionState = "checking"
-        accountSubject = ""
-        accountName = ""
+        if (command !== "status") {
+            sessionGeneration += 1
+            accountSubject = ""
+            accountName = ""
+        }
         auth.command = [
             "bash", "-c",
             'exec "locus-auth" "$1"',
@@ -54,27 +79,49 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    const data = JSON.parse(text)
-                    profile.sessionState = data.state
+                    if (profile.sessionState !== "checking")
+                        return
 
+                    const data = JSON.parse(text)
                     if (data.state === "verified") {
-                        profile.accountSubject = data.profile.sub || ""
+                        if (!data.profile ||
+                            typeof data.profile.sub !== "string" ||
+                            !data.profile.sub.trim())
+                            throw new Error("Invalid account identity")
+
+                        if (profile.accountSubject !== data.profile.sub)
+                            profile.sessionGeneration += 1
+
+                        profile.accountSubject = data.profile.sub
                         profile.accountName =
                             data.profile.name || data.profile.email || ""
-                    } else {
+                        profile.sessionState = "verified"
+                    } else if (
+                        data.state !== "busy" &&
+                        data.state !== "offline"
+                    ) {
                         profile.accountName = ""
                         profile.accountSubject = ""
                     }
+
+                    if (data.state !== "verified")
+                        profile.sessionState = data.state
+
                 } catch (e) {
                     profile.sessionState = "error"
+                    profile.accountName = ""
+                    profile.accountSubject = ""
                 }
             }
         }
 
         onExited: function(exitCode, exitStatus) {
             if (exitCode !== 0 &&
-                profile.sessionState === "checking")
+                profile.sessionState === "checking") {
                 profile.sessionState = "error"
+                profile.accountName = ""
+                profile.accountSubject = ""
+            }
         }
     }
 
@@ -122,6 +169,8 @@ Item {
                         case "reauth_required": return "Sign in again"
                         case "logout_pending": return "Sign-out incomplete"
                         case "checking": return "Checking session..."
+                        case "busy": return "Session operation in progress"
+                        case "offline": return "Connection unavailable"
                         default: return "Session unavailable"
                         }
                     }
