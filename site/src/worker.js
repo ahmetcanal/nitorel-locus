@@ -8,6 +8,7 @@ import guvenlikHtml from '../public/guvenlik.html'
 import lisansHtml from '../public/lisans.html'
 import notFoundHtml from '../public/404.html'
 import logoPng from '../public/img/nitorel-locus.png'
+import locusSynapse from '../public/img/locus-synapse-preview.webp'
 import favicon from '../public/favicon.ico'
 import appleTouchIcon from '../public/apple-touch-icon.png'
 import ogImage from '../public/og-image.png'
@@ -48,6 +49,7 @@ const files = {
   '/og-image.png': [ogImage, 'image/png', WEEK],
   '/manifest.webmanifest': [manifestJson, 'application/manifest+json; charset=utf-8', HOUR],
   '/img/nitorel-locus.png': [logoPng, 'image/png', WEEK],
+  '/img/locus-synapse-preview.webp': [locusSynapse, 'image/webp', WEEK],
   '/fonts/fraunces-latin-opsz-normal.woff2': [frauncesLatin, 'font/woff2', LONG],
   '/fonts/fraunces-latin-ext-opsz-normal.woff2': [frauncesExt, 'font/woff2', LONG],
   '/fonts/inter-latin-wght-normal.woff2': [interLatin, 'font/woff2', LONG],
