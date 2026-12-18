@@ -1,8 +1,10 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
 import Quickshell.Io
 
-Column {
+ColumnLayout {
     id: panel
 
     required property LocusTheme theme
@@ -189,181 +191,228 @@ Column {
         }
     }
 
-    Text {
-        text: "Knowledge Search"
-        color: panel.theme.foreground
-        font.pixelSize: 24
-        font.weight: Font.DemiBold
-    }
-
-    Text {
-        text: "Dump · Marks · Day"
-        color: panel.theme.muted
-        font.pixelSize: 12
-    }
-
-    LocusTextField {
+    LocusPageHeader {
         theme: panel.theme
-        id: queryField
-
-        width: parent.width
-        placeholderText: "Search your knowledge..."
-        maximumLength: 200
-        enabled: panel.accessReady && !panel.saving && !!panel.accountSubject
-
-        color: panel.theme.foreground
-
-
-        onTextEdited: {
-            panel.results = []
-            panel.sourceStates = ({})
-            panel.selected = -1
-            panel.statusMessage = ""
-        }
-
-        onAccepted: panel.search()
-
-        Keys.onDownPressed: panel.moveSelection(1)
-        Keys.onUpPressed: panel.moveSelection(-1)
+        title: "Knowledge Search"
+        subtitle: "Dump · Marks · Day"
+        iconSource: "assets/locus.svg"
     }
-
-    Row {
-        spacing: 6
-
-        Repeater {
-            model: [
-                { key: "all", label: "All" },
-                { key: "dump", label: "Dump" },
-                { key: "marks", label: "Marks" },
-                { key: "day", label: "Day" }
-            ]
-
-            delegate: LocusButton {
+    LocusDivider { theme: panel.theme }
+    Flickable {
+        id: pageScroll
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        clip: true
+        contentWidth: width
+        contentHeight: pageBody.implicitHeight
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            palette.highlight: panel.theme.accent
+        }
+        Column {
+            id: pageBody
+            width: Math.max(0, pageScroll.width - 8)
+            spacing: 10
+            LocusTextField {
                 theme: panel.theme
-                required property var modelData
+                id: queryField
 
-                text: modelData.label
-                checkable: true
-                checked: panel.sourceFilter === modelData.key
-                enabled: !panel.saving
+                width: parent.width
+                placeholderText: "Search your knowledge..."
+                maximumLength: 200
+                enabled: panel.accessReady && !panel.saving && !!panel.accountSubject
 
-                onClicked: {
-                    panel.sourceFilter = modelData.key
+                color: panel.theme.foreground
+
+
+                onTextEdited: {
                     panel.results = []
                     panel.sourceStates = ({})
                     panel.selected = -1
                     panel.statusMessage = ""
                 }
+
+                onAccepted: panel.search()
+
+                Keys.onDownPressed: panel.moveSelection(1)
+                Keys.onUpPressed: panel.moveSelection(-1)
             }
-        }
-    }
 
-    Text {
-        width: parent.width
-        text: panel.statusMessage
-        color: panel.theme.muted
-        font.pixelSize: 12
-        wrapMode: Text.WordWrap
-    }
+            Row {
+                spacing: 6
 
-    Text {
-        width: parent.width
+                Repeater {
+                    model: [
+                        { key: "all", label: "All" },
+                        { key: "dump", label: "Dump" },
+                        { key: "marks", label: "Marks" },
+                        { key: "day", label: "Day" }
+                    ]
 
-        text: Object.keys(panel.sourceStates).map(function(key) {
-            let state = panel.sourceStates[key]
+                    delegate: LocusButton {
+                        theme: panel.theme
+                        required property var modelData
 
-            return key.toUpperCase() + ": " +
-                (state.state === "ready"
-                    ? state.returned + (state.more ? "+" : "")
-                    : "unavailable")
-        }).join("  ·  ")
+                        text: modelData.label
+                        checkable: true
+                        checked: panel.sourceFilter === modelData.key
+                        enabled: !panel.saving
 
-        visible: text.length > 0
-        color: panel.theme.muted
-        font.pixelSize: 11
-        wrapMode: Text.WordWrap
-    }
-
-    ListView {
-        id: resultList
-
-        width: parent.width
-        height: Math.min(360, contentHeight)
-        clip: true
-        spacing: 6
-
-        model: panel.results
-        currentIndex: panel.selected
-
-        section.property: "source"
-        section.delegate: Text {
-            required property string section
-
-            width: resultList.width
-            height: 24
-            text: section.toUpperCase()
-            color: panel.theme.accent
-            font.pixelSize: 12
-            font.weight: Font.DemiBold
-        }
-
-        delegate: Rectangle {
-            id: resultRow
-
-            required property var modelData
-            required property int index
-
-            width: resultList.width
-            height: 72
-            radius: panel.theme.radiusMedium
-            border.width: 1
-            border.color: panel.selected === index
-                ? panel.theme.accent : panel.theme.outline
-
-            color: panel.selected === index
-                ? panel.theme.selection : panel.theme.surface
-
-            Column {
-                anchors.fill: parent
-                anchors.margins: 10
-                spacing: 4
-
-                Text {
-                    width: parent.width
-                    text: resultRow.modelData.title
-                    textFormat: Text.PlainText
-                    color: panel.theme.foreground
-                    font.weight: Font.DemiBold
-                    font.pixelSize: 14
-                    elide: Text.ElideRight
+                        onClicked: {
+                            panel.sourceFilter = modelData.key
+                            panel.results = []
+                            panel.sourceStates = ({})
+                            panel.selected = -1
+                            panel.statusMessage = ""
+                        }
+                    }
                 }
+            }
 
-                Text {
-                    width: parent.width
-                    visible: text.length > 0
-                    text: resultRow.modelData.excerpt ===
-                        resultRow.modelData.title
-                        ? "" : resultRow.modelData.excerpt
-                    textFormat: Text.PlainText
-                    color: panel.theme.muted
+            Text {
+                width: parent.width
+                visible: text.length > 0
+                text: panel.statusMessage
+                color: panel.theme.muted
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+
+            Text {
+                width: parent.width
+
+                text: Object.keys(panel.sourceStates).map(function(key) {
+                    let state = panel.sourceStates[key]
+
+                    return key.toUpperCase() + ": " +
+                        (state.state === "ready"
+                            ? state.returned + (state.more ? "+" : "")
+                            : "unavailable")
+                }).join("  ·  ")
+
+                visible: text.length > 0
+                color: panel.theme.muted
+                font.pixelSize: 11
+                wrapMode: Text.WordWrap
+            }
+
+            Rectangle {
+                visible: panel.results.length === 0
+                width: parent.width
+                height: visible ? Math.max(130, pageScroll.height - 148) : 0
+                radius: panel.theme.radiusMedium
+                color: panel.theme.surface
+                border.width: 1
+                border.color: panel.theme.outline
+                Column {
+                    anchors.centerIn: parent
+                    width: Math.max(0, parent.width - 32)
+                    spacing: 8
+                    Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        color: panel.theme.foreground
+                        font.pixelSize: 15
+                        font.weight: Font.Medium
+                        text: panel.saving ? "Searching…" : !panel.accessReady ? "Verify your account" :
+                            queryField.text.trim() ? "Search your knowledge" : "Find something you saved"
+                    }
+                    Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        color: panel.theme.muted
+                        font.pixelSize: 12
+                        wrapMode: Text.WordWrap
+                        text: panel.statusMessage || "Enter a search term and press Enter."
+                    }
+                }
+            }
+
+            ListView {
+                id: resultList
+
+                width: parent.width
+                height: panel.results.length > 0 ? Math.max(180, pageScroll.height - 148) : 0
+                clip: true
+                spacing: 6
+
+                model: panel.results
+                currentIndex: panel.selected
+
+                section.property: "source"
+                section.delegate: Text {
+                    required property string section
+
+                    width: resultList.width
+                    height: 24
+                    text: section.toUpperCase()
+                    color: panel.theme.accentInk
                     font.pixelSize: 12
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 2
-                    elide: Text.ElideRight
+                    font.weight: Font.DemiBold
                 }
-            }
 
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
+                delegate: Rectangle {
+                    id: resultRow
 
-                onEntered: panel.selected = resultRow.index
-                onClicked: panel.activate(resultRow.index)
+                    required property var modelData
+                    required property int index
+
+                    width: resultList.width
+                    height: 72
+                    radius: panel.theme.radiusMedium
+                    border.width: 1
+                    border.color: panel.selected === index
+                        ? panel.theme.accent : panel.theme.outline
+
+                    color: panel.selected === index
+                        ? panel.theme.selection : panel.theme.surface
+
+                    Column {
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        spacing: 4
+
+                        Text {
+                            width: parent.width
+                            text: resultRow.modelData.title
+                            textFormat: Text.PlainText
+                            color: panel.theme.foreground
+                            font.weight: Font.DemiBold
+                            font.pixelSize: 14
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            width: parent.width
+                            visible: text.length > 0
+                            text: resultRow.modelData.excerpt ===
+                                resultRow.modelData.title
+                                ? "" : resultRow.modelData.excerpt
+                            textFormat: Text.PlainText
+                            color: panel.theme.muted
+                            font.pixelSize: 12
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+
+                        onEntered: panel.selected = resultRow.index
+                        onClicked: panel.activate(resultRow.index)
+                    }
+                }
             }
         }
     }
+    LocusDivider { theme: panel.theme }
 
-    Row {
+    RowLayout {
+        Layout.fillWidth: true
         spacing: 8
 
         LocusButton {
@@ -372,6 +421,8 @@ Column {
             enabled: !panel.saving
             onClicked: panel.backRequested()
         }
+
+        Item { Layout.fillWidth: true }
 
         LocusButton {
             theme: panel.theme

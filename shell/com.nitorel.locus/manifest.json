@@ -2,10 +2,13 @@
   "schemaVersion": 1,
   "id": "com.nitorel.locus",
   "name": "Nitorel Locus",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Ahmet Canal",
   "description": "Personal knowledge workspace for Omarchy",
-  "kinds": ["menu", "bar-widget"],
+  "kinds": [
+    "menu",
+    "bar-widget"
+  ],
   "keepLoaded": true,
   "entryPoints": {
     "menu": "Menu.qml",

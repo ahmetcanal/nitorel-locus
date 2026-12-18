@@ -1,5 +1,5 @@
 pkgname=nitorel-locus
-pkgver=0.1.1
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="Personal knowledge workspace for Omarchy"
 arch=('any')
@@ -39,7 +39,7 @@ package() {
 
 
     local cmd group
-    for cmd in locus-config locus-auth locus-catalog locus-launch locus-mcp locus-context locus-space; do
+    for cmd in locus-island locus-desktop-theme locus-config locus-auth locus-catalog locus-launch locus-mcp locus-context locus-space; do
         case "$cmd" in
             locus-context|locus-space) group=workspace ;;
             *) group=bridge ;;

@@ -1,0 +1,327 @@
+#!/usr/bin/env python3
+"""Opt-in, locally generated adaptation of the installed Omarchy bar."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+
+ID = "com.nitorel.island"
+STOCK_ID = "omarchy.bar"
+MARKER = ".nitorel-island-managed"
+HOST = Path(os.environ.get("OMARCHY_PATH", "/usr/share/omarchy"))
+SHELL = HOST / "shell"
+STOCK = SHELL / "plugins/bar"
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home()/".config")) / "omarchy"
+STATE = Path(os.environ.get("XDG_STATE_HOME", Path.home()/".local/state")) / "nitorel-locus/island"
+PLUGIN = CONFIG / "plugins" / ID
+
+def once(s, old, new):
+    if s.count(old) != 1:
+        raise ValueError("Unsupported Omarchy bar revision: " + repr(old[:90]))
+    return s.replace(old, new, 1)
+
+def transform(s):
+    # Adapt only the locally installed stock engine. Keep the original three
+    # module groups, click routing, widgets, and panel selection.
+    a = s.index("  component BarPanel: PanelWindow {")
+    b = s.index("\n  component DragGhostPanel:", a)
+    block = s[a:b]
+    block = once(block, "    id: barWindow\n",
+        """    id: barWindow
+    readonly property bool locusIsland: root.position === "bottom" && !root.vertical
+""")
+    block = once(block,
+        'bottom: root.barHidden && barWindow.surfaceEdge === "bottom" ? -barWindow.surfaceThickness : 0',
+        'bottom: root.barHidden && barWindow.surfaceEdge === "bottom" ? -barWindow.surfaceThickness : (barWindow.locusIsland ? 6 : 0)')
+    block = once(block,
+        'mask: underFullscreen && !dragActive ? noInputRegion : null',
+        '''mask: underFullscreen && !dragActive ? noInputRegion : (barWindow.locusIsland && !dragActive ? locusIslandInput : null)
+
+    Region {
+      id: locusIslandInput
+      Region { item: barWindow.locusIsland && islandLoader.item && islandLoader.item.locusLeftPlate ? islandLoader.item.locusLeftPlate : null }
+      Region { item: barWindow.locusIsland && islandLoader.item && islandLoader.item.locusCenterPlate ? islandLoader.item.locusCenterPlate : null }
+      Region { item: barWindow.locusIsland && islandLoader.item && islandLoader.item.locusRightPlate ? islandLoader.item.locusRightPlate : null }
+    }''')
+    block = once(block,
+        '''        color: root.transparent ? "transparent" : (root.glassy ? root.glassBackground : root.background)
+''',
+        '''        color: barWindow.locusIsland ? "transparent" :
+          (root.transparent ? "transparent" : (root.glassy ? root.glassBackground : root.background))
+''')
+    block = once(block, 'visible: opacity > 0 && (root.transparent || root.glassy)',
+        'visible: !barWindow.locusIsland && opacity > 0 && (root.transparent || root.glassy)')
+    block = once(block, '''      Loader {
+        anchors.fill: parent
+        sourceComponent: root.vertical ? verticalBar : horizontalBar''',
+        '''      Loader {
+        id: islandLoader
+        anchors.fill: parent
+        sourceComponent: root.vertical ? verticalBar : horizontalBar''')
+    block = once(block, '''        WidgetPool { id: horizontalPool }
+
+        CenterModules {
+          anchors.fill: parent''',
+        '''        property alias locusLeftPlate: locusLeft
+        property alias locusCenterPlate: locusCenter
+        property alias locusRightPlate: locusRight
+
+        Rectangle {
+          id: locusLeft
+          visible: barWindow.locusIsland && islandLeft.width > 0
+          anchors.left: parent.left
+          anchors.leftMargin: 8
+          anchors.verticalCenter: parent.verticalCenter
+          width: visible ? islandLeft.width + 24 : 0
+          height: visible ? parent.height : 0
+          radius: height / 2
+          color: Qt.rgba(root.background.r, root.background.g, root.background.b, 0.97)
+          border.width: 1
+          border.color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, 0.16)
+        }
+        Rectangle {
+          id: locusCenter
+          visible: barWindow.locusIsland && islandCenter.locusExtent > 0
+          anchors.centerIn: parent
+          width: visible ? islandCenter.locusExtent + 24 : 0
+          height: visible ? parent.height : 0
+          radius: height / 2
+          color: locusLeft.color
+          border.width: 1
+          border.color: locusLeft.border.color
+        }
+        Rectangle {
+          id: locusRight
+          visible: barWindow.locusIsland && rightModules.width > 0
+          anchors.right: parent.right
+          anchors.rightMargin: 8
+          anchors.verticalCenter: parent.verticalCenter
+          width: visible ? rightModules.width + 24 : 0
+          height: visible ? parent.height : 0
+          radius: height / 2
+          color: locusLeft.color
+          border.width: 1
+          border.color: locusLeft.border.color
+        }
+
+        WidgetPool { id: horizontalPool }
+
+        CenterModules {
+          id: islandCenter
+          anchors.fill: parent''')
+    block = once(block, '''        LeftModules {
+          window: barWindow
+          pool: horizontalPool
+          anchors.left: parent.left
+          anchors.leftMargin: Style.space(8)''',
+        '''        LeftModules {
+          id: islandLeft
+          window: barWindow
+          pool: horizontalPool
+          anchors.left: parent.left
+          anchors.leftMargin: barWindow.locusIsland ? 20 : Style.space(8)''')
+    block = once(block, '''          anchors.rightMargin: Style.space(8)
+          anchors.verticalCenter: parent.verticalCenter''',
+        '''          anchors.rightMargin: barWindow.locusIsland ? 20 : Style.space(8)
+          anchors.verticalCenter: parent.verticalCenter''')
+    s = s[:a] + block + s[b:]
+    s = once(s, '  readonly property int barSize: vertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal',
+        '  readonly property int barSize: vertical ? Style.bar.sizeVertical : (position === "bottom" ? Math.max(36, Style.bar.sizeHorizontal) : Style.bar.sizeHorizontal)')
+    s = once(s, 'visible: root.requestedTransparent && !root.barHidden',
+        'visible: root.position !== "bottom" && root.requestedTransparent && !root.barHidden')
+    s = once(s, '''    id: centerRoot
+
+    property var window: null''',
+        '''    id: centerRoot
+    readonly property real locusExtent: locusCenterSections.locusExtent
+
+    property var window: null''')
+    s = once(s, '''    CenterSections {
+      anchors.fill: parent
+      window: centerRoot.window''',
+        '''    CenterSections {
+      id: locusCenterSections
+      anchors.fill: parent
+      window: centerRoot.window''')
+    s = once(s, '''    id: sections
+
+    property var window: null''',
+        '''    id: sections
+    readonly property real locusExtent: centerBox.width + 2 * Math.max(beginList.width, endList.width)
+
+    property var window: null''')
+    s = once(s, 'property color barForeground: useTransparentForeground ? Util.mix(transparentForeground, themeForeground, consoleBlend) : themeForeground',
+        'property color barForeground: position !== "bottom" && useTransparentForeground ? Util.mix(transparentForeground, themeForeground, consoleBlend) : themeForeground')
+    return s
+
+def read_config():
+    p = CONFIG/"shell.json"
+    if not p.is_file():
+        p = HOST/"config/omarchy/shell.json"
+    if not p.is_file():
+        raise ValueError("Omarchy shell.json not found")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+def selected():
+    return read_config().get("bar",{}).get("id") or STOCK_ID
+
+def ipc(*args):
+    qs = shutil.which("qs")
+    if not qs:
+        raise ValueError("Quickshell is not installed")
+    p = subprocess.run([qs,"-p",str(SHELL),"ipc","call","shell",*args],
+        capture_output=True,text=True,timeout=20)
+    if p.returncode:
+        raise ValueError(p.stderr.strip() or p.stdout.strip() or "Shell IPC failed")
+    return p.stdout.strip()
+
+def select(id):
+    result = ipc("enablePlugin",id,"{}")
+    if result != "ok":
+        raise ValueError("Bar selection failed: " + result)
+    if selected() != id:
+        raise ValueError("Shell did not persist requested bar")
+
+def atomic(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as f:
+        f.write(text)
+        name = Path(f.name)
+    try:
+        name.chmod(0o600)
+        os.replace(name,path)
+    finally:
+        name.unlink(missing_ok=True)
+
+def prepare(check=False):
+    source = STOCK/"Bar.qml"
+    model = STOCK/"BarModel.js"
+    if not source.is_file() or not model.is_file():
+        raise ValueError("Compatible installed Quickshell bar not found at " + str(STOCK))
+    raw = source.read_text(encoding="utf-8")
+    try:
+        rendered = transform(raw)
+    except ValueError as exc:
+        raise ValueError("Installed Omarchy bar is not compatible: " + str(exc)) from exc
+    digest = hashlib.sha256((rendered+"\0"+model.read_text()).encode()).hexdigest()
+    if PLUGIN.is_symlink() or (PLUGIN.exists() and not (PLUGIN/MARKER).is_file()):
+        raise ValueError("Existing unmanaged island plugin preserved")
+    if check:
+        return digest
+    PLUGIN.parent.mkdir(parents=True,exist_ok=True)
+    if PLUGIN.exists() and (PLUGIN/MARKER).read_text().strip() == digest and (PLUGIN/"Bar.qml").is_file() and (PLUGIN/"BarModel.js").is_file():
+        return digest
+    with tempfile.TemporaryDirectory(prefix=".nitorel-island-",dir=PLUGIN.parent) as folder:
+        stage = Path(folder)/"stage"
+        stage.mkdir()
+        (stage/"Bar.qml").write_text(rendered,encoding="utf-8")
+        shutil.copy2(model,stage/"BarModel.js")
+        # This is a local adaptation of upstream MIT-licensed bar code.
+        license_path = HOST/"LICENSE"
+        if license_path.is_file():
+            shutil.copy2(license_path,stage/"OMARCHY-LICENSE")
+        else:
+            (stage/"OMARCHY-LICENSE").write_text(MIT_NOTICE,encoding="utf-8")
+        manifest = {
+          "schemaVersion":1,"id":ID,"name":"Nitorel Island","version":"0.2.0",
+          "author":"Nitorel / based on Omarchy","description":"Three theme-aware bottom islands",
+          "kinds":["bar"],"entryPoints":{"bar":"Bar.qml"}}
+        (stage/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+        (stage/MARKER).write_text(digest+"\n")
+        # QML lint against the user's actual SDK. Never change the active bar
+        # if the generated source fails lint.
+        lint = next((str(p) for p in (Path("/usr/lib/qt6/bin/qmllint"), Path("/usr/bin/qmllint")) if p.is_file()), None)
+        if lint:
+            proc = subprocess.run([lint,"-I",str(SHELL),str(stage/"Bar.qml")],text=True,capture_output=True,timeout=60)
+            STATE.mkdir(parents=True,exist_ok=True)
+            atomic(STATE/"qmllint.log",proc.stdout+proc.stderr)
+            if proc.returncode != 0:
+                raise ValueError("Generated QML lint failed: "+str(STATE/"qmllint.log"))
+        # Keep the old generated directory until the new one can be installed.
+        old = Path(folder)/"previous"
+        if PLUGIN.exists():
+            PLUGIN.rename(old)
+        try:
+            stage.rename(PLUGIN)
+        except BaseException:
+            if old.exists(): old.rename(PLUGIN)
+            raise
+    return digest
+
+def apply():
+    if read_config().get("bar",{}).get("position","top") != "bottom":
+        raise ValueError("Move the Omarchy bar to bottom first (omarchy bar position bottom)")
+    previous = selected()
+    if previous != ID:
+        atomic(STATE/"previous-bar",previous+"\n")
+    prepare()
+    ipc("rescanPlugins")
+    try:
+        select(ID)
+    except (ValueError, subprocess.TimeoutExpired, OSError):
+        if previous != ID:
+            try: select(previous)
+            except Exception: pass
+        raise
+
+def restore():
+    if selected() != ID:
+        return
+    p = STATE/"previous-bar"
+    previous = p.read_text().strip() if p.is_file() else STOCK_ID
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+",previous) or previous == ID:
+        previous = STOCK_ID
+    select(previous)
+
+MIT_NOTICE = """Copyright (c) David Heinemeier Hansson
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+"""
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("action",choices=("check","apply","restore","status"))
+    a = p.parse_args()
+    try:
+        STATE.mkdir(mode=0o700,parents=True,exist_ok=True)
+        with (STATE/"lock").open("a") as f:
+            fcntl.flock(f,fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if a.action == "check":
+                prepare(check=True)
+                print("Compatible installed bar; desktop unchanged")
+            elif a.action == "apply":
+                apply()
+                print("Nitorel Island selected")
+            elif a.action == "restore":
+                restore()
+                print("Previous bar restored")
+            else:
+                print("Nitorel Island" if selected()==ID else "Standard / other bar")
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        p.exit(1,"Error: "+str(exc)+"\n")
+
+if __name__ == "__main__":
+    main()

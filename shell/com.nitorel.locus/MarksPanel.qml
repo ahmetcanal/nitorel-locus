@@ -1,8 +1,9 @@
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell.Io
 
-Column {
+ColumnLayout {
     id: panel
 
     required property LocusTheme theme
@@ -215,125 +216,156 @@ Column {
         onActivated: panel.submit()
     }
 
-    Row {
-        spacing: 14
-
-        Image {
-            width: 48
-            height: 48
-            source: "assets/marks.svg"
-            fillMode: Image.PreserveAspectFit
-        }
-
-        Column {
-            spacing: 4
-
-            Text {
-                text: "Nitorel Marks"
-                color: panel.theme.foreground
-                font.family: "Fraunces"
-                font.pixelSize: 24
-            }
-
-            Text {
-                text: "Save what matters."
-                color: panel.theme.muted
-                font.pixelSize: 13
-            }
-        }
-    }
-
-    LocusTextField {
+    LocusPageHeader {
         theme: panel.theme
-        id: urlField
-        visible: !panel.draftHidden
-        onTextEdited: panel.bindDraft()
-        width: parent.width
-        height: 44
-        maximumLength: 2048
-        readOnly: !panel.accessReady || panel.draftHidden || panel.locked
-        placeholderText: "URL · https://"
-        color: panel.theme.foreground
-        placeholderTextColor: panel.theme.muted
-        selectByMouse: true
-
+        title: "Nitorel Marks"
+        subtitle: "Save a link"
+        iconSource: "assets/marks.svg"
     }
-
-    LocusTextField {
-        theme: panel.theme
-        id: titleField
-        visible: !panel.draftHidden
-        onTextEdited: panel.bindDraft()
-        width: parent.width
-        height: 44
-        maximumLength: 500
-        readOnly: !panel.accessReady || panel.draftHidden || panel.locked
-        placeholderText: "Başlık · İsteğe bağlı"
-        color: panel.theme.foreground
-        placeholderTextColor: panel.theme.muted
-
-    }
-
-    ScrollView {
-        width: parent.width
-        height: panel.draftHidden ? 0 : 120
-        visible: !panel.draftHidden
+    LocusDivider { theme: panel.theme }
+    Flickable {
+        id: pageScroll
+        Layout.fillWidth: true
+        Layout.fillHeight: true
         clip: true
-
-        LocusTextArea {
-            theme: panel.theme
-            id: noteField
-            readOnly: !panel.accessReady || panel.draftHidden || panel.locked
-            placeholderText: "Bu bağlantıyı neden saklıyorsun?"
-            color: panel.theme.foreground
-            placeholderTextColor: panel.theme.muted
-            wrapMode: TextEdit.Wrap
-            padding: 12
-
-            onTextChanged: {
-                if (length > 0)
-                    panel.bindDraft()
-
-                if (length > 10000)
-                    remove(10000, length)
+        contentWidth: width
+        contentHeight: pageBody.implicitHeight
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            palette.highlight: panel.theme.accent
+        }
+        Column {
+            id: pageBody
+            width: Math.max(0, pageScroll.width - 8)
+            spacing: 10
+            Text {
+                text: "URL"
+                color: panel.theme.muted
+                font.pixelSize: 12
+                font.weight: Font.Medium
+                visible: !panel.draftHidden
             }
 
+            LocusTextField {
+                theme: panel.theme
+                id: urlField
+                visible: !panel.draftHidden
+                onTextEdited: panel.bindDraft()
+                width: parent.width
+                height: 44
+                maximumLength: 2048
+                readOnly: !panel.accessReady || panel.draftHidden || panel.locked
+                placeholderText: "URL · https://"
+                color: panel.theme.foreground
+                placeholderTextColor: panel.theme.muted
+                selectByMouse: true
+
+            }
+
+            Text {
+                text: "Title · optional"
+                color: panel.theme.muted
+                font.pixelSize: 12
+                font.weight: Font.Medium
+                visible: !panel.draftHidden
+            }
+
+            LocusTextField {
+                theme: panel.theme
+                id: titleField
+                visible: !panel.draftHidden
+                onTextEdited: panel.bindDraft()
+                width: parent.width
+                height: 44
+                maximumLength: 500
+                readOnly: !panel.accessReady || panel.draftHidden || panel.locked
+                placeholderText: "Başlık · İsteğe bağlı"
+                color: panel.theme.foreground
+                placeholderTextColor: panel.theme.muted
+
+            }
+
+            Text {
+                text: "Note · optional"
+                color: panel.theme.muted
+                font.pixelSize: 12
+                font.weight: Font.Medium
+                visible: !panel.draftHidden
+            }
+
+            ScrollView {
+                width: parent.width
+                height: panel.draftHidden ? 0 : Math.max(116, pageScroll.height - 320)
+                visible: !panel.draftHidden
+                clip: true
+
+                LocusTextArea {
+                    theme: panel.theme
+                    id: noteField
+                    readOnly: !panel.accessReady || panel.draftHidden || panel.locked
+                    placeholderText: "Bu bağlantıyı neden saklıyorsun?"
+                    color: panel.theme.foreground
+                    placeholderTextColor: panel.theme.muted
+                    wrapMode: TextEdit.Wrap
+                    padding: 12
+
+                    onTextChanged: {
+                        if (length > 0)
+                            panel.bindDraft()
+
+                        if (length > 10000)
+                            remove(10000, length)
+                    }
+
+                }
+            }
+
+            Text {
+                text: "Tags · optional"
+                color: panel.theme.muted
+                font.pixelSize: 12
+                font.weight: Font.Medium
+                visible: !panel.draftHidden
+            }
+
+            LocusTextField {
+                theme: panel.theme
+                id: tagsField
+                visible: !panel.draftHidden
+                onTextEdited: panel.bindDraft()
+                width: parent.width
+                height: 44
+                maximumLength: 1220
+                readOnly: !panel.accessReady || panel.draftHidden || panel.locked
+                placeholderText: "Etiketler · araştırma, pkm"
+                color: panel.theme.foreground
+                placeholderTextColor: panel.theme.muted
+
+            }
+
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: panel.statusMessage ||
+                    "Marks Inbox · Ctrl + Enter ile kaydet"
+                color: panel.theme.muted
+                font.pixelSize: 12
+            }
+
+            Text {
+                width: parent.width
+                visible: panel.draftHidden
+                text: "Taslak başka bir hesaba ait."
+                color: panel.theme.warning
+                wrapMode: Text.WordWrap
+            }
         }
     }
+    LocusDivider { theme: panel.theme }
 
-    LocusTextField {
-        theme: panel.theme
-        id: tagsField
-        visible: !panel.draftHidden
-        onTextEdited: panel.bindDraft()
-        width: parent.width
-        height: 44
-        maximumLength: 1220
-        readOnly: !panel.accessReady || panel.draftHidden || panel.locked
-        placeholderText: "Etiketler · araştırma, pkm"
-        color: panel.theme.foreground
-        placeholderTextColor: panel.theme.muted
-
-    }
-
-    Text {
-        width: parent.width
-        wrapMode: Text.WordWrap
-        text: panel.statusMessage ||
-            "Marks Inbox · Ctrl + Enter ile kaydet"
-        color: panel.theme.accent
-        font.pixelSize: 12
-    }
-
-    Text {
-        width: parent.width
-        visible: panel.draftHidden
-        text: "Taslak başka bir hesaba ait."
-        color: panel.theme.warning
-        wrapMode: Text.WordWrap
-    }
-
-    Row {
+    RowLayout {
+        Layout.fillWidth: true
         spacing: 12
 
         LocusButton {
@@ -342,6 +374,8 @@ Column {
             enabled: !panel.saving
             onClicked: panel.backRequested()
         }
+
+        Item { Layout.fillWidth: true }
 
         LocusButton {
             theme: panel.theme

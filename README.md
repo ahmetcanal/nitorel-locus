@@ -15,6 +15,8 @@ for Omarchy and Hyprland.
 - Day journal and mood
 - Unified knowledge search
 - Light, Dark and System appearance
+- Adjustable launcher dimensions and optional desktop theme integration
+- Optional three-island Omarchy bottom bar
 - Nitorel OAuth and MCP integration
 
 ## Requirements
@@ -38,7 +40,7 @@ Signing key fingerprint:
 
 Install and activate:
 
-    sudo pacman -U nitorel-locus-0.1.0-4-any.pkg.tar.zst
+    sudo pacman -U nitorel-locus-0.2.0-1-any.pkg.tar.zst
     locus-setup install
     omarchy-restart-shell
 

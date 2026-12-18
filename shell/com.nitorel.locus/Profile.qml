@@ -128,58 +128,65 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: profile.theme.radiusMedium
-        color: profile.theme.surface
+        color: accountPointer.containsMouse ? profile.theme.hover : profile.theme.surface
         border.color: profile.theme.outline
+        border.width: 1
 
         Row {
             anchors.fill: parent
-            anchors.margins: 10
-            spacing: 9
-
+            anchors.leftMargin: 10
+            anchors.rightMargin: 9
+            spacing: 8
             Rectangle {
-                width: 8
-                height: 8
+                width: 7
+                height: 7
                 radius: 4
                 anchors.verticalCenter: parent.verticalCenter
-                color: profile.sessionState === "verified"
-                    ? profile.theme.success : profile.theme.warning
+                color: profile.accessReady ? profile.theme.success : profile.theme.warning
             }
-
             Column {
-                width: parent.width - 20
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 3
-
+                width: Math.max(0, parent.width - 36)
+                spacing: 2
+                Text {
+                    width: parent.width
+                    text: profile.accountName || "Nitorel Account"
+                    textFormat: Text.PlainText
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: profile.theme.foreground
+                    elide: Text.ElideRight
+                }
                 Text {
                     width: parent.width
                     elide: Text.ElideRight
-                    color: profile.theme.foreground
-                    font.pixelSize: 13
-                    text: profile.accountName || "Nitorel Account"
-                }
-
-                Text {
+                    font.pixelSize: 10
                     color: profile.theme.muted
-                    font.pixelSize: 11
-
                     text: {
                         switch (profile.sessionState) {
-                        case "verified": return "Verified session"
+                        case "verified": return "Verified"
                         case "signed_out": return "Sign in"
                         case "reauth_required": return "Sign in again"
                         case "logout_pending": return "Sign-out incomplete"
-                        case "checking": return "Checking session..."
-                        case "busy": return "Session operation in progress"
-                        case "offline": return "Connection unavailable"
-                        default: return "Session unavailable"
+                        case "checking": return "Checking…"
+                        case "busy": return "Session busy"
+                        case "offline": return "Offline"
+                        default: return "Unavailable"
                         }
                     }
                 }
             }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "⌄"
+                font.pixelSize: 13
+                color: profile.theme.muted
+            }
         }
-
         MouseArea {
+            id: accountPointer
             anchors.fill: parent
+            hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: accountMenu.open()
         }

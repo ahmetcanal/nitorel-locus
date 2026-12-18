@@ -18,9 +18,9 @@ TextArea {
 
     background: Rectangle {
         radius: control.theme.radiusMedium
-        color: control.theme.surface
+        color: control.theme.field
 
-        border.width: control.activeFocus ? 2 : 1
+        border.width: 1
         border.color: control.activeFocus
             ? control.theme.accent
             : control.theme.outline

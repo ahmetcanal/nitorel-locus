@@ -1,0 +1,315 @@
+#!/usr/bin/env python3
+"""Manage Locus-owned Omarchy themes; never edit stock/user-owned themes."""
+import argparse
+import fcntl
+import hashlib
+import json
+import time
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+
+HOME = Path.home()
+THEMES = HOME / ".config/omarchy/themes"
+OMARCHY_CURRENT = HOME / ".local/state/omarchy/current/theme.name"
+STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "nitorel-locus"
+MANAGED = {"nitorel-locus-light", "nitorel-locus-dark"}
+MARKER = ".locus-managed"
+PREVIOUS = STATE / "previous-desktop-theme"
+
+def hex_color(value):
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+        raise ValueError("Accent must be a six-digit HEX color")
+    return value.upper()
+
+def mix(a, b, t):
+    aa = bytes.fromhex(a[1:])
+    bb = bytes.fromhex(b[1:])
+    return "#" + "".join(f"{int(x+(y-x)*t+0.5):02X}" for x,y in zip(aa,bb))
+
+def palette(mode, accent):
+    accent = hex_color(accent)
+    if mode not in {"light", "dark"}:
+        raise ValueError("Mode must be light or dark")
+    dark = mode == "dark"
+    neutral = "#101216" if dark else "#F5F5F7"
+    fg = "#F4F4F6" if dark else "#191B23"
+    bg = mix(neutral, accent, .14 if dark else .10)
+    surface = mix("#1C2027" if dark else "#FFFFFF", accent, .12 if dark else .06)
+    far = "#080A0D" if dark else "#FFFFFF"
+    colors = {
+        "mode": mode,
+        "accent": accent,
+        "selection": mix(surface, accent, .28 if dark else .22),
+        "muted": mix(bg, fg, .55),
+        "background": bg,
+        "dark_background": mix(bg, far, .40),
+        "darker_background": mix(bg, far, .76),
+        "lighter_background": mix(bg, fg, .12),
+        "foreground": fg,
+        "dark_foreground": mix(fg, bg, .28),
+        "light_foreground": mix(fg, "#FFFFFF" if dark else "#000000", .25),
+        "bright_foreground": "#FFFFFF" if dark else "#111318",
+    }
+    normal = {
+        "red": "#E38B96" if dark else "#A62B40",
+        "yellow": "#F2C48D" if dark else "#8C580D",
+        "orange": "#DDA779" if dark else "#9B4D21",
+        "green": "#A3C9A8" if dark else "#267348",
+        "cyan": "#86D0C6" if dark else "#16776F",
+        "blue": "#94B5E8" if dark else "#294E9D",
+        "magenta": "#B8A3FF" if dark else "#7244AD",
+        "brown": "#A98B75" if dark else "#80573D",
+    }
+    colors.update(normal)
+    for name in ("red", "yellow", "green", "cyan", "blue", "magenta"):
+        colors["bright_"+name] = mix(normal[name], "#FFFFFF" if dark else "#000000", .18)
+    return "\n".join(f'{key} = "{value}"' for key,value in colors.items()) + "\n"
+
+def atomic_text(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as tmp:
+        tmp.write(content)
+        name = tmp.name
+    try:
+        os.chmod(name, 0o600)
+        os.replace(name, path)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+def seed_backgrounds(name):
+    # User-owned background directories survive an Omarchy current-theme swap.
+    source = Path(__file__).resolve().parents[1] / "backgrounds"
+    destination = HOME / ".config/omarchy/backgrounds" / name
+    if not source.is_dir():
+        return
+    destination.mkdir(parents=True, exist_ok=True)
+    for image in source.iterdir():
+        if not image.is_file() or image.suffix.lower() not in {
+            ".webp", ".png", ".jpg", ".jpeg", ".gif", ".bmp",
+            ".mp4", ".mkv", ".webm", ".mov"
+        }:
+            continue
+        target = destination / image.name
+        # No overwrite, including an existing user symlink.
+        if target.exists() or target.is_symlink():
+            continue
+        try:
+            with image.open("rb") as src, target.open("xb") as dst:
+                shutil.copyfileobj(src, dst)
+        except FileExistsError:
+            continue
+
+def current_background():
+    link = HOME / ".local/state/omarchy/current/background"
+    try:
+        path = link.resolve(strict=True)
+    except OSError:
+        return None
+    return path if path.is_file() else None
+
+def preserve_background():
+    image = current_background()
+    if image is None:
+        return None
+    mutable = (HOME / ".local/state/omarchy/current/theme").resolve()
+    if not image.is_relative_to(mutable):
+        return image
+    # Omarchy replaces its current theme directory when applying a theme.
+    # Copy only the active image if it lives in that disposable directory.
+    info = image.stat()
+    key = hashlib.sha256(
+        f"{image}:{info.st_size}:{info.st_mtime_ns}".encode()
+    ).hexdigest()[:20]
+    folder = STATE / "wallpapers"
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    saved = folder / (key + image.suffix.lower())
+    if not saved.exists():
+        with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
+            temporary = Path(tmp.name)
+        try:
+            shutil.copy2(image, temporary)
+            os.replace(temporary, saved)
+        finally:
+            temporary.unlink(missing_ok=True)
+    return saved
+
+def restore_background(image):
+    if image is None or current_background() == image:
+        return
+    if not image.is_file():
+        raise ValueError("Saved wallpaper no longer exists")
+    if shutil.which("omarchy"):
+        cmd = ["omarchy", "theme", "bg", "set"]
+    elif shutil.which("omarchy-theme-bg-set"):
+        cmd = ["omarchy-theme-bg-set"]
+    else:
+        raise ValueError("Omarchy wallpaper command unavailable")
+    with (STATE / "desktop-theme.log").open("a", encoding="utf-8") as log:
+        result = subprocess.run(cmd + [str(image)], stdin=subprocess.DEVNULL,
+                                stdout=log, stderr=subprocess.STDOUT,
+                                timeout=45)
+    if result.returncode != 0 or current_background() != image:
+        raise ValueError("Desktop theme applied, but wallpaper could not be restored")
+
+def monitor_snapshot():
+    if not shutil.which("hyprctl"):
+        return None
+    result = subprocess.run(["hyprctl", "monitors", "-j"], text=True,
+                            capture_output=True, timeout=5)
+    if result.returncode != 0:
+        raise ValueError("Could not read Hyprland monitor state")
+    data = json.loads(result.stdout)
+    if not data:
+        raise ValueError("No active monitors returned by Hyprland")
+    return {
+        m["name"]: (
+            m["width"], m["height"], round(float(m["refreshRate"]), 2),
+            round(float(m["scale"]), 3), m.get("x", 0), m.get("y", 0),
+            m.get("transform", 0)
+        )
+        for m in data
+    }
+
+def monitor_guard(before):
+    if before is None:
+        return
+    # Omarchy may defer parts of the update; check more than once.
+    for _ in range(3):
+        time.sleep(0.65)
+        after = monitor_snapshot()
+        if after != before:
+            break
+    else:
+        return
+    # With a user-managed hyprmoncfg profile, reload the existing configuration.
+    # Never write monitor configuration or hard-code a scale/resolution.
+    profile = HOME / ".config/hypr/hyprmoncfg-monitors.lua"
+    if profile.is_file() and before.keys() == after.keys():
+        result = subprocess.run(["hyprctl", "reload"], text=True,
+                                capture_output=True, timeout=10)
+        if result.returncode == 0:
+            time.sleep(1)
+            after = monitor_snapshot()
+            if after == before:
+                return
+    raise ValueError(
+        "Desktop theme was selected, but the monitor configuration changed. "
+        "Restore your existing monitor profile; Locus did not write monitor settings."
+    )
+
+def write_theme(mode, accent):
+    name = "nitorel-locus-" + mode
+    contents = palette(mode, accent)
+    directory = THEMES / name
+    THEMES.mkdir(parents=True, exist_ok=True)
+    if directory.is_symlink():
+        raise ValueError(f"Refusing symlinked theme: {directory}")
+    if directory.exists():
+        if not directory.is_dir() or (directory / MARKER).is_symlink() or not (directory / MARKER).is_file():
+            raise ValueError(f"Existing unmanaged theme preserved: {directory}")
+    else:
+        directory.mkdir()
+        atomic_text(directory / MARKER, "Nitorel Locus managed desktop theme\n")
+    atomic_text(directory / "colors.toml", contents)
+    seed_backgrounds(name)
+    return name
+
+def command():
+    if shutil.which("omarchy"):
+        return ["omarchy", "theme", "set"]
+    if shutil.which("omarchy-theme-set"):
+        return ["omarchy-theme-set"]
+    raise ValueError("Omarchy theme command unavailable")
+
+def current_theme():
+    return OMARCHY_CURRENT.read_text(encoding="utf-8").strip()
+
+def valid_name(name):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_. -]{0,100}", name):
+        raise ValueError("Invalid current desktop theme name")
+    return name
+
+def activate(name):
+    valid_name(name)
+    env = dict(os.environ, OMARCHY_THEME_SKIP_BACKGROUND="1")
+    before = monitor_snapshot()
+    wallpaper = preserve_background()
+    problems = []
+    try:
+        with (STATE / "desktop-theme.log").open("w", encoding="utf-8") as log:
+            result = subprocess.run(command() + [name], env=env,
+                                    stdin=subprocess.DEVNULL, stdout=log,
+                                    stderr=subprocess.STDOUT, timeout=180,
+                                    start_new_session=True)
+        if result.returncode != 0 or current_theme() != name:
+            problems.append("Omarchy theme selection not confirmed")
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        problems.append(str(exc))
+    # Run BOTH guards even if a theme retint is only partially successful.
+    try:
+        restore_background(wallpaper)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        problems.append(str(exc))
+    try:
+        monitor_guard(before)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        problems.append(str(exc))
+    if problems:
+        raise ValueError("; ".join(problems) + "; log: " +
+                         str(STATE / "desktop-theme.log"))
+
+def apply(mode, accent):
+    # Obtain a known rollback target BEFORE changing Omarchy.
+    palette(mode, accent)
+    command()
+    previous = valid_name(current_theme())
+    if previous not in MANAGED:
+        atomic_text(PREVIOUS, previous + "\n")
+    name = write_theme(mode, accent)
+    activate(name)
+    print(f"Desktop theme selected: {name}. Apps may refresh asynchronously.")
+
+def restore():
+    if not PREVIOUS.is_file():
+        raise ValueError("No previous desktop theme saved")
+    previous = valid_name(PREVIOUS.read_text().strip())
+    if previous in MANAGED:
+        raise ValueError("Invalid previous desktop theme")
+    activate(previous)
+    PREVIOUS.unlink(missing_ok=True)
+    print(f"Previous desktop theme restored: {previous}")
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices=["apply", "restore", "status", "palette"])
+    parser.add_argument("mode", nargs="?")
+    parser.add_argument("accent", nargs="?")
+    args = parser.parse_args()
+    try:
+        if args.action == "palette":
+            print(palette(args.mode, args.accent), end="")
+            return
+        if args.action == "status":
+            print("Desktop: " + current_theme())
+            return
+        STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with (STATE / "desktop-theme.lock").open("a") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise ValueError("Another desktop theme change is running")
+            if args.action == "apply":
+                if args.mode is None or args.accent is None:
+                    raise ValueError("Apply requires mode and accent")
+                apply(args.mode, args.accent)
+            else:
+                restore()
+    except (OSError, ValueError, TypeError, subprocess.TimeoutExpired) as exc:
+        parser.exit(1, f"Error: {exc}\n")
+
+if __name__ == "__main__":
+    main()

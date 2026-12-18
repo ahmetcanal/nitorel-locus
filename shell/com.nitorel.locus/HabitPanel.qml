@@ -1,9 +1,10 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell.Io
 
-Column {
+ColumnLayout {
     id: panel
 
     required property LocusTheme theme
@@ -248,138 +249,148 @@ Column {
         }
     }
 
-    Row {
-        spacing: 12
-
-        Image {
-            width: 42
-            height: 42
-            source: "assets/habit.svg"
-            fillMode: Image.PreserveAspectFit
+    LocusPageHeader {
+        theme: panel.theme
+        title: "Nitorel Habit"
+        subtitle: Qt.formatDate(new Date(), "dd MMMM yyyy")
+        iconSource: "assets/habit.svg"
+    }
+    LocusDivider { theme: panel.theme }
+    Flickable {
+        id: pageScroll
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        clip: true
+        contentWidth: width
+        contentHeight: pageBody.implicitHeight
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            palette.highlight: panel.theme.accent
         }
-
         Column {
+            id: pageBody
+            width: Math.max(0, pageScroll.width - 8)
+            spacing: 10
             Text {
-                text: "Nitorel Habit"
+                text: panel.completed + " of " + panel.habits.length + " completed"
                 color: panel.theme.foreground
-                font.pixelSize: 24
+                font.pixelSize: 23
                 font.weight: Font.DemiBold
             }
 
-            Text {
-                text: Qt.formatDate(new Date(), "dd MMMM yyyy")
-                color: panel.theme.muted
-                font.pixelSize: 12
+            Rectangle {
+                width: parent.width
+                height: 6
+                radius: 3
+                color: panel.theme.elevated
+
+                Rectangle {
+                    height: parent.height
+                    width: parent.width * Math.min(1,
+                        panel.completed / Math.max(1, panel.habits.length))
+                    radius: 3
+                    color: panel.theme.accent
+                }
             }
-        }
-    }
 
-    Text {
-        text: panel.completed + " / " + panel.habits.length
-        color: panel.theme.success
-        font.pixelSize: 24
-        font.weight: Font.DemiBold
-    }
+            ScrollView {
+                id: habitScroll
+                width: pageBody.width
+                height: Math.max(110, pageScroll.height - 92)
+                clip: true
+                contentWidth: availableWidth
+                contentHeight: habitRows.implicitHeight
 
-    Rectangle {
-        width: parent.width
-        height: 6
-        radius: 3
-        color: panel.theme.elevated
+                Column {
+                    id: habitRows
+                    width: habitScroll.availableWidth
+                    spacing: 6
 
-        Rectangle {
-            height: parent.height
-            width: parent.width * Math.min(1,
-                panel.completed / Math.max(1, panel.habits.length))
-            radius: 3
-            color: panel.theme.accent
-        }
-    }
+                    Repeater {
+                        model: panel.habits
 
-    ScrollView {
-        id: habitScroll
-        width: panel.width
-        height: Math.min(300, habitRows.implicitHeight)
-        clip: true
-        contentWidth: availableWidth
-        contentHeight: habitRows.implicitHeight
+                        delegate: Rectangle {
+                            id: habitRow
+                            required property var modelData
 
-        Column {
-            id: habitRows
-            width: habitScroll.availableWidth
-            spacing: 6
+                            width: habitRows.width
+                            height: 62
+                            radius: panel.theme.radiusMedium
+                            color: habitRow.modelData.complete ? panel.theme.selection : panel.theme.surface
+                            border.width: 1
+                            border.color: panel.theme.outline
 
-            Repeater {
-                model: panel.habits
+                            Row {
+                                anchors.fill: parent
+                                anchors.margins: 8
+                                spacing: 8
 
-                delegate: Rectangle {
-                    id: habitRow
-                    required property var modelData
+                                Column {
+                                    width: Math.max(40, parent.width - controls.width - 12)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 4
+                                    Text {
+                                        width: parent.width
+                                        text: habitRow.modelData.name
+                                        textFormat: Text.PlainText
+                                        color: panel.theme.foreground
+                                        elide: Text.ElideRight
+                                        font.pixelSize: 14
+                                        font.weight: Font.Medium
+                                    }
+                                    Text {
+                                        width: parent.width
+                                        text: habitRow.modelData.progress + " / " + habitRow.modelData.target
+                                            + (habitRow.modelData.duration ? " min" : "")
+                                            + (habitRow.modelData.complete ? "  ·  Complete" : "")
+                                        color: habitRow.modelData.complete ? panel.theme.success : panel.theme.muted
+                                        elide: Text.ElideRight
+                                        font.pixelSize: 11
+                                    }
+                                }
 
-                    width: habitRows.width
-                    height: 58
-                    radius: 10
-                    color: panel.theme.surface
+                                Row {
+                                    id: controls
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 4
 
-                    Row {
-                        anchors.fill: parent
-                        anchors.margins: 8
-                        spacing: 8
+                                    LocusButton {
+                                        theme: panel.theme
+                                        implicitWidth: 40
+                                        text: "−"
+                                        enabled: panel.accessReady && !panel.saving &&
+                                            !panel.pending &&
+                                            habitRow.modelData.progress > 0
 
-                        Text {
-                            width: Math.max(40,
-                                parent.width - controls.width - 12)
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: habitRow.modelData.name
-                                + "\n"
-                                + habitRow.modelData.progress
-                                + " / "
-                                + habitRow.modelData.target
-                                + (habitRow.modelData.duration ? " min" : "")
-                            color: panel.theme.foreground
-                            elide: Text.ElideRight
-                            font.pixelSize: 13
-                        }
-
-                        Row {
-                            id: controls
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 4
-
-                            LocusButton {
-                                theme: panel.theme
-                                implicitWidth: 40
-                                text: "−"
-                                enabled: panel.accessReady && !panel.saving &&
-                                    !panel.pending &&
-                                    habitRow.modelData.progress > 0
-
-                                onClicked: panel.changeHabit(
-                                    habitRow.modelData, "undo"
-                                )
-                            }
-
-                            LocusButton {
-                                theme: panel.theme
-                                implicitWidth: habitRow.modelData.duration ? 100 : 40
-                                variant: "primary"
-                                text: habitRow.modelData.duration
-                                    ? "Log time" : "+"
-
-                                enabled: panel.accessReady && !panel.saving &&
-                                    !panel.pending &&
-                                    !habitRow.modelData.complete
-
-                                onClicked: {
-                                    if (habitRow.modelData.duration) {
-                                        durationDialog.habit =
-                                            habitRow.modelData
-                                        durationDialog.open()
-                                    } else {
-                                        panel.changeHabit(
-                                            habitRow.modelData,
-                                            "complete"
+                                        onClicked: panel.changeHabit(
+                                            habitRow.modelData, "undo"
                                         )
+                                    }
+
+                                    LocusButton {
+                                        theme: panel.theme
+                                        implicitWidth: habitRow.modelData.duration ? 100 : 40
+                                        variant: "primary"
+                                        text: habitRow.modelData.duration
+                                            ? "Log time" : "+"
+
+                                        enabled: panel.accessReady && !panel.saving &&
+                                            !panel.pending &&
+                                            !habitRow.modelData.complete
+
+                                        onClicked: {
+                                            if (habitRow.modelData.duration) {
+                                                durationDialog.habit =
+                                                    habitRow.modelData
+                                                durationDialog.open()
+                                            } else {
+                                                panel.changeHabit(
+                                                    habitRow.modelData,
+                                                    "complete"
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -387,42 +398,54 @@ Column {
                     }
                 }
             }
+
+            Dialog {
+                id: durationDialog
+        palette.window: panel.theme.background
+        palette.windowText: panel.theme.foreground
+        palette.base: panel.theme.field
+        palette.text: panel.theme.foreground
+        palette.button: panel.theme.surface
+        palette.buttonText: panel.theme.foreground
+        palette.highlight: panel.theme.accent
+        palette.highlightedText: panel.theme.accentForeground
+        width: Math.min(360, panel.width - 16)
+                property var habit: null
+
+                title: "Log duration"
+                modal: true
+                standardButtons: Dialog.Ok | Dialog.Cancel
+
+                contentItem: SpinBox {
+                    id: minutesInput
+                    from: 1
+                    to: 1440
+                    value: 5
+                    editable: true
+                }
+
+                onAccepted: {
+                    if (habit)
+                        panel.changeHabit(
+                            habit, "complete", minutesInput.value
+                        )
+                }
+            }
+
+            Text {
+                width: parent.width
+                visible: text.length > 0
+                text: panel.statusMessage
+                color: panel.theme.muted
+                wrapMode: Text.WordWrap
+                font.pixelSize: 12
+            }
         }
     }
+    LocusDivider { theme: panel.theme }
 
-    Dialog {
-        id: durationDialog
-        property var habit: null
-
-        title: "Log duration"
-        modal: true
-        standardButtons: Dialog.Ok | Dialog.Cancel
-
-        contentItem: SpinBox {
-            id: minutesInput
-            from: 1
-            to: 1440
-            value: 5
-            editable: true
-        }
-
-        onAccepted: {
-            if (habit)
-                panel.changeHabit(
-                    habit, "complete", minutesInput.value
-                )
-        }
-    }
-
-    Text {
-        width: parent.width
-        text: panel.statusMessage
-        color: panel.theme.muted
-        wrapMode: Text.WordWrap
-        font.pixelSize: 12
-    }
-
-    Row {
+    RowLayout {
+        Layout.fillWidth: true
         spacing: 8
 
         LocusButton {
@@ -431,6 +454,8 @@ Column {
             enabled: !panel.saving
             onClicked: panel.backRequested()
         }
+
+        Item { Layout.fillWidth: true }
 
         LocusButton {
             theme: panel.theme

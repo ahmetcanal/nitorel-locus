@@ -39,13 +39,16 @@ def validate(path):
     for key, low, high, default in [
         ("panelOpacity", 0.70, 1, 0.92),
         ("cornerRadius", 8, 32, 24),
-        ("launcherWidth", 560, 900, 720)
+        ("launcherWidth", 560, 900, 720),
+        ("launcherHeight", 620, 860, 720)
     ]:
         value = float(s.get(key, default))
         if not low <= value <= high:
             raise ValueError(f"Invalid {key}")
 
     s.getboolean("showShortcuts", fallback=True)
+    if s.get("themeScope", "locus") not in ("locus", "desktop"):
+        raise ValueError("Invalid theme scope")
 
 def backup():
     validate(config)

@@ -11,63 +11,82 @@ QtObject {
     readonly property bool dark:
         mode === "dark" || (mode === "system" && systemDark)
 
-    property string accentHex: appearanceSettings.accentColor
+    readonly property string accentHex: appearanceSettings.accentColor
+    readonly property color accentSeed: /^#[0-9a-fA-F]{6}$/.test(accentHex)
+        ? accentHex : "#B8A3FF"
 
-    readonly property color accent: accentHex
-
-    function mix(a, b, amount) {
-        return Qt.rgba(
-            a.r * (1 - amount) + b.r * amount,
-            a.g * (1 - amount) + b.g * amount,
-            a.b * (1 - amount) + b.b * amount,
-            1
-        )
+    function mix(a, b, t) {
+        return Qt.rgba(a.r + (b.r-a.r)*t, a.g + (b.g-a.g)*t,
+                       a.b + (b.b-a.b)*t, 1)
     }
 
-    readonly property color baseBackground:
-        dark ? "#0C0E14" : "#F7F7FA"
+    function linear(c) {
+        return c <= 0.04045 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4)
+    }
 
-    readonly property color baseSurface:
-        dark ? "#171923" : "#FFFFFF"
+    function luminance(c) {
+        return 0.2126*linear(c.r) + 0.7152*linear(c.g) + 0.0722*linear(c.b)
+    }
 
-    readonly property color background:
-        mix(baseBackground, accent, dark ? 0.07 : 0.035)
+    function contrast(a, b) {
+        const x = luminance(a), y = luminance(b)
+        return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)
+    }
 
-    readonly property color surface:
-        mix(baseSurface, accent, dark ? 0.09 : 0.045)
+    readonly property color neutral:
+        dark ? "#101216" : "#F5F5F7"
 
-    readonly property color elevated:
-        mix(surface, accent, 0.12)
+    readonly property color neutralSurface:
+        dark ? "#1C2027" : "#FFFFFF"
 
     readonly property color foreground:
-        dark ? "#F3EFEF" : "#20232D"
+        dark ? "#F4F4F6" : "#191B23"
 
-    readonly property color muted:
-        mix(foreground, background, 0.38)
+    readonly property color accent: accentSeed
 
-    readonly property color shortcut:
-        mix(foreground, background, 0.52)
+    readonly property color background:
+        mix(neutral, accent, dark ? 0.14 : 0.10)
+
+    readonly property color surface:
+        mix(neutralSurface, accent, dark ? 0.12 : 0.06)
+
+    readonly property color elevated:
+        mix(surface, accent, 0.10)
+
+    readonly property color field:
+        mix(surface, background, 0.30)
 
     readonly property color selection:
-        mix(surface, accent, 0.22)
-
-    readonly property color outline:
-        mix(surface, accent, 0.24)
+        mix(surface, accent, dark ? 0.28 : 0.22)
 
     readonly property color hover:
-        mix(surface, accent, 0.15)
+        mix(surface, accent, 0.16)
+
+    readonly property color outline:
+        mix(mix(surface, foreground, 0.14), accent, 0.22)
+
+    readonly property color muted:
+        mix(foreground, background, 0.29)
+
+    readonly property color shortcut:
+        mix(foreground, background, 0.42)
+
+    readonly property color accentInk:
+        contrast(accent, background) >= 4.5
+            ? accent : foreground
 
     readonly property color accentForeground:
-        (accent.r * 0.299 +
-         accent.g * 0.587 +
-         accent.b * 0.114) > 0.55
-        ? "#111118" : "#FFFFFF"
+        contrast(accent, Qt.rgba(0, 0, 0, 1)) >=
+        contrast(accent, Qt.rgba(1, 1, 1, 1))
+            ? "#000000" : "#FFFFFF"
+
+    onModeChanged: console.log("LOCUS_THEME mode=" + mode)
+    onAccentHexChanged: console.log("LOCUS_THEME accent=" + accentHex)
 
     function setAccent(value) {
         if (!/^#[0-9a-fA-F]{6}$/.test(value))
             return false
-
-        appearanceSettings.accentColor = value
+        appearanceSettings.accentColor = value.toUpperCase()
         appearanceSettings.sync()
         return true
     }
@@ -87,8 +106,19 @@ QtObject {
     readonly property int launcherWidth:
         appearanceSettings.launcherWidth
 
+    readonly property int launcherHeight:
+        Math.max(620, Math.min(860, appearanceSettings.launcherHeight))
+
     readonly property bool showShortcuts:
         appearanceSettings.showShortcuts
+
+    function setWindowSize(w, h) {
+        if (!Number.isFinite(Number(w)) || !Number.isFinite(Number(h)))
+            return
+        appearanceSettings.launcherWidth = Math.round(Math.max(560, Math.min(900, Number(w))))
+        appearanceSettings.launcherHeight = Math.round(Math.max(620, Math.min(860, Number(h))))
+        appearanceSettings.sync()
+    }
 
     function setCustomization(key, value) {
         switch (key) {
@@ -103,6 +133,10 @@ QtObject {
         case "width":
             appearanceSettings.launcherWidth =
                 Math.round(Math.max(560, Math.min(900, Number(value))))
+            break
+        case "height":
+            appearanceSettings.launcherHeight =
+                Math.round(Math.max(620, Math.min(860, Number(value))))
             break
         case "shortcuts":
             appearanceSettings.showShortcuts = Boolean(value)
@@ -125,7 +159,18 @@ QtObject {
         appearanceSettings.panelOpacity = 0.92
         appearanceSettings.cornerRadius = 24
         appearanceSettings.launcherWidth = 720
+        appearanceSettings.launcherHeight = 720
         appearanceSettings.showShortcuts = true
+        appearanceSettings.sync()
+    }
+
+    readonly property string themeScope:
+        appearanceSettings.themeScope === "desktop" ? "desktop" : "locus"
+
+    function setThemeScope(value) {
+        if (value !== "locus" && value !== "desktop")
+            return
+        appearanceSettings.themeScope = value
         appearanceSettings.sync()
     }
 
@@ -145,10 +190,12 @@ QtObject {
 
         category: "Appearance"
         property string appearance: "system"
+        property string themeScope: "locus"
         property string accentColor: "#B8A3FF"
         property real panelOpacity: 0.92
         property int cornerRadius: 24
         property int launcherWidth: 720
+        property int launcherHeight: 720
         property bool showShortcuts: true
     }
 

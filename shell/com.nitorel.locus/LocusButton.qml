@@ -10,11 +10,11 @@ Button {
     readonly property bool emphasized:
         variant === "primary" || checked
 
-    implicitHeight: 40
-    implicitWidth: Math.max(88, implicitContentWidth + 32)
+    implicitHeight: 38
+    implicitWidth: Math.max(38, implicitContentWidth + 28)
 
-    leftPadding: 16
-    rightPadding: 16
+    leftPadding: 14
+    rightPadding: 14
     hoverEnabled: true
 
     font.pixelSize: 13
@@ -39,13 +39,15 @@ Button {
 
         color: control.emphasized
             ? control.theme.accent
+            : control.variant === "tab"
+            ? control.theme.selection
             : control.down
             ? control.theme.selection
             : control.hovered
             ? control.theme.hover
             : control.variant === "ghost"
             ? "transparent"
-            : control.theme.surface
+            : control.theme.elevated
 
         border.width: control.activeFocus ? 2 : 1
 
