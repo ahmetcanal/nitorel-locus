@@ -7,7 +7,8 @@
     "apps": [
       "Dump"
     ],
-    "slot": 5
+    "slot": 5,
+    "context_app": "dump"
   },
   {
     "id": "research",
@@ -18,7 +19,8 @@
       "Surf",
       "Marks"
     ],
-    "slot": 6
+    "slot": 6,
+    "context_app": "surf"
   },
   {
     "id": "think",
@@ -26,10 +28,11 @@
     "color": "#B8A3FF",
     "icon": "think.webp",
     "apps": [
-      "Contour",
-      "Obsidian"
+      "Marks",
+      "Writing"
     ],
-    "slot": 7
+    "slot": 7,
+    "context_app": "marks-writing"
   },
   {
     "id": "create",
@@ -37,10 +40,10 @@
     "color": "#86D0C6",
     "icon": "create.webp",
     "apps": [
-      "Nitorel",
-      "Editor"
+      "Nitorel"
     ],
-    "slot": 8
+    "slot": 8,
+    "context_app": "nitorel"
   },
   {
     "id": "review",
@@ -48,17 +51,20 @@
     "color": "#94B5E8",
     "icon": "review.webp",
     "apps": [
-      "Day",
       "Habit"
     ],
-    "slot": 9
+    "slot": 9,
+    "context_app": "habit"
   },
   {
     "id": "personal",
     "name": "Personal",
     "color": "#B4B9C4",
     "icon": "personal.webp",
-    "apps": [],
-    "slot": 10
+    "apps": [
+      "Today's Journal"
+    ],
+    "slot": 10,
+    "context_app": "day"
   }
 ]

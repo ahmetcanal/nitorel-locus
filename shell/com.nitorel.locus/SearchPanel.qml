@@ -1,0 +1,378 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import Quickshell.Io
+
+Column {
+    id: panel
+
+    required property LocusTheme theme
+
+    signal backRequested()
+    signal openRequested(string source)
+
+    property string accountSubject: ""
+    property string sourceFilter: "all"
+    property string responseText: ""
+    property string statusMessage: ""
+    property var results: []
+    property var sourceStates: ({})
+    property bool saving: false
+    property int selected: -1
+    property int generation: 0
+
+    spacing: 12
+
+    function focusEditor() {
+        queryField.forceActiveFocus()
+    }
+
+    function reset() {
+        generation++
+        results = []
+        sourceStates = ({})
+        selected = -1
+        queryField.clear()
+        statusMessage = ""
+    }
+
+    function search() {
+        let query = queryField.text.trim()
+
+        if (saving || !accountSubject || !query)
+            return
+
+        results = []
+        sourceStates = ({})
+        selected = -1
+        responseText = ""
+
+        worker.requestGeneration = generation
+        worker.payload = JSON.stringify({
+            subject: accountSubject,
+            query: query,
+            source: sourceFilter
+        })
+
+        saving = true
+        statusMessage = "Searching..."
+        worker.stdinEnabled = true
+        worker.running = true
+    }
+
+    function activate(index) {
+        if (saving || !accountSubject ||
+            index < 0 || index >= results.length)
+            return
+
+        openRequested(results[index].source)
+    }
+
+    function moveSelection(delta) {
+        if (!results.length)
+            return
+
+        selected = Math.max(0, Math.min(
+            results.length - 1, selected + delta
+        ))
+
+        resultList.positionViewAtIndex(
+            selected, ListView.Contain
+        )
+    }
+
+    onAccountSubjectChanged: reset()
+
+    onVisibleChanged: {
+        if (!visible)
+            reset()
+    }
+
+    Process {
+        id: worker
+
+        property string payload: ""
+        property int requestGeneration: 0
+
+        command: [
+            "bash", "-c",
+            'exec "locus-mcp" knowledge-search'
+        ]
+
+        stdinEnabled: false
+
+        onStarted: {
+            write(payload)
+            stdinEnabled = false
+        }
+
+        stdout: StdioCollector {
+            onStreamFinished: panel.responseText = text
+        }
+
+        onExited: function(exitCode, exitStatus) {
+            stdinEnabled = false
+            panel.saving = false
+
+            let raw = panel.responseText
+            panel.responseText = ""
+
+            let sent = JSON.parse(payload)
+            payload = ""
+
+            if (!panel.visible ||
+                requestGeneration !== panel.generation ||
+                sent.subject !== panel.accountSubject)
+                return
+
+            let result
+
+            try {
+                result = JSON.parse(raw)
+            } catch (e) {
+                panel.statusMessage = "Invalid response."
+                return
+            }
+
+            if (exitCode === 0 &&
+                (result.state === "ready" ||
+                 result.state === "partial") &&
+                Array.isArray(result.results)) {
+
+                panel.results = result.results
+                panel.sourceStates = result.sources || ({})
+                panel.selected = result.results.length ? 0 : -1
+
+                panel.statusMessage =
+                    result.results.length + " results" +
+                    (result.state === "partial"
+                        ? " · Some sources unavailable" : "")
+
+                return
+            }
+
+            panel.statusMessage =
+                result.state === "reauth_required"
+                    ? "Sign in again."
+                    : result.state === "logout_pending"
+                    ? "Resolve incomplete sign-out."
+                    : "Search unavailable."
+        }
+    }
+
+    Text {
+        text: "Knowledge Search"
+        color: panel.theme.foreground
+        font.pixelSize: 24
+        font.weight: Font.DemiBold
+    }
+
+    Text {
+        text: "Dump · Marks · Day"
+        color: panel.theme.muted
+        font.pixelSize: 12
+    }
+
+    LocusTextField {
+        theme: panel.theme
+        id: queryField
+
+        width: parent.width
+        placeholderText: "Search your knowledge..."
+        maximumLength: 200
+        enabled: !panel.saving && !!panel.accountSubject
+
+        color: panel.theme.foreground
+
+
+        onTextEdited: {
+            panel.results = []
+            panel.sourceStates = ({})
+            panel.selected = -1
+            panel.statusMessage = ""
+        }
+
+        onAccepted: panel.search()
+
+        Keys.onDownPressed: panel.moveSelection(1)
+        Keys.onUpPressed: panel.moveSelection(-1)
+    }
+
+    Row {
+        spacing: 6
+
+        Repeater {
+            model: [
+                { key: "all", label: "All" },
+                { key: "dump", label: "Dump" },
+                { key: "marks", label: "Marks" },
+                { key: "day", label: "Day" }
+            ]
+
+            delegate: LocusButton {
+                theme: panel.theme
+                required property var modelData
+
+                text: modelData.label
+                checkable: true
+                checked: panel.sourceFilter === modelData.key
+                enabled: !panel.saving
+
+                onClicked: {
+                    panel.sourceFilter = modelData.key
+                    panel.results = []
+                    panel.sourceStates = ({})
+                    panel.selected = -1
+                    panel.statusMessage = ""
+                }
+            }
+        }
+    }
+
+    Text {
+        width: parent.width
+        text: panel.statusMessage
+        color: panel.theme.muted
+        font.pixelSize: 12
+        wrapMode: Text.WordWrap
+    }
+
+    Text {
+        width: parent.width
+
+        text: Object.keys(panel.sourceStates).map(function(key) {
+            let state = panel.sourceStates[key]
+
+            return key.toUpperCase() + ": " +
+                (state.state === "ready"
+                    ? state.returned + (state.more ? "+" : "")
+                    : "unavailable")
+        }).join("  ·  ")
+
+        visible: text.length > 0
+        color: panel.theme.muted
+        font.pixelSize: 11
+        wrapMode: Text.WordWrap
+    }
+
+    ListView {
+        id: resultList
+
+        width: parent.width
+        height: Math.min(360, contentHeight)
+        clip: true
+        spacing: 6
+
+        model: panel.results
+        currentIndex: panel.selected
+
+        section.property: "source"
+        section.delegate: Text {
+            required property string section
+
+            width: resultList.width
+            height: 24
+            text: section.toUpperCase()
+            color: panel.theme.accent
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+        }
+
+        delegate: Rectangle {
+            id: resultRow
+
+            required property var modelData
+            required property int index
+
+            width: resultList.width
+            height: 72
+            radius: panel.theme.radiusMedium
+            border.width: 1
+            border.color: panel.selected === index
+                ? panel.theme.accent : panel.theme.outline
+
+            color: panel.selected === index
+                ? panel.theme.selection : panel.theme.surface
+
+            Column {
+                anchors.fill: parent
+                anchors.margins: 10
+                spacing: 4
+
+                Text {
+                    width: parent.width
+                    text: resultRow.modelData.title
+                    textFormat: Text.PlainText
+                    color: panel.theme.foreground
+                    font.weight: Font.DemiBold
+                    font.pixelSize: 14
+                    elide: Text.ElideRight
+                }
+
+                Text {
+                    width: parent.width
+                    visible: text.length > 0
+                    text: resultRow.modelData.excerpt ===
+                        resultRow.modelData.title
+                        ? "" : resultRow.modelData.excerpt
+                    textFormat: Text.PlainText
+                    color: panel.theme.muted
+                    font.pixelSize: 12
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+
+                onEntered: panel.selected = resultRow.index
+                onClicked: panel.activate(resultRow.index)
+            }
+        }
+    }
+
+    Row {
+        spacing: 8
+
+        LocusButton {
+            theme: panel.theme
+            text: "Back"
+            enabled: !panel.saving
+            onClicked: panel.backRequested()
+        }
+
+        LocusButton {
+            theme: panel.theme
+            variant: "primary"
+            text: "Search"
+            enabled: !panel.saving &&
+                !!panel.accountSubject &&
+                !!queryField.text.trim()
+
+            onClicked: panel.search()
+        }
+
+        LocusButton {
+            theme: panel.theme
+            text: "Open source app"
+            enabled: !panel.saving && panel.selected >= 0
+
+            onClicked: panel.activate(panel.selected)
+        }
+    }
+
+    Shortcut {
+        sequence: "Ctrl+Return"
+        enabled: panel.visible && !panel.saving
+        onActivated: panel.activate(panel.selected)
+    }
+
+    Keys.onEscapePressed: function(event) {
+        if (!panel.saving) {
+            event.accepted = true
+            panel.backRequested()
+        }
+    }
+}

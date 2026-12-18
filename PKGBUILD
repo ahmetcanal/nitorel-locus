@@ -1,0 +1,61 @@
+pkgname=nitorel-locus
+pkgver=0.1.0
+pkgrel=4
+pkgdesc="Personal knowledge workspace for Omarchy"
+arch=('any')
+license=('MIT')
+url="https://github.com/chaoticbrainst-stack/nitorel-locus"
+depends=('bash' 'python' 'quickshell' 'libsecret' 'jq' 'hyprland' 'glib2' 'xdg-utils')
+options=('!strip')
+
+package() {
+    local root="$startdir"
+    local target="$pkgdir/usr/share/nitorel-locus"
+
+    install -d "$target"/{bridge,workspace,shell,assets,backgrounds}
+
+    install -m755 "$root"/bridge/locus-* "$target/bridge/"
+    install -m644 "$root/bridge/applications.json" "$target/bridge/"
+
+    install -m755 "$root"/workspace/locus-* "$target/workspace/"
+    install -m644 "$root/workspace/spaces.json" "$target/workspace/"
+
+    cp -a "$root/shell/com.nitorel.locus" "$target/shell/"
+    cp -a "$root/assets/." "$target/assets/"
+    cp -a "$root/backgrounds/." "$target/backgrounds/"
+
+    install -m644 "$root/colors.toml" "$target/"
+    install -m644 "$root/preview.png" "$target/"
+    install -m644 "$root/README.md" "$target/"
+
+    install -Dm644 "$root/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -m644 "$root/THIRD_PARTY_NOTICES.md" "$target/"
+
+
+    install -d "$pkgdir/usr/bin"
+
+    install -m755 "$root/scripts/locus-setup" \
+        "$pkgdir/usr/bin/locus-setup"
+
+
+    local cmd group
+    for cmd in locus-auth locus-catalog locus-launch locus-mcp locus-context locus-space; do
+        case "$cmd" in
+            locus-context|locus-space) group=workspace ;;
+            *) group=bridge ;;
+        esac
+
+        printf '#!/usr/bin/env bash\nexec "/usr/share/nitorel-locus/%s/%s" "$@"\n' \
+            "$group" "$cmd" > "$pkgdir/usr/bin/$cmd"
+
+        chmod 755 "$pkgdir/usr/bin/$cmd"
+    done
+
+    install -Dm644 \
+        "$root/integrations/systemd/locus-auth.service" \
+        "$pkgdir/usr/lib/systemd/user/locus-auth.service"
+
+    install -Dm644 \
+        "$root/integrations/systemd/locus-auth.timer" \
+        "$pkgdir/usr/lib/systemd/user/locus-auth.timer"
+}

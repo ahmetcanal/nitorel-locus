@@ -1,0 +1,644 @@
+#!/usr/bin/env python3
+
+import fcntl
+import math
+from datetime import date
+import json
+import os
+import re
+import runpy
+import sys
+import time
+import urllib.request
+import urllib.error
+from urllib.parse import urlsplit
+from pathlib import Path
+
+AUTH = runpy.run_path(
+    str(Path(__file__).resolve().with_name("locus-auth"))
+)
+
+ENDPOINT = "https://mcp.nitorel.com/mcp"
+
+
+def rpc(token, method, params):
+    req = urllib.request.Request(
+        ENDPOINT,
+        data=json.dumps({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": method,
+            "params": params
+        }).encode(),
+        headers={
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "User-Agent": "Nitorel-Locus/0.1.0",
+            "MCP-Protocol-Version": "2025-06-18"
+        }
+    )
+
+    with urllib.request.urlopen(req, timeout=20) as res:
+        data = json.load(res)
+
+    if data.get("error"):
+        raise RuntimeError("RPC error")
+
+    result = data["result"]
+
+    if result.get("isError"):
+        structured = result.get("structuredContent")
+        error = structured.get("error") if isinstance(structured, dict) else None
+        raise MCPToolError(error)
+
+    if method != "tools/call":
+        return result
+
+    return result.get("structuredContent", {})
+
+
+class MCPToolError(RuntimeError):
+    def __init__(self, error):
+        error = error if isinstance(error, dict) else {}
+        allowed = {
+            "missing_field", "unknown_field", "invalid_field",
+            "invalid_argument", "permission_denied", "plan_limit",
+            "locked", "conflict", "not_found", "has_dependents",
+            "unavailable", "pilot_closed", "upstream_error",
+            "invalid_response", "internal_error"
+        }
+
+        code = error.get("code")
+        self.code = (
+            code if isinstance(code, str) and code in allowed
+            else "tool_error"
+        )
+
+        self.details = {}
+
+        for key in ("app", "field", "scope", "read_with"):
+            value = error.get(key)
+            if isinstance(value, str) and re.fullmatch(
+                r"[A-Za-z0-9_.:-]{1,128}", value
+            ):
+                self.details[key] = value
+
+        status = error.get("status")
+        if type(status) is int and 100 <= status <= 599:
+            self.details["upstream_status"] = status
+
+        super().__init__(self.code)
+
+
+class AccountMismatch(RuntimeError):
+    pass
+
+
+def execute(method, params, expected_subject=None):
+    runtime = os.environ["XDG_RUNTIME_DIR"]
+
+    fd = os.open(
+        os.path.join(runtime, "nitorel-locus-auth.lock"),
+        os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW,
+        0o600
+    )
+
+    with os.fdopen(fd, "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+
+        session = AUTH["load"]()
+
+        if not session:
+            raise RuntimeError("Login required")
+
+        if expected_subject is not None:
+            if not expected_subject or session.get("sub") != expected_subject:
+                raise AccountMismatch()
+
+        AUTH["ensure_active"](session)
+
+        if session["expires_at"] <= time.time() + 60:
+            session = AUTH["refresh"](session)
+
+        try:
+            return rpc(
+                session["access_token"], method, params
+            )
+        except urllib.error.HTTPError as exc:
+            if exc.code != 401:
+                raise
+
+            session = AUTH["refresh"](session)
+
+            return rpc(
+                session["access_token"], method, params
+            )
+
+
+def personal_app(command):
+    payload = json.loads(sys.stdin.read(1048577))
+
+    if not isinstance(payload, dict):
+        raise ValueError("Invalid payload")
+
+    subject = payload.get("subject")
+
+    if not isinstance(subject, str) or not subject:
+        raise AccountMismatch()
+
+    day = payload.get("date")
+
+    if not isinstance(day, str):
+        raise ValueError("Invalid date")
+
+    try:
+        valid_date = date.fromisoformat(day).isoformat() == day
+    except ValueError:
+        valid_date = False
+
+    if not valid_date:
+        raise ValueError("Invalid date")
+
+    arguments = {"date": day}
+
+    def call(name):
+        result = execute("tools/call", {
+            "name": name,
+            "arguments": arguments
+        }, expected_subject=subject)
+
+        if not isinstance(result, dict):
+            raise RuntimeError("Invalid response")
+
+        return result
+
+    def habit_response(result):
+        habits = result.get("habits")
+
+        if result.get("date") != day or not isinstance(habits, list):
+            raise RuntimeError("Invalid Habit response")
+
+        for habit in habits:
+            if not isinstance(habit, dict):
+                raise RuntimeError("Invalid Habit record")
+
+            if not all(
+                isinstance(habit.get(key), str)
+                for key in ("id", "name")
+            ):
+                raise RuntimeError("Invalid Habit identity")
+
+            for key in ("progress", "target"):
+                value = habit.get(key)
+                if (
+                    type(value) not in (int, float)
+                    or not math.isfinite(value)
+                    or value < 0
+                ):
+                    raise RuntimeError("Invalid Habit progress")
+
+        return habits
+
+    if command == "habit-list":
+        result = call("list_habits")
+
+        return {
+            "state": "ready",
+            "date": day,
+            "habits": habit_response(result)
+        }
+
+    if command == "habit-check-in":
+        habit_id = payload.get("habit_id")
+        action = payload.get("action")
+        progress = payload.get("expected_progress")
+        operation_id = payload.get("operation_id")
+
+        if not isinstance(habit_id, str) or not re.fullmatch(
+            r"[A-Za-z0-9_.:-]{1,149}", habit_id
+        ):
+            raise ValueError("Invalid Habit ID")
+
+        if action not in ("complete", "undo"):
+            raise ValueError("Invalid action")
+
+        if (
+            type(progress) not in (int, float)
+            or not math.isfinite(progress)
+            or progress < 0
+        ):
+            raise ValueError("Invalid progress")
+
+        if not isinstance(operation_id, str) or not re.fullmatch(
+            r"[A-Za-z0-9_.:-]{16,128}", operation_id
+        ):
+            raise ValueError("Invalid operation ID")
+
+        arguments.update({
+            "habit_id": habit_id,
+            "action": action,
+            "expected_progress": progress,
+            "operation_id": operation_id
+        })
+
+        if "minutes" in payload:
+            minutes = payload["minutes"]
+
+            if (
+                type(minutes) not in (int, float)
+                or not math.isfinite(minutes)
+                or not 0 < minutes <= 1440
+            ):
+                raise ValueError("Invalid duration")
+
+            arguments["minutes"] = minutes
+
+        result = call("check_in_habit")
+
+        if result.get("operation_id") != operation_id:
+            raise RuntimeError("Unverified Habit update")
+
+        habits = habit_response(result)
+
+        if not any(h["id"] == habit_id for h in habits):
+            raise RuntimeError("Habit missing from response")
+
+        return {
+            "state": "saved",
+            "date": day,
+            "operation_id": operation_id,
+            "habits": habits
+        }
+
+    if command == "day-list":
+        offset = payload.get("offset", 0)
+
+        if type(offset) is not int or not 0 <= offset <= 10000:
+            raise ValueError("Invalid offset")
+
+        arguments["offset"] = offset
+        result = call("list_day_entries")
+
+        if not isinstance(result.get("entries"), list):
+            raise RuntimeError("Invalid Day response")
+
+        return {
+            **result,
+            "state": "ready",
+            "requested_date": day
+        }
+
+    if command == "day-create":
+        entry_id = payload.get("id")
+        text = payload.get("text", "")
+        mood = payload.get("mood")
+
+        if not isinstance(entry_id, str) or not re.fullmatch(
+            r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}",
+            entry_id
+        ):
+            raise ValueError("Invalid entry UUID")
+
+        if not isinstance(text, str) or len(text) > 50000:
+            raise ValueError("Invalid journal text")
+
+        if mood not in (
+            None, "toprak", "su", "denge",
+            "ruzgar", "ates", "isik"
+        ):
+            raise ValueError("Invalid mood")
+
+        if not text.strip() and mood is None:
+            raise ValueError("Empty journal entry")
+
+        arguments.update({
+            "id": entry_id,
+            "text": text,
+            "mood": mood
+        })
+
+        result = call("create_day_entry")
+
+        if result.get("id") != entry_id:
+            raise RuntimeError("Unverified Day entry")
+
+        return {
+            "state": "saved",
+            "id": entry_id,
+            "date": day
+        }
+
+    raise ValueError("Unknown personal app command")
+
+
+
+def knowledge_search():
+    from datetime import date, timedelta
+
+    payload = json.loads(sys.stdin.read(65537))
+    subject = payload.get("subject")
+    query = payload.get("query")
+    source = payload.get("source", "all")
+
+    if not isinstance(subject, str) or not subject:
+        raise ValueError("Subject required")
+
+    if not isinstance(query, str) or not 1 <= len(query.strip()) <= 200:
+        raise ValueError("Invalid query")
+
+    if source not in ("all", "dump", "marks", "day"):
+        raise ValueError("Invalid source")
+
+    query = query.strip()
+    today = date.today()
+
+    providers = [
+        ("dump", "search_dump_notes",
+         {"q": query, "view": "active"}, "items", 30),
+        ("marks", "list_marks",
+         {"query": query, "view": "all", "limit": 20}, "items", 20),
+        ("day", "search_day_entries",
+         {"query": query,
+          "from": (today - timedelta(days=364)).isoformat(),
+          "to": today.isoformat()}, "entries", 20)
+    ]
+
+    results = []
+    sources = {}
+
+    def clean(value, limit):
+        return value.strip()[:limit] if isinstance(value, str) else ""
+
+    for name, tool, args, key, limit in providers:
+        if source not in ("all", name):
+            continue
+
+        try:
+            response = execute(
+                "tools/call",
+                {"name": tool, "arguments": args},
+                expected_subject=subject
+            )
+
+            rows = response.get(key)
+            if not isinstance(rows, list):
+                raise RuntimeError("Invalid response")
+
+            batch = []
+
+            for row in rows:
+                rid = row.get("id")
+                if not isinstance(rid, str) or not rid:
+                    raise RuntimeError("Invalid record")
+
+                if name == "dump":
+                    excerpt = clean(row.get("text"), 500)
+                    title = excerpt.splitlines()[0][:100] if excerpt else "Dump note"
+                    timestamp = row.get("createdAt")
+                    url = "https://dump.nitorel.com"
+
+                elif name == "marks":
+                    title = clean(row.get("title"), 160) or "Bookmark"
+                    excerpt = clean(row.get("note") or row.get("description"), 500)
+                    timestamp = row.get("createdAt")
+                    url = "https://marks.nitorel.com/app"
+
+                else:
+                    title = clean(row.get("entry_date"), 10) or "Journal entry"
+                    excerpt = clean(row.get("excerpt"), 500)
+                    timestamp = row.get("entry_date")
+                    url = "https://day.nitorel.com/today"
+
+                batch.append({
+                    "source": name,
+                    "id": rid,
+                    "title": title,
+                    "excerpt": excerpt,
+                    "date": timestamp,
+                    "url": url
+                })
+
+            results.extend(batch)
+
+            sources[name] = {
+                "state": "ready",
+                "returned": len(batch),
+                "more": response.get("more") is True
+                        or len(rows) >= limit
+            }
+
+        except (AccountMismatch, AUTH["ReauthRequired"], AUTH["LogoutPending"]):
+            raise
+
+        except Exception as exc:
+            sources[name] = {
+                "state": "error",
+                "code": getattr(exc, "code", "unavailable")
+            }
+
+    session = AUTH["load"]()
+
+    if not session or session.get("sub") != subject:
+        raise AccountMismatch()
+
+    AUTH["ensure_active"](session)
+
+    failures = sum(
+        item["state"] == "error"
+        for item in sources.values()
+    )
+
+    return {
+        "state": "error" if failures == len(sources)
+                 else "partial" if failures else "ready",
+        "results": results,
+        "sources": sources
+    }
+
+
+def main():
+    if len(sys.argv) == 2 and sys.argv[1] == "knowledge-search":
+        return knowledge_search()
+
+    command = sys.argv[1] if len(sys.argv) == 2 else ""
+
+    if command in {
+        "habit-list", "habit-check-in",
+        "day-list", "day-create"
+    }:
+        return personal_app(command)
+
+    if command == "status":
+        result = execute("tools/call", {
+            "name": "get_dump_inbox",
+            "arguments": {"limit": 1}
+        })
+
+        if not isinstance(result.get("count"), int):
+            raise RuntimeError("Invalid response")
+
+        return {
+            "state": "ready",
+            "count": result["count"]
+        }
+
+    if command == "capture":
+        payload = json.loads(sys.stdin.read(32769))
+
+        text = payload.get("text", "").strip()
+        operation_id = payload.get("operation_id", "")
+        subject = payload.get("subject", "")
+
+        if not isinstance(subject, str) or not subject:
+            raise AccountMismatch()
+
+        if not 1 <= len(text) <= 2000:
+            raise ValueError("Invalid note length")
+
+        if not re.fullmatch(
+            r"[A-Za-z0-9_.:-]{16,128}", operation_id
+        ):
+            raise ValueError("Invalid operation ID")
+
+        result = execute("tools/call", {
+            "name": "capture_dump_note",
+            "arguments": {
+                "text": text,
+                "operation_id": operation_id
+            }
+        }, expected_subject=subject)
+
+        if (
+            not isinstance(result.get("id"), str)
+            or result.get("operation_id") != operation_id
+        ):
+            raise RuntimeError("Unverified capture")
+
+        return {
+            "state": "saved",
+            "id": result["id"],
+            "operation_id": operation_id
+        }
+
+
+    if command == "save-mark":
+        payload = json.loads(sys.stdin.read(131073))
+
+        if not isinstance(payload, dict):
+            raise ValueError("Invalid payload")
+
+        subject = payload.get("subject", "")
+        operation_id = payload.get("operation_id", "")
+        url = payload.get("url", "")
+        title = payload.get("title", "")
+        note = payload.get("note", "")
+        tags = payload.get("tags", [])
+
+        if not isinstance(subject, str) or not subject:
+            raise AccountMismatch()
+
+        if not isinstance(operation_id, str) or not re.fullmatch(
+            r"[A-Za-z0-9_.:-]{16,128}", operation_id
+        ):
+            raise ValueError("Invalid operation ID")
+
+        if not isinstance(url, str) or not 1 <= len(url) <= 2048:
+            raise ValueError("Invalid URL")
+
+        parsed = urlsplit(url)
+
+        if (
+            parsed.scheme.lower() not in {"http", "https"}
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+            or any(c.isspace() or ord(c) < 32 for c in url)
+        ):
+            raise ValueError("Invalid URL")
+
+        if not isinstance(title, str) or len(title) > 500:
+            raise ValueError("Invalid title")
+
+        if not isinstance(note, str) or len(note) > 10000:
+            raise ValueError("Invalid note")
+
+        if (
+            not isinstance(tags, list)
+            or len(tags) > 20
+            or not all(
+                isinstance(tag, str) and 1 <= len(tag) <= 60
+                for tag in tags
+            )
+        ):
+            raise ValueError("Invalid tags")
+
+        arguments = {
+            "url": url,
+            "operation_id": operation_id
+        }
+
+        if title:
+            arguments["title"] = title
+        if note:
+            arguments["note"] = note
+        if tags:
+            arguments["tags"] = tags
+
+        result = execute("tools/call", {
+            "name": "save_mark",
+            "arguments": arguments
+        }, expected_subject=subject)
+
+        if (
+            not isinstance(result.get("id"), str)
+            or not result["id"]
+            or result.get("operation_id") != operation_id
+        ):
+            raise RuntimeError("Unverified Marks save")
+
+        return {
+            "state": "saved",
+            "id": result["id"],
+            "operation_id": operation_id
+        }
+
+    raise ValueError("Unknown command")
+
+
+if __name__ == "__main__":
+    try:
+        result = main()
+        print(json.dumps(result, ensure_ascii=False))
+
+        if result.get("state") == "error":
+            sys.exit(1)
+    except AccountMismatch:
+        print(json.dumps({"state": "account_mismatch"}))
+        sys.exit(3)
+    except AUTH["LogoutPending"]:
+        print(json.dumps({"state": "logout_pending"}))
+        sys.exit(4)
+    except AUTH["ReauthRequired"]:
+        print(json.dumps({"state": "reauth_required"}))
+        sys.exit(2)
+    except MCPToolError as exc:
+        print(json.dumps({
+            "state": "error",
+            "error_type": "MCPToolError",
+            "code": exc.code,
+            **exc.details
+        }))
+        sys.exit(1)
+    except urllib.error.HTTPError as exc:
+        print(json.dumps({
+            "state": "error",
+            "http_status": exc.code
+        }))
+        sys.exit(1)
+    except Exception as exc:
+        print(json.dumps({
+            "state": "error",
+            "error_type": type(exc).__name__
+        }))
+        sys.exit(1)

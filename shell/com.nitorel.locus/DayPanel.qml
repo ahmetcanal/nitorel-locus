@@ -1,0 +1,432 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Controls
+import Quickshell.Io
+
+Column {
+    id: panel
+
+    required property LocusTheme theme
+
+    signal backRequested()
+
+    property string accountSubject: ""
+    property string draftSubject: ""
+    property string draftDate: ""
+    property string mood: ""
+    property var pending: null
+    property bool saving: false
+    property int entryCount: -1
+    property bool moreEntries: false
+    property string statusMessage: ""
+    property string responseText: ""
+
+    readonly property bool locked: saving || pending !== null
+
+    readonly property bool draftHidden:
+        !!draftSubject && draftSubject !== accountSubject
+
+
+    spacing: 12
+
+    function today() {
+        return Qt.formatDate(new Date(), "yyyy-MM-dd")
+    }
+
+    function focusEditor() {
+        editor.forceActiveFocus()
+    }
+
+    function newId() {
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx"
+            .replace(/[xy]/g, function(c) {
+                let r = Math.floor(Math.random() * 16)
+                return (c === "x" ? r : (r & 3) | 8)
+                    .toString(16)
+            })
+    }
+
+    function bindDraft() {
+        if (!draftSubject && accountSubject) {
+            draftSubject = accountSubject
+            draftDate = today()
+        }
+    }
+
+    function request(command, payload) {
+        if (saving)
+            return
+
+        worker.requestCommand = command
+        worker.payload = JSON.stringify(payload)
+        responseText = ""
+        saving = true
+        statusMessage = "Connecting..."
+        worker.stdinEnabled = true
+        worker.running = true
+    }
+
+    function load() {
+        if (saving || pending)
+            return
+
+        entryCount = -1
+        moreEntries = false
+
+        if (!accountSubject) {
+            statusMessage = "Verify your Nitorel account first."
+            return
+        }
+
+        request("day-list", {
+            subject: accountSubject,
+            date: today()
+        })
+    }
+
+    function submit() {
+        if (saving || !accountSubject)
+            return
+
+        if (pending) {
+            if (pending.subject !== accountSubject) {
+                statusMessage = "Account changed. Retry blocked."
+                return
+            }
+
+            request("day-create", pending)
+            return
+        }
+
+        if (editor.text.length > 50000) {
+            statusMessage = "Entry exceeds 50000 characters."
+            return
+        }
+
+        if (!editor.text.trim() && !mood)
+            return
+
+        bindDraft()
+
+        if (draftSubject !== accountSubject) {
+            statusMessage = "Draft belongs to another account."
+            return
+        }
+
+        if (draftDate !== today()) {
+            statusMessage = "Draft belongs to another date."
+            return
+        }
+
+        pending = {
+            subject: draftSubject,
+            date: draftDate,
+            id: newId(),
+            text: editor.text,
+            mood: mood || null
+        }
+
+        request("day-create", pending)
+    }
+
+    function clearDraft() {
+        editor.clear()
+        mood = ""
+        pending = null
+        draftSubject = ""
+        draftDate = ""
+    }
+
+    onVisibleChanged: {
+        if (visible)
+            Qt.callLater(load)
+        else {
+            entryCount = -1
+            moreEntries = false
+        }
+    }
+
+    onAccountSubjectChanged: {
+        entryCount = -1
+        moreEntries = false
+
+        if (visible && !saving && !pending)
+            Qt.callLater(load)
+    }
+
+    Process {
+        id: worker
+
+        property string requestCommand: ""
+        property string payload: ""
+
+        command: [
+            "bash", "-c",
+            'exec "locus-mcp" "$1"',
+            "locus", requestCommand
+        ]
+
+        stdinEnabled: false
+
+        onStarted: {
+            write(payload)
+            stdinEnabled = false
+        }
+
+        stdout: StdioCollector {
+            onStreamFinished: panel.responseText = text
+        }
+
+        onExited: function(exitCode, exitStatus) {
+            stdinEnabled = false
+            panel.saving = false
+
+            let result = {}
+
+            try {
+                result = JSON.parse(panel.responseText)
+            } catch (e) {
+                panel.statusMessage = "Invalid server response."
+                return
+            }
+
+            let sent = JSON.parse(payload)
+
+            if (sent.subject !== panel.accountSubject) {
+                panel.entryCount = -1
+                panel.statusMessage = "Account changed."
+                return
+            }
+
+            if (exitCode === 0 &&
+                requestCommand === "day-list" &&
+                result.state === "ready" &&
+                result.date === sent.date &&
+                Array.isArray(result.entries)) {
+
+                panel.entryCount = result.entries.length
+                panel.moreEntries = result.more === true
+                panel.statusMessage = "Up to date"
+                return
+            }
+
+            if (exitCode === 0 &&
+                requestCommand === "day-create" &&
+                result.state === "saved" &&
+                result.id === sent.id &&
+                result.date === sent.date) {
+
+                panel.clearDraft()
+                panel.load()
+                return
+            }
+
+            if (result.state === "reauth_required") {
+                panel.statusMessage = "Sign in again."
+                return
+            }
+
+            if (result.state === "logout_pending") {
+                panel.statusMessage = "Resolve incomplete sign-out."
+                return
+            }
+
+            if (result.code === "locked") {
+                panel.statusMessage = "Journal is locked. Open Day."
+                return
+            }
+
+            panel.statusMessage = panel.pending
+                ? "Save not confirmed. Draft retained."
+                : "Unable to load journal."
+        }
+    }
+
+    Row {
+        spacing: 12
+
+        Image {
+            width: 42
+            height: 42
+            source: "assets/day.webp"
+            fillMode: Image.PreserveAspectFit
+        }
+
+        Column {
+            Text {
+                text: "Nitorel Day"
+                color: panel.theme.foreground
+                font.pixelSize: 24
+                font.weight: Font.DemiBold
+            }
+
+            Text {
+                text: panel.today()
+                color: panel.theme.muted
+                font.pixelSize: 12
+            }
+        }
+    }
+
+    Text {
+        text: panel.entryCount < 0
+            ? "Journal status unavailable"
+            : panel.entryCount === 0
+                ? "No entries today"
+                : panel.entryCount +
+                    (panel.moreEntries ? "+" : "") +
+                    " entries today"
+
+        color: panel.theme.muted
+        font.pixelSize: 13
+    }
+
+    ScrollView {
+        width: parent.width
+        height: panel.draftHidden ? 0 : 200
+        visible: !panel.draftHidden
+        clip: true
+
+        LocusTextArea {
+            theme: panel.theme
+            id: editor
+
+            placeholderText: "How was your day?"
+            wrapMode: TextEdit.Wrap
+            color: panel.theme.foreground
+
+            readOnly: panel.locked ||
+                !panel.accountSubject ||
+                (!!panel.draftSubject &&
+                 panel.draftSubject !== panel.accountSubject)
+
+
+            onTextChanged: {
+                if (text.length > 0)
+                    panel.bindDraft()
+            }
+
+        }
+    }
+
+    Text {
+        visible: !panel.draftHidden
+        text: "Mood · optional"
+        color: panel.theme.muted
+        font.pixelSize: 12
+    }
+
+    Grid {
+        width: parent.width
+        visible: !panel.draftHidden
+        columns: 3
+        spacing: 6
+
+        Repeater {
+            model: [
+                { key: "toprak", label: "Toprak" },
+                { key: "su", label: "Su" },
+                { key: "denge", label: "Denge" },
+                { key: "ruzgar", label: "Rüzgar" },
+                { key: "ates", label: "Ateş" },
+                { key: "isik", label: "Işık" }
+            ]
+
+            delegate: LocusButton {
+                theme: panel.theme
+                required property var modelData
+
+                width: (panel.width - 12) / 3
+                height: 48
+                text: modelData.label
+                checkable: true
+                checked: panel.mood === modelData.key
+
+                enabled: !panel.locked &&
+                    !!panel.accountSubject &&
+                    (!panel.draftSubject ||
+                     panel.draftSubject === panel.accountSubject)
+
+                onClicked: {
+                    panel.bindDraft()
+                    panel.mood = panel.mood === modelData.key
+                        ? "" : modelData.key
+                }
+            }
+        }
+    }
+
+    Text {
+        width: parent.width
+        text: panel.statusMessage
+        color: panel.theme.muted
+        wrapMode: Text.WordWrap
+        font.pixelSize: 12
+    }
+
+    Row {
+        spacing: 8
+
+        LocusButton {
+            theme: panel.theme
+            text: "Back"
+            enabled: !panel.saving
+            onClicked: panel.backRequested()
+        }
+
+        LocusButton {
+            theme: panel.theme
+            variant: "ghost"
+            text: "Clear"
+            enabled: !panel.saving &&
+                (!!editor.text || !!panel.mood || !!panel.pending)
+
+            onClicked: discardDialog.open()
+        }
+
+        LocusButton {
+            theme: panel.theme
+            variant: "primary"
+            text: panel.pending ? "Retry" : "Save entry"
+
+            enabled: !panel.saving &&
+                !!panel.accountSubject &&
+                editor.text.length <= 50000 &&
+                (!panel.draftSubject ||
+                 panel.draftSubject === panel.accountSubject) &&
+                (!!editor.text.trim() || !!panel.mood)
+
+            onClicked: panel.submit()
+        }
+    }
+
+    Dialog {
+        id: discardDialog
+        title: "Discard local draft?"
+        modal: true
+        standardButtons: Dialog.Ok | Dialog.Cancel
+
+        contentItem: Text {
+            width: 280
+            wrapMode: Text.WordWrap
+            color: panel.theme.foreground
+            text: "The local draft will be cleared. "
+                + "An unconfirmed save may already exist on the server."
+        }
+
+        onAccepted: panel.clearDraft()
+    }
+
+    Shortcut {
+        sequence: "Ctrl+Return"
+        enabled: panel.visible && !panel.saving
+        onActivated: panel.submit()
+    }
+
+    Keys.onEscapePressed: function(event) {
+        if (!panel.saving) {
+            event.accepted = true
+            panel.backRequested()
+        }
+    }
+}

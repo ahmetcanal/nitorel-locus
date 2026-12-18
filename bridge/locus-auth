@@ -1,0 +1,438 @@
+#!/usr/bin/env python3
+
+import base64
+import hashlib
+import hmac
+import json
+import secrets
+import shutil
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+import urllib.error
+import http.server
+import os
+import fcntl
+
+BASE = "https://auth.nitorel.com/api/auth/oauth2"
+CLIENT_ID = "xthccPFYBennzlUHOdeIZuBkanMMKnpW"
+REDIRECT = "http://127.0.0.1:47824/callback"
+SCOPES = "openid profile email offline_access dump:read dump:write dump:notes:read marks:read marks:write habit:write day:read day:write"
+KEY = ["application", "nitorel-locus", "type", "oauth"]
+STANDALONE_BROWSERS = (
+    "chromium",
+    "chromium-browser",
+    "google-chrome-stable",
+    "google-chrome",
+    "firefox",
+    "brave",
+    "brave-browser",
+    "vivaldi-stable",
+    "microsoft-edge-stable",
+)
+
+
+def default_browser_is_surf():
+    try:
+        p = subprocess.run(
+            ["xdg-settings", "get", "default-web-browser"],
+            capture_output=True, text=True, timeout=5
+        )
+        return p.returncode == 0 and "nitorel-surf" in p.stdout.strip().lower()
+    except Exception:
+        return False
+
+
+def choose_auth_browser():
+    override = os.environ.get("LOCUS_AUTH_BROWSER", "").strip()
+    if override:
+        resolved = shutil.which(override)
+        if resolved:
+            return [resolved]
+
+    if default_browser_is_surf():
+        for candidate in STANDALONE_BROWSERS:
+            resolved = shutil.which(candidate)
+            if resolved:
+                return [resolved]
+
+    return ["xdg-open"]
+
+
+def open_authorize_url(url):
+    cmd = choose_auth_browser()
+    if os.path.basename(cmd[0]) == "xdg-open":
+        subprocess.run([*cmd, url], check=True)
+    else:
+        subprocess.Popen(
+            [*cmd, url],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+
+def request(path, data=None, token=None, form=False):
+    headers = {
+        "Accept": "application/json",
+        "User-Agent": "Nitorel-Locus/0.1.0"
+    }
+    body = None
+    if data is not None:
+        headers["Content-Type"] = (
+            "application/x-www-form-urlencoded"
+            if form else "application/json"
+        )
+        body = (
+            urllib.parse.urlencode(data).encode()
+            if form else json.dumps(data).encode()
+        )
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    req = urllib.request.Request(
+        BASE + "/" + path, data=body, headers=headers
+    )
+    with urllib.request.urlopen(req, timeout=20) as res:
+        raw = res.read()
+        return json.loads(raw) if raw else {}
+
+class ReauthRequired(RuntimeError):
+    pass
+
+
+class LogoutPending(RuntimeError):
+    pass
+
+
+def ensure_active(value):
+    if value.get("logout_state"):
+        raise LogoutPending()
+    if value.get("reauth_required"):
+        raise ReauthRequired()
+
+
+def persist_state(value):
+    save(value)
+    if load() != value:
+        raise RuntimeError("Auth state persistence failed")
+
+
+
+def load():
+    p = subprocess.run(
+        ["secret-tool", "lookup", *KEY],
+        capture_output=True, text=True, timeout=15
+    )
+    if p.returncode:
+        if p.stderr.strip():
+            raise RuntimeError("Keyring unavailable")
+        return None
+    return json.loads(p.stdout) if p.stdout.strip() else None
+
+def save(value):
+    subprocess.run(
+        ["secret-tool", "store",
+         "--label=Nitorel Locus OAuth", *KEY],
+        input=json.dumps(value), text=True,
+        check=True, timeout=30
+    )
+
+def clear():
+    subprocess.run(
+        ["secret-tool", "clear", *KEY],
+        check=True, timeout=15
+    )
+
+def store_token(client, token, previous=None):
+    value = {
+        "client_id": client,
+        "access_token": token["access_token"],
+        "refresh_token": token.get("refresh_token") or (
+            previous or {}
+        ).get("refresh_token"),
+        "expires_at": time.time() + int(
+            token.get("expires_in", 3600)
+        )
+    }
+    if previous and previous.get("sub"):
+        value["sub"] = previous["sub"]
+
+    save(value)
+    persisted = load()
+
+    if persisted != value:
+        raise RuntimeError("Credential persistence failed")
+
+    return persisted
+
+def login():
+    previous = load()
+    if previous and previous.get("logout_state"):
+        raise LogoutPending()
+    if previous and not previous.get("reauth_required"):
+        raise RuntimeError("Existing session; use status or logout")
+
+    verifier = secrets.token_urlsafe(48)
+    challenge = base64.urlsafe_b64encode(
+        hashlib.sha256(verifier.encode()).digest()
+    ).decode().rstrip("=")
+    state = secrets.token_urlsafe(32)
+    result = {}
+
+    class Callback(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            parsed = urllib.parse.urlparse(self.path)
+            query = urllib.parse.parse_qs(parsed.query)
+            valid = (
+                parsed.path == "/callback"
+                and hmac.compare_digest(
+                    query.get("state", [""])[0], state
+                )
+            )
+            if not valid:
+                self.send_error(404)
+                return
+
+            result["code"] = query.get("code", [None])[0]
+            result["done"] = True
+
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(
+                "Nitorel Locus: uygulamaya dönebilirsiniz.".encode()
+            )
+
+    with http.server.HTTPServer(
+        ("127.0.0.1", 47824), Callback
+    ) as server:
+        server.timeout = 1
+
+        client = CLIENT_ID
+
+        params = {
+            "response_type": "code",
+            "client_id": client,
+            "redirect_uri": REDIRECT,
+            "scope": SCOPES,
+            "state": state,
+            "code_challenge": challenge,
+            "code_challenge_method": "S256"
+        }
+
+        open_authorize_url(
+            BASE + "/authorize?" + urllib.parse.urlencode(params)
+        )
+
+        deadline = time.monotonic() + 300
+        while not result.get("done"):
+            if time.monotonic() >= deadline:
+                raise RuntimeError("Login timeout")
+            server.handle_request()
+
+    if not result.get("code"):
+        raise RuntimeError("Login cancelled")
+
+    token = request("token", {
+        "grant_type": "authorization_code",
+        "client_id": client,
+        "redirect_uri": REDIRECT,
+        "code": result["code"],
+        "code_verifier": verifier
+    }, form=True)
+
+    store_token(client, token)
+    status()
+
+def refresh(value):
+    ensure_active(value)
+
+    if not value.get("refresh_token"):
+        raise ReauthRequired()
+
+    try:
+        token = request("token", {
+            "grant_type": "refresh_token",
+            "client_id": value["client_id"],
+            "refresh_token": value["refresh_token"]
+        }, form=True)
+    except urllib.error.HTTPError as exc:
+        try:
+            body = json.loads(exc.read(4096))
+        except Exception:
+            body = {}
+
+        if (
+            exc.code == 400
+            and isinstance(body, dict)
+            and body.get("error") == "invalid_grant"
+        ):
+            blocked = dict(value)
+            blocked["reauth_required"] = True
+            save(blocked)
+
+            if load() != blocked:
+                raise RuntimeError("Auth state persistence failed")
+
+            raise ReauthRequired() from None
+
+        raise
+
+    return store_token(value["client_id"], token, value)
+
+
+def status():
+    value = load()
+    if not value:
+        print(json.dumps({"state": "signed_out"}))
+        return
+
+    ensure_active(value)
+
+    if value["expires_at"] <= time.time() + 60:
+        value = refresh(value)
+
+    try:
+        profile = request(
+            "userinfo", token=value["access_token"]
+        )
+    except urllib.error.HTTPError as exc:
+        if exc.code != 401:
+            raise
+        value = refresh(value)
+        profile = request(
+            "userinfo", token=value["access_token"]
+        )
+
+    subject = profile.get("sub")
+
+    if not isinstance(subject, str) or not subject:
+        raise RuntimeError("Unverified profile")
+
+    if value.get("sub") and value["sub"] != subject:
+        blocked = dict(value)
+        blocked["reauth_required"] = True
+        save(blocked)
+        raise ReauthRequired()
+
+    if value.get("sub") != subject:
+        value["sub"] = subject
+        save(value)
+
+        if load() != value:
+            raise RuntimeError("Account binding persistence failed")
+
+    print(json.dumps({
+        "state": "verified",
+        "verified_at": int(time.time()),
+        "profile": {
+            k: profile.get(k)
+            for k in ("sub", "name", "email", "picture")
+        }
+    }, ensure_ascii=False))
+
+def finish_logout():
+    clear()
+    if load() is not None:
+        raise RuntimeError("Credential cleanup failed")
+    print(json.dumps({"state": "signed_out"}))
+
+
+def logout():
+    value = load()
+
+    if not value:
+        print(json.dumps({"state": "signed_out"}))
+        return
+
+    if value.get("logout_state") == "revoked":
+        finish_logout()
+        return
+
+    if value.get("logout_state"):
+        raise LogoutPending()
+
+    pending = dict(value)
+    pending["logout_state"] = "pending"
+    persist_state(pending)
+
+    if pending.get("refresh_token"):
+        request("revoke", {
+            "client_id": pending["client_id"],
+            "token": pending["refresh_token"],
+            "token_type_hint": "refresh_token"
+        }, form=True)
+
+    pending["logout_state"] = "revoked"
+    persist_state(pending)
+    finish_logout()
+
+
+def discard_session():
+    value = load()
+
+    if not value or not value.get("logout_state"):
+        raise RuntimeError("No interrupted logout")
+
+    finish_logout()
+
+
+def main():
+    command = sys.argv[1] if len(sys.argv) == 2 else "status"
+    commands = {
+        "login": login,
+        "status": status,
+        "logout": logout,
+        "discard-session": discard_session
+    }
+    if command not in commands:
+        raise RuntimeError("Unknown command")
+
+    runtime = os.environ["XDG_RUNTIME_DIR"]
+    fd = os.open(
+        os.path.join(runtime, "nitorel-locus-auth.lock"),
+        os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600
+    )
+    with os.fdopen(fd, "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        commands[command]()
+
+if __name__ == "__main__":
+    try:
+        main()
+    except LogoutPending:
+        print(json.dumps({"state": "logout_pending"}))
+        sys.exit(4)
+    except ReauthRequired:
+        print(json.dumps({"state": "reauth_required"}))
+        sys.exit(2)
+    except urllib.error.HTTPError as exc:
+        try:
+            body = json.loads(exc.read(4096))
+            if not isinstance(body, dict):
+                body = {}
+        except Exception:
+            body = {}
+        print(json.dumps({
+            "oauth_error": body.get("error"),
+            "oauth_description": body.get("error_description"),
+            "server_code": body.get("code"),
+            "state": "error",
+            "http_status": exc.code,
+            "endpoint": urllib.parse.urlsplit(exc.url).path,
+            "reason": str(exc.reason),
+            "content_type": exc.headers.get("Content-Type")
+        }))
+        sys.exit(1)
+    except Exception as exc:
+        print(json.dumps({
+            "state": "error",
+            "error_type": type(exc).__name__
+        }))
+        sys.exit(1)

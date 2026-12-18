@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+target="/usr/share/nitorel-locus/shell/com.nitorel.locus"
+plugin="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/com.nitorel.locus"
+
+managed() {
+    [[ -L "$plugin" ]] &&
+    [[ "$(readlink "$plugin")" == "$target" ]]
+}
+
+case "${1:-status}" in
+    install)
+        test -f "$target/manifest.json"
+        mkdir -p "$(dirname "$plugin")"
+
+        if managed; then
+            echo "Nitorel Locus already activated."
+        elif [[ -e "$plugin" || -L "$plugin" ]]; then
+            echo "Existing unmanaged plugin. Back it up first." >&2
+            exit 1
+        else
+            ln -s "$target" "$plugin"
+            echo "Nitorel Locus activated."
+        fi
+        ;;
+    uninstall)
+        if managed; then
+            unlink "$plugin"
+            echo "Nitorel Locus deactivated."
+        elif [[ -e "$plugin" || -L "$plugin" ]]; then
+            echo "Unmanaged plugin preserved." >&2
+            exit 1
+        else
+            echo "Nitorel Locus already inactive."
+        fi
+        ;;
+    status)
+        if managed && [[ -f "$target/manifest.json" ]]; then
+            echo "active"
+        elif [[ -e "$plugin" || -L "$plugin" ]]; then
+            echo "unmanaged or broken"
+            exit 1
+        else
+            echo "inactive"
+        fi
+        ;;
+    *)
+        echo "Usage: locus-setup {install|uninstall|status}" >&2
+        exit 2
+        ;;
+esac

@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import qs.Ui
 import qs.Commons
 
@@ -8,70 +9,39 @@ BarWidget {
     id: root
     moduleName: "com.nitorel.locus"
 
-    readonly property var contexts: [
-    {
-        "id": "inbox",
-        "name": "Inbox",
-        "color": "#F2C48D",
-        "icon": "dump",
-        "apps": [
-            "Dump"
-        ],
-        "slot": 5
-    },
-    {
-        "id": "research",
-        "name": "Research",
-        "color": "#F0A9B0",
-        "icon": "surf",
-        "apps": [
-            "Surf",
-            "Marks"
-        ],
-        "slot": 6
-    },
-    {
-        "id": "think",
-        "name": "Think",
-        "color": "#B8A3FF",
-        "icon": "think.webp",
-        "apps": [
-            "Contour",
-            "Obsidian"
-        ],
-        "slot": 7
-    },
-    {
-        "id": "create",
-        "name": "Create",
-        "color": "#86D0C6",
-        "icon": "create.webp",
-        "apps": [
-            "Nitorel",
-            "Editor"
-        ],
-        "slot": 8
-    },
-    {
-        "id": "review",
-        "name": "Review",
-        "color": "#94B5E8",
-        "icon": "review.webp",
-        "apps": [
-            "Day",
-            "Habit"
-        ],
-        "slot": 9
-    },
-    {
-        "id": "personal",
-        "name": "Personal",
-        "color": "#B4B9C4",
-        "icon": "personal.webp",
-        "apps": [],
-        "slot": 10
+    property var contexts: []
+
+    Process {
+        id: catalogReader
+
+        running: true
+
+        command: [
+            "bash", "-c",
+            'exec "locus-catalog"'
+        ]
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const entries = JSON.parse(text)
+
+                    root.contexts = entries
+                        .filter(entry =>
+                            entry.category === "WORKSPACES")
+                        .map(entry => ({
+                            id: entry.id,
+                            name: entry.name,
+                            icon: entry.icon,
+                            color: entry.color,
+                            slot: Number(entry.shortcut) || 10
+                        }))
+                } catch (error) {
+                    console.warn("Locus: workspace catalog unavailable")
+                }
+            }
+        }
     }
-]
 
     readonly property var hostWindow: root.QsWindow.window
 
@@ -109,7 +79,7 @@ BarWidget {
             radius: 8
 
             color: logoMouse.containsMouse
-                ? "#302A45" : "transparent"
+                ? Style.hoverFill : "transparent"
 
             Image {
                 anchors.centerIn: parent
@@ -157,12 +127,12 @@ BarWidget {
                 height: root.unit
                 radius: 8
 
-                color: selected ? "#302A45"
-                    : pointer.containsMouse ? "#171D29"
+                color: selected ? Style.selectedFill
+                    : pointer.containsMouse ? Style.hoverFill
                     : "transparent"
 
                 border.width: selected ? 1 : 0
-                border.color: modelData.color
+                border.color: Style.selectedBorderColor
 
                 Behavior on color {
                     enabled: !Style.reduceMotion
@@ -191,7 +161,7 @@ BarWidget {
                         anchors.verticalCenter: parent.verticalCenter
 
                         text: context.modelData.name
-                        color: "#F3EFE6"
+                        color: Color.foreground
                         font.family: "Inter"
                         font.pixelSize: 11
                         font.weight: Font.DemiBold

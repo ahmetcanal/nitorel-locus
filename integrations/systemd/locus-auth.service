@@ -1,0 +1,10 @@
+[Unit]
+Description=Nitorel Locus Session Verification
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/locus-auth status
+TimeoutStartSec=60
+StandardOutput=null
+StandardError=null
+NoNewPrivileges=true

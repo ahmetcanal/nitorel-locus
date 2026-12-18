@@ -2,141 +2,124 @@
 import QtQuick
 import QtQuick.Controls
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 
 Item {
     id: root
 
+    LocusTheme {
+        id: locusTheme
+    }
+
+    function showSettings() {
+        panelMode = "settings"
+        Qt.callLater(function() {
+            settingsPanel.forceActiveFocus()
+        })
+    }
+
     property var shell: null
     property var manifest: null
     property string omarchyPath: ""
     property bool opened: false
     property int selected: 0
-    property bool captureMode: false
+    property string panelMode: "launcher"
 
     function showCapture() {
-        captureMode = true
+        panelMode = "capture"
         Qt.callLater(function() {
             capturePanel.focusEditor()
         })
     }
 
+    function showMarks() {
+        panelMode = "marks"
+        Qt.callLater(function() {
+            marksPanel.focusEditor()
+        })
+    }
+
+    function showHabit() {
+        panelMode = "habit"
+        Qt.callLater(function() {
+            habitPanel.focusEditor()
+        })
+    }
+
+    function showDay() {
+        panelMode = "day"
+        Qt.callLater(function() {
+            dayPanel.focusEditor()
+        })
+    }
+
+    function showKnowledgeSearch() {
+        panelMode = "knowledge-search"
+        Qt.callLater(function() {
+            knowledgePanel.focusEditor()
+        })
+    }
+
     function showLauncher() {
-        captureMode = false
+        panelMode = "launcher"
         Qt.callLater(function() {
             search.forceActiveFocus()
         })
     }
 
-    readonly property color ink: "#0A0D14"
-    readonly property color surface: "#171D29"
-    readonly property color paper: "#F3EFE6"
-    readonly property color accent: "#B8A3FF"
-    readonly property color muted: "#B4B9C4"
-    readonly property color outline: "#302A45"
+    readonly property color ink: locusTheme.background
+    readonly property color surface: locusTheme.surface
+    readonly property color paper: locusTheme.foreground
+    readonly property color accent: locusTheme.accent
+    readonly property color muted: locusTheme.muted
+    readonly property color outline: locusTheme.outline
 
-    readonly property var entries: [
-    {
-        "name": "Nitorel",
-        "detail": "Personal knowledge workspace",
-        "icon": "nitorel.webp",
-        "category": "APPLICATIONS",
-        "color": "#B8A3FF",
-        "shortcut": "",
-        "command": "locus-launch nitorel"
-    },
-    {
-        "name": "Nitorel Surf",
-        "detail": "Research and discovery",
-        "icon": "surf",
-        "category": "APPLICATIONS",
-        "color": "#B8A3FF",
-        "shortcut": "",
-        "command": "locus-launch surf"
-    },
-    {
-        "name": "Dump",
-        "detail": "Capture thoughts",
-        "icon": "dump",
-        "category": "APPLICATIONS",
-        "color": "#B8A3FF",
-        "shortcut": "",
-        "command": "locus-launch dump"
-    },
-    {
-        "name": "Marks",
-        "detail": "Collect and organize knowledge",
-        "icon": "marks",
-        "category": "APPLICATIONS",
-        "color": "#B8A3FF",
-        "shortcut": "",
-        "command": "locus-launch marks"
-    },
-    {
-        "name": "Day",
-        "detail": "Reflect on your day",
-        "icon": "day.webp",
-        "category": "APPLICATIONS",
-        "color": "#B8A3FF",
-        "shortcut": "",
-        "command": "locus-launch day"
-    },
-    {
-        "name": "Inbox",
-        "detail": "Dump",
-        "icon": "dump",
-        "category": "WORKSPACES",
-        "color": "#F2C48D",
-        "shortcut": "5",
-        "command": "locus-context inbox"
-    },
-    {
-        "name": "Research",
-        "detail": "Surf · Marks",
-        "icon": "surf",
-        "category": "WORKSPACES",
-        "color": "#F0A9B0",
-        "shortcut": "6",
-        "command": "locus-context research"
-    },
-    {
-        "name": "Think",
-        "detail": "Contour · Obsidian",
-        "icon": "think.webp",
-        "category": "WORKSPACES",
-        "color": "#B8A3FF",
-        "shortcut": "7",
-        "command": "locus-context think"
-    },
-    {
-        "name": "Create",
-        "detail": "Nitorel · Editor",
-        "icon": "create.webp",
-        "category": "WORKSPACES",
-        "color": "#86D0C6",
-        "shortcut": "8",
-        "command": "locus-context create"
-    },
-    {
-        "name": "Review",
-        "detail": "Day · Habit",
-        "icon": "review.webp",
-        "category": "WORKSPACES",
-        "color": "#94B5E8",
-        "shortcut": "9",
-        "command": "locus-context review"
-    },
-    {
-        "name": "Personal",
-        "detail": "",
-        "icon": "personal.webp",
-        "category": "WORKSPACES",
-        "color": "#B4B9C4",
-        "shortcut": "0",
-        "command": "locus-context personal"
+    property var entries: []
+    property string catalogState: "loading"
+
+    function reloadCatalog() {
+        if (!catalogProcess.running)
+            catalogProcess.running = true
     }
-]
+
+    Component.onCompleted: reloadCatalog()
+
+    Process {
+        id: catalogProcess
+
+        command: [
+            "bash", "-c",
+            'exec "locus-catalog"'
+        ]
+
+        stdout: StdioCollector {
+            id: catalogOutput
+        }
+
+        onExited: function(exitCode, exitStatus) {
+            try {
+                if (exitCode !== 0)
+                    throw new Error("Catalog process failed")
+
+                const data = JSON.parse(catalogOutput.text)
+
+                if (!Array.isArray(data) || data.length === 0)
+                    throw new Error("Invalid catalog")
+
+                root.entries = data
+                root.catalogState = "ready"
+
+                console.log("LOCUS_CATALOG",
+                            "state=ready",
+                            "entries=" + data.length)
+            } catch (error) {
+                root.catalogState = "error"
+                console.warn("LOCUS_CATALOG", "state=error")
+            }
+        }
+    }
 
     property var results: entries.filter(function(e) {
         return (e.name + " " + e.detail)
@@ -243,7 +226,7 @@ Item {
     }
 
     function open(payloadJson) {
-        captureMode = false
+        panelMode = "launcher"
 
         search.text = ""
         selected = 0
@@ -254,6 +237,9 @@ Item {
     }
 
     function close() {
+        if (capturePanel.saving || marksPanel.saving ||
+            habitPanel.saving || dayPanel.saving || knowledgePanel.saving)
+            return
         opened = false
     }
 
@@ -267,8 +253,28 @@ Item {
 
         var command = results[index].command
 
-        if (command === "locus-launch dump") {
+        if (results[index].action === "capture") {
             showCapture()
+            return
+        }
+
+        if (results[index].action === "save-mark") {
+            showMarks()
+            return
+        }
+
+        if (results[index].action === "habit-panel") {
+            showHabit()
+            return
+        }
+
+        if (results[index].action === "day-panel") {
+            showDay()
+            return
+        }
+
+        if (results[index].action === "knowledge-search") {
+            showKnowledgeSearch()
             return
         }
 
@@ -310,13 +316,23 @@ Item {
                 anchors.centerIn: parent
                 width: Math.min(780, parent.width - 32)
                 height: Math.min(
-                    (root.captureMode
-        ? capturePanel.implicitHeight
-        : content.implicitHeight) + 48,
+                    (root.panelMode === "capture"
+                        ? capturePanel.implicitHeight
+                        : root.panelMode === "marks"
+                        ? marksPanel.implicitHeight
+                        : root.panelMode === "habit"
+                        ? habitPanel.implicitHeight
+                        : root.panelMode === "day"
+                        ? dayPanel.implicitHeight
+                        : root.panelMode === "knowledge-search"
+                        ? knowledgePanel.implicitHeight
+                        : root.panelMode === "settings"
+                        ? settingsPanel.implicitHeight
+                        : content.implicitHeight) + 48,
                     parent.height - 32
                 )
 
-                radius: 24
+                radius: locusTheme.radiusLarge
                 color: root.ink
                 border.width: 1
                 border.color: root.outline
@@ -326,26 +342,134 @@ Item {
                 }
 
                 CapturePanel {
+
+                    theme: locusTheme
                     id: capturePanel
-                    visible: root.captureMode
+                    accountSubject: accountProfile.sessionState === "verified"
+                        ? accountProfile.accountSubject : ""
+                    visible: root.panelMode === "capture"
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.margins: 24
                     onBackRequested: root.showLauncher()
+                    onSaved: root.close()
+                }
+
+                MarksPanel {
+
+                    theme: locusTheme
+                    id: marksPanel
+                    accountSubject:
+                        accountProfile.sessionState === "verified"
+                        ? accountProfile.accountSubject : ""
+
+                    visible: root.panelMode === "marks"
+
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 24
+
+                    onBackRequested: root.showLauncher()
+                    onSaved: root.close()
+                }
+
+                HabitPanel {
+
+                    theme: locusTheme
+                    id: habitPanel
+                    accountSubject:
+                        accountProfile.sessionState === "verified"
+                        ? accountProfile.accountSubject : ""
+
+                    visible: root.opened && root.panelMode === "habit"
+
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 24
+
+                    onBackRequested: root.showLauncher()
+                }
+
+                DayPanel {
+
+                    theme: locusTheme
+                    id: dayPanel
+                    accountSubject:
+                        accountProfile.sessionState === "verified"
+                        ? accountProfile.accountSubject : ""
+
+                    visible: root.opened && root.panelMode === "day"
+
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 24
+
+                    onBackRequested: root.showLauncher()
+                }
+
+                SearchPanel {
+
+                    theme: locusTheme
+                    id: knowledgePanel
+
+                    accountSubject:
+                        accountProfile.sessionState === "verified"
+                        ? accountProfile.accountSubject : ""
+
+                    visible: root.opened &&
+                        root.panelMode === "knowledge-search"
+
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 24
+
+                    onBackRequested: root.showLauncher()
+
+                    onOpenRequested: function(source) {
+                        if (["dump", "marks", "day"].indexOf(source) < 0)
+                            return
+
+                        root.close()
+                        Util.execDetached("locus-launch " + source)
+                    }
+                }
+
+                SettingsPanel {
+                    id: settingsPanel
+                    theme: locusTheme
+
+                    visible: root.opened &&
+                        root.panelMode === "settings"
+
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 24
+
+                    onBackRequested: root.showLauncher()
                 }
 
                 Column {
                     id: content
-                    visible: !root.captureMode
+                    visible: root.panelMode === "launcher"
 
                     anchors.fill: parent
                     anchors.margins: 24
                     spacing: 16
 
-                    Row {
+                    Item {
                         width: parent.width
-                        spacing: 14
+                        height: 52
+
+                        Row {
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 14
 
                         Image {
                             width: 48
@@ -371,9 +495,22 @@ Item {
                                 font.pixelSize: 13
                             }
                         }
+
+                        }
+
+                        Profile {
+                            id: accountProfile
+                            theme: locusTheme
+                            onSettingsRequested: root.showSettings()
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(240, parent.width * 0.42)
+                            active: root.opened
+                        }
                     }
 
-                    TextField {
+                    LocusTextField {
+                        theme: locusTheme
                         id: search
 
                         width: parent.width
@@ -509,18 +646,18 @@ Keys.onDownPressed: root.moveSelection(0, 1)
                                                 )
 
                                                 height: section.modelData ===
-                                                    "APPLICATIONS" ? 100 : 76
+                                                    "APPLICATIONS" ? 88 : 72
 
                                                 radius: 12
 
                                                 color: resultIndex >= 0 && root.selected === resultIndex
-                                                    ? root.outline : root.surface
+                                                    ? locusTheme.selection : root.surface
 
                                                 border.width: 1
 
                                                 border.color:
                                                     resultIndex >= 0 && root.selected === resultIndex
-                                                    ? modelData.color
+                                                    ? locusTheme.accent
                                                     : "transparent"
 
                                                 Column {
@@ -567,7 +704,7 @@ Keys.onDownPressed: root.moveSelection(0, 1)
                                                         tile.modelData.shortcut !== ""
 
                                                     text: tile.modelData.shortcut
-                                                    color: tile.modelData.color
+                                                    color: root.accent
                                                     font.pixelSize: 11
                                                 }
 

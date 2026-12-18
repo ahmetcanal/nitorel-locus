@@ -10,3 +10,9 @@ dist/
 .DS_Store
 
 .previous-theme
+
+# Local package build artifacts
+/pkg/
+/src/
+/*.pkg.tar.zst
+/*.pkg.tar.zst.sig

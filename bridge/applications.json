@@ -5,8 +5,9 @@
     "icon": "nitorel.webp",
     "description": "Personal knowledge workspace",
     "argv": [
-      "nitorel"
-    ]
+      "nitorel-web"
+    ],
+    "action": "launch"
   },
   {
     "id": "surf",
@@ -15,7 +16,8 @@
     "description": "Research and discovery",
     "argv": [
       "nitorel-surf"
-    ]
+    ],
+    "action": "launch"
   },
   {
     "id": "dump",
@@ -25,7 +27,8 @@
     "argv": [
       "nitorel-surf",
       "https://dump.nitorel.com"
-    ]
+    ],
+    "action": "capture"
   },
   {
     "id": "marks",
@@ -35,7 +38,19 @@
     "argv": [
       "nitorel-surf",
       "https://marks.nitorel.com/app"
-    ]
+    ],
+    "action": "launch"
+  },
+  {
+    "id": "marks-save",
+    "name": "Marks Quick Save",
+    "icon": "marks",
+    "description": "Save a link to your inbox",
+    "argv": [
+      "nitorel-surf",
+      "https://marks.nitorel.com/app"
+    ],
+    "action": "save-mark"
   },
   {
     "id": "day",
@@ -45,6 +60,63 @@
     "argv": [
       "nitorel-surf",
       "https://day.nitorel.com/today"
-    ]
+    ],
+    "action": "launch"
+  },
+  {
+    "id": "marks-writing",
+    "name": "Marks Writing",
+    "icon": "marks",
+    "description": "Writing workspace",
+    "argv": [
+      "nitorel-surf",
+      "https://marks.nitorel.com/app?view=folio"
+    ],
+    "action": "launch",
+    "launcher_visible": false
+  },
+  {
+    "id": "habit",
+    "name": "Habit",
+    "icon": "habit",
+    "description": "Review your habits",
+    "argv": [
+      "nitorel-surf",
+      "https://habit.nitorel.com/app"
+    ],
+    "action": "launch",
+    "launcher_visible": false
+  },
+  {
+    "id": "habit-panel",
+    "name": "Habit",
+    "icon": "habit",
+    "description": "Track today's habits",
+    "argv": [
+      "nitorel-surf",
+      "https://habit.nitorel.com/app"
+    ],
+    "action": "habit-panel"
+  },
+  {
+    "id": "day-panel",
+    "name": "Day Quick Entry",
+    "icon": "day.webp",
+    "description": "Write and reflect",
+    "argv": [
+      "nitorel-surf",
+      "https://day.nitorel.com/today"
+    ],
+    "action": "day-panel"
+  },
+  {
+    "id": "knowledge-search",
+    "name": "Knowledge Search",
+    "icon": "locus",
+    "description": "Search notes, bookmarks and journal entries",
+    "argv": [
+      "nitorel-web"
+    ],
+    "action": "knowledge-search"
   }
 ]
