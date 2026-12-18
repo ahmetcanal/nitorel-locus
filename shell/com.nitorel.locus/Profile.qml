@@ -80,7 +80,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 12
+        radius: profile.theme.radiusMedium
         color: profile.theme.surface
         border.color: profile.theme.outline
 
@@ -139,6 +139,28 @@ Item {
     Menu {
         id: accountMenu
 
+        palette.window: profile.theme.background
+        palette.windowText: profile.theme.foreground
+        palette.base: profile.theme.surface
+        palette.text: profile.theme.foreground
+        palette.button: profile.theme.surface
+        palette.buttonText: profile.theme.foreground
+        palette.highlight: profile.theme.accent
+        palette.highlightedText: profile.theme.accentForeground
+        palette.mid: profile.theme.outline
+        palette.dark: profile.theme.outline
+        palette.light: profile.theme.elevated
+
+        padding: 6
+
+        background: Rectangle {
+            radius: profile.theme.radiusMedium
+            color: profile.theme.elevated
+            border.color: profile.theme.outline
+            border.width: 1
+        }
+
+
         MenuItem {
             text: "Settings"
             onTriggered: profile.settingsRequested()
@@ -178,6 +200,19 @@ Item {
 
     Dialog {
         id: recoveryDialog
+
+        palette.window: profile.theme.background
+        palette.windowText: profile.theme.foreground
+        palette.base: profile.theme.surface
+        palette.text: profile.theme.foreground
+        palette.button: profile.theme.surface
+        palette.buttonText: profile.theme.foreground
+        palette.highlight: profile.theme.accent
+        palette.highlightedText: profile.theme.accentForeground
+        palette.mid: profile.theme.outline
+        palette.dark: profile.theme.outline
+        palette.light: profile.theme.elevated
+
         title: "Clear local session?"
         width: 320
         modal: true

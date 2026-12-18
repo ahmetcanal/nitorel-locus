@@ -155,7 +155,7 @@ ColumnLayout {
                                     width: parent.width
                                     height: 7
                                     radius: 3
-                                    color: "#A58AD9"
+                                    color: panel.theme.accent
                                 }
 
                                 Repeater {
@@ -201,6 +201,271 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: 1
         color: panel.theme.outline
+    }
+
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 10
+
+        Text {
+            text: "Accent color"
+            color: panel.theme.foreground
+            font.pixelSize: 16
+            font.weight: Font.DemiBold
+        }
+
+        Text {
+            text: "Personalize the entire Locus interface."
+            color: panel.theme.muted
+            font.pixelSize: 12
+        }
+
+        RowLayout {
+            spacing: 12
+
+            Repeater {
+                model: [
+                    "#B8A3FF",
+                    "#82AFFF",
+                    "#79C9A1",
+                    "#E9A86C",
+                    "#E88EA9",
+                    "#83CCD1",
+                    "#B8BDC8"
+                ]
+
+                delegate: AbstractButton {
+                    id: swatch
+                    required property string modelData
+
+                    implicitWidth: 34
+                    implicitHeight: 34
+
+                    Accessible.name: "Theme color " + modelData
+
+                    onClicked:
+                        panel.theme.setAccent(modelData)
+
+                    background: Rectangle {
+                        radius: 17
+                        color: swatch.modelData
+
+                        border.width:
+                            panel.theme.accentHex.toLowerCase()
+                            === swatch.modelData.toLowerCase()
+                            || swatch.activeFocus ? 3 : 0
+
+                        border.color: panel.theme.foreground
+                    }
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+
+            LocusTextField {
+                id: hexInput
+                theme: panel.theme
+                Layout.fillWidth: true
+                text: panel.theme.accentHex
+                placeholderText: "#B8A3FF"
+                maximumLength: 7
+
+                onAccepted:
+                    panel.theme.setAccent(text)
+            }
+
+            AbstractButton {
+                implicitWidth: 84
+                implicitHeight: 40
+
+                onClicked:
+                    panel.theme.setAccent(hexInput.text)
+
+                background: Rectangle {
+                    radius: panel.theme.radiusSmall
+                    color: panel.theme.selection
+                    border.color: panel.theme.outline
+                }
+
+                contentItem: Text {
+                    text: "Apply"
+                    color: panel.theme.foreground
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+        }
+    }
+
+    Text {
+        text: "Personalization"
+        color: panel.theme.foreground
+        font.pixelSize: 16
+        font.weight: Font.DemiBold
+    }
+
+    Repeater {
+        model: [
+            {
+                key: "opacity",
+                label: "Panel opacity",
+                minimum: 70,
+                maximum: 100,
+                step: 1,
+                suffix: "%"
+            },
+            {
+                key: "radius",
+                label: "Corner radius",
+                minimum: 8,
+                maximum: 32,
+                step: 1,
+                suffix: " px"
+            },
+            {
+                key: "width",
+                label: "Launcher width",
+                minimum: 560,
+                maximum: 900,
+                step: 20,
+                suffix: " px"
+            }
+        ]
+
+        delegate: RowLayout {
+            id: settingRow
+            required property var modelData
+
+            Layout.fillWidth: true
+            spacing: 12
+
+            Text {
+                text: settingRow.modelData.label
+                color: panel.theme.foreground
+                Layout.preferredWidth: 130
+                font.pixelSize: 13
+            }
+
+            Slider {
+                id: control
+
+                Layout.fillWidth: true
+                from: settingRow.modelData.minimum
+                to: settingRow.modelData.maximum
+                stepSize: settingRow.modelData.step
+
+                value: {
+                    switch (settingRow.modelData.key) {
+                    case "opacity":
+                        return panel.theme.panelOpacity * 100
+                    case "radius":
+                        return panel.theme.radiusLarge
+                    default:
+                        return panel.theme.launcherWidth
+                    }
+                }
+
+                onMoved: panel.theme.setCustomization(
+                    settingRow.modelData.key,
+                    settingRow.modelData.key === "opacity"
+                        ? value / 100 : value
+                )
+
+                background: Rectangle {
+                    x: control.leftPadding
+                    y: control.topPadding +
+                        control.availableHeight / 2 - height / 2
+                    width: control.availableWidth
+                    height: 4
+                    radius: 2
+                    color: panel.theme.outline
+
+                    Rectangle {
+                        width: control.visualPosition * parent.width
+                        height: parent.height
+                        radius: 2
+                        color: panel.theme.accent
+                    }
+                }
+
+                handle: Rectangle {
+                    x: control.leftPadding +
+                        control.visualPosition *
+                        (control.availableWidth - width)
+                    y: control.topPadding +
+                        control.availableHeight / 2 - height / 2
+                    width: 16
+                    height: 16
+                    radius: 8
+                    color: panel.theme.accent
+                }
+            }
+
+            Text {
+                Layout.preferredWidth: 55
+                horizontalAlignment: Text.AlignRight
+                text: Math.round(control.value) +
+                    settingRow.modelData.suffix
+                color: panel.theme.muted
+                font.pixelSize: 12
+            }
+        }
+    }
+
+    Switch {
+        text: "Show keyboard shortcuts"
+        checked: panel.theme.showShortcuts
+        palette.windowText: panel.theme.foreground
+        palette.highlight: panel.theme.accent
+        palette.mid: panel.theme.outline
+
+        onToggled: panel.theme.setCustomization(
+            "shortcuts", checked
+        )
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: 1
+        color: panel.theme.outline
+    }
+
+    Text {
+        text: "Local configuration"
+        color: panel.theme.foreground
+        font.pixelSize: 16
+        font.weight: Font.DemiBold
+    }
+
+    Text {
+        Layout.fillWidth: true
+        text: panel.theme.settingsPath
+        color: panel.theme.muted
+        font.pixelSize: 11
+        wrapMode: Text.WrapAnywhere
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+
+        LocusButton {
+            theme: panel.theme
+            text: "Open settings file"
+            onClicked: {
+                panel.theme.preferences.sync()
+                Qt.openUrlExternally(
+                    "file://" + panel.theme.settingsPath
+                )
+            }
+        }
+
+        LocusButton {
+            theme: panel.theme
+            text: "Reset appearance"
+            onClicked: panel.theme.resetAppearance()
+        }
     }
 
     AbstractButton {

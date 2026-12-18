@@ -303,7 +303,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: "#44000000"
+            color: Qt.rgba(0, 0, 0, 0.28)
 
             MouseArea {
                 anchors.fill: parent
@@ -314,7 +314,7 @@ Item {
                 id: card
 
                 anchors.centerIn: parent
-                width: Math.min(780, parent.width - 32)
+                width: Math.min(locusTheme.launcherWidth, parent.width - 32)
                 height: Math.min(
                     (root.panelMode === "capture"
                         ? capturePanel.implicitHeight
@@ -333,7 +333,8 @@ Item {
                 )
 
                 radius: locusTheme.radiusLarge
-                color: root.ink
+                color: Qt.rgba(root.ink.r, root.ink.g,
+                               root.ink.b, locusTheme.panelOpacity)
                 border.width: 1
                 border.color: root.outline
 
@@ -439,19 +440,32 @@ Item {
                     }
                 }
 
-                SettingsPanel {
-                    id: settingsPanel
-                    theme: locusTheme
+                Flickable {
+                    id: settingsScroll
 
                     visible: root.opened &&
                         root.panelMode === "settings"
 
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.right: parent.right
+                    anchors.fill: parent
                     anchors.margins: 24
 
-                    onBackRequested: root.showLauncher()
+                    contentWidth: width
+                    contentHeight: settingsPanel.implicitHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    ScrollBar.vertical: ScrollBar {
+                        policy: ScrollBar.AsNeeded
+                        palette.highlight: locusTheme.accent
+                    }
+
+                    SettingsPanel {
+                        id: settingsPanel
+                        theme: locusTheme
+                        width: settingsScroll.width - 12
+
+                        onBackRequested: root.showLauncher()
+                    }
                 }
 
                 Column {
@@ -485,14 +499,14 @@ Item {
                                 text: "nitorel.locus"
                                 color: root.paper
                                 font.family: "Fraunces"
-                                font.pixelSize: 30
+                                font.pixelSize: 26
                                 font.weight: Font.DemiBold
                             }
 
                             Text {
                                 text: "A place for thought."
                                 color: root.muted
-                                font.pixelSize: 13
+                                font.pixelSize: 12
                             }
                         }
 
@@ -514,7 +528,7 @@ Item {
                         id: search
 
                         width: parent.width
-                        height: 48
+                        height: 46
 
                         placeholderText:
                             "Search your knowledge workspace..."
@@ -526,7 +540,7 @@ Item {
 
                         background: Rectangle {
                             color: root.surface
-                            radius: 12
+                            radius: locusTheme.radiusMedium
                             border.width: 1
                             border.color: search.activeFocus
                                 ? root.accent : root.outline
@@ -614,7 +628,7 @@ Keys.onDownPressed: root.moveSelection(0, 1)
                                         text: section.modelData
                                         color: root.muted
                                         font.pixelSize: 11
-                                        font.letterSpacing: 1.5
+                                        font.letterSpacing: 1.8
                                     }
 
                                     Grid {
@@ -648,17 +662,17 @@ Keys.onDownPressed: root.moveSelection(0, 1)
                                                 height: section.modelData ===
                                                     "APPLICATIONS" ? 88 : 72
 
-                                                radius: 12
+                                                radius: locusTheme.radiusMedium
 
                                                 color: resultIndex >= 0 && root.selected === resultIndex
-                                                    ? locusTheme.selection : root.surface
+                                                    ? locusTheme.selection : locusTheme.surface
 
                                                 border.width: 1
 
                                                 border.color:
                                                     resultIndex >= 0 && root.selected === resultIndex
                                                     ? locusTheme.accent
-                                                    : "transparent"
+                                                    : locusTheme.outline
 
                                                 Column {
                                                     anchors.centerIn: parent
@@ -701,11 +715,12 @@ Keys.onDownPressed: root.moveSelection(0, 1)
                                                     anchors.margins: 8
 
                                                     visible:
-                                                        tile.modelData.shortcut !== ""
+                                                        locusTheme.showShortcuts && tile.modelData.shortcut !== ""
 
                                                     text: tile.modelData.shortcut
-                                                    color: root.accent
-                                                    font.pixelSize: 11
+                                                    color: locusTheme.shortcut
+                                                    font.pixelSize: 10
+                                                    font.weight: Font.Normal
                                                 }
 
                                                 MouseArea {
@@ -743,7 +758,7 @@ Keys.onDownPressed: root.moveSelection(0, 1)
                     }
 
                     Text {
-                        text: "↑ ↓ ← → Navigate    ↵ Open    Esc Close     ·     Locus 0.1.0-dev"
+                        text: "↑ ↓ ← → Navigate    ↵ Open    Esc Close     ·     Nitorel Locus"
                         color: root.muted
                         font.pixelSize: 12
                     }
