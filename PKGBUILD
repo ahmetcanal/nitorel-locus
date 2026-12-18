@@ -1,6 +1,6 @@
 pkgname=nitorel-locus
 pkgver=0.1.0
-pkgrel=4
+pkgrel=5
 pkgdesc="Personal knowledge workspace for Omarchy"
 arch=('any')
 license=('MIT')
