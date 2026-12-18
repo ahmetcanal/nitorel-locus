@@ -2,6 +2,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
+import Quickshell.Io
 
 ColumnLayout {
     id: panel
@@ -9,7 +11,69 @@ ColumnLayout {
     required property LocusTheme theme
     signal backRequested()
 
-    spacing: 20
+    spacing: 14
+    property string activeTab: "appearance"
+
+    property string configMessage: ""
+    property bool configError: false
+    property bool restartRequired: false
+
+    function runConfig(action, source) {
+        if (configProcess.running || restartRequired)
+            return
+
+        panel.theme.preferences.sync()
+        configMessage = "Working..."
+        configError = false
+
+        configProcess.command = source
+            ? ["locus-config", action, source]
+            : ["locus-config", action]
+
+        configProcess.running = true
+    }
+
+    Process {
+        id: configProcess
+
+        stdout: StdioCollector {
+            id: configOutput
+        }
+
+        stderr: StdioCollector {
+            id: configErrors
+        }
+
+        onExited: function(exitCode, exitStatus) {
+            panel.configError = exitCode !== 0
+            panel.configMessage = exitCode === 0
+                ? configOutput.text.trim()
+                : configErrors.text.trim() || "Operation failed."
+
+            if (exitCode === 0 && command[1] === "restore")
+                panel.restartRequired = true
+        }
+    }
+
+    FileDialog {
+        id: restoreDialog
+        title: "Restore Locus configuration"
+        fileMode: FileDialog.OpenFile
+        nameFilters: ["Configuration files (*.ini)"]
+
+        onAccepted: {
+            const path = decodeURIComponent(
+                selectedFile.toString().replace(/^file:\/\//, "")
+            )
+            panel.runConfig("restore", path)
+        }
+    }
+
+
+    onVisibleChanged: {
+        if (visible)
+            activeTab = "appearance"
+    }
 
     RowLayout {
         Layout.fillWidth: true
@@ -35,6 +99,37 @@ ColumnLayout {
         implicitHeight: 1
         color: panel.theme.outline
     }
+
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 6
+
+        Repeater {
+            model: [
+                { key: "appearance", label: "Appearance" },
+                { key: "behavior", label: "Behavior" },
+                { key: "data", label: "Local Data" }
+            ]
+
+            delegate: LocusButton {
+                required property var modelData
+                theme: panel.theme
+                text: modelData.label
+                Layout.fillWidth: true
+                variant: panel.activeTab === modelData.key
+                    ? "primary" : "ghost"
+                enabled: !panel.restartRequired
+                onClicked: panel.activeTab = modelData.key
+            }
+        }
+    }
+
+
+    ColumnLayout {
+        Layout.fillWidth: true
+        visible: panel.activeTab === "appearance"
+        spacing: 14
 
     ColumnLayout {
         Layout.fillWidth: true
@@ -80,7 +175,7 @@ ColumnLayout {
 
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
-                implicitHeight: 148
+                implicitHeight: 110
 
                 Accessible.name: modelData.label + " theme"
 
@@ -108,7 +203,7 @@ ColumnLayout {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 82
+                        Layout.preferredHeight: 56
 
                         radius: 7
                         clip: true
@@ -414,31 +509,70 @@ ColumnLayout {
         }
     }
 
-    Switch {
-        text: "Show keyboard shortcuts"
-        checked: panel.theme.showShortcuts
-        palette.windowText: panel.theme.foreground
-        palette.highlight: panel.theme.accent
-        palette.mid: panel.theme.outline
 
-        onToggled: panel.theme.setCustomization(
-            "shortcuts", checked
-        )
     }
 
-    Rectangle {
+
+    ColumnLayout {
         Layout.fillWidth: true
-        implicitHeight: 1
-        color: panel.theme.outline
+        visible: panel.activeTab === "behavior"
+        spacing: 14
+
+
+        Text {
+            text: "Keyboard shortcuts"
+            color: panel.theme.foreground
+            font.pixelSize: 16
+            font.weight: Font.DemiBold
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 4
+
+                Text {
+                    text: "Show keyboard shortcuts"
+                    color: panel.theme.foreground
+                    font.pixelSize: 14
+                }
+
+                Text {
+                    text: "Display subtle shortcut hints on cards."
+                    color: panel.theme.muted
+                    font.pixelSize: 12
+                }
+            }
+
+            LocusButton {
+                theme: panel.theme
+                text: panel.theme.showShortcuts ? "On" : "Off"
+                variant: panel.theme.showShortcuts
+                    ? "primary" : "secondary"
+
+                onClicked: panel.theme.setCustomization(
+                    "shortcuts", !panel.theme.showShortcuts
+                )
+            }
+        }
+
     }
 
-    Text {
-        text: "Local configuration"
-        color: panel.theme.foreground
-        font.pixelSize: 16
-        font.weight: Font.DemiBold
-    }
 
+    ColumnLayout {
+        Layout.fillWidth: true
+        visible: panel.activeTab === "data"
+        spacing: 14
+
+
+        Text {
+            text: "Local configuration"
+            color: panel.theme.foreground
+            font.pixelSize: 16
+            font.weight: Font.DemiBold
+        }
     Text {
         Layout.fillWidth: true
         text: panel.theme.settingsPath
@@ -456,7 +590,7 @@ ColumnLayout {
             onClicked: {
                 panel.theme.preferences.sync()
                 Qt.openUrlExternally(
-                    "file://" + panel.theme.settingsPath
+                    panel.theme.settingsPath
                 )
             }
         }
@@ -464,7 +598,97 @@ ColumnLayout {
         LocusButton {
             theme: panel.theme
             text: "Reset appearance"
+            enabled: !panel.restartRequired
             onClicked: panel.theme.resetAppearance()
+        }
+    }
+
+
+    }
+
+
+    ColumnLayout {
+        Layout.fillWidth: true
+        visible: panel.activeTab === "data"
+        spacing: 10
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: panel.theme.outline
+        }
+
+        Text {
+            text: "Configuration management"
+            color: panel.theme.foreground
+            font.pixelSize: 16
+            font.weight: Font.DemiBold
+        }
+
+        Text {
+            Layout.fillWidth: true
+            text: "Validate, back up or restore your local Locus preferences."
+            color: panel.theme.muted
+            font.pixelSize: 12
+            wrapMode: Text.WordWrap
+        }
+
+        GridLayout {
+            Layout.fillWidth: true
+            columns: 2
+            columnSpacing: 8
+            rowSpacing: 8
+
+            LocusButton {
+                theme: panel.theme
+                text: "Validate configuration"
+                Layout.fillWidth: true
+                enabled: !configProcess.running && !panel.restartRequired
+                onClicked: panel.runConfig("validate", "")
+            }
+
+            LocusButton {
+                theme: panel.theme
+                text: "Create backup"
+                Layout.fillWidth: true
+                enabled: !configProcess.running && !panel.restartRequired
+                onClicked: panel.runConfig("backup", "")
+            }
+
+            LocusButton {
+                theme: panel.theme
+                text: "Restore backup"
+                Layout.fillWidth: true
+                enabled: !configProcess.running && !panel.restartRequired
+                onClicked: restoreDialog.open()
+            }
+
+            LocusButton {
+                theme: panel.theme
+                text: "Open configuration folder"
+                Layout.fillWidth: true
+                onClicked: Qt.openUrlExternally(
+                    panel.theme.settingsPath.replace(/settings\\.ini$/, "")
+                )
+            }
+        }
+
+        Text {
+            Layout.fillWidth: true
+            visible: panel.configMessage.length > 0
+            text: panel.configMessage
+            color: panel.configError
+                ? panel.theme.danger : panel.theme.success
+            font.pixelSize: 12
+            wrapMode: Text.WrapAnywhere
+        }
+
+        Text {
+            Layout.fillWidth: true
+            visible: panel.restartRequired
+            text: "Restart Omarchy Shell before changing any settings."
+            color: panel.theme.warning
+            wrapMode: Text.WordWrap
         }
     }
 

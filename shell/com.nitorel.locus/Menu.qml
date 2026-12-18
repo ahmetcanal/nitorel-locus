@@ -297,6 +297,7 @@ Item {
 
         exclusionMode: ExclusionMode.Ignore
 
+        WlrLayershell.namespace: "nitorel-locus"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus:
             WlrKeyboardFocus.Exclusive
@@ -333,8 +334,12 @@ Item {
                 )
 
                 radius: locusTheme.radiusLarge
-                color: Qt.rgba(root.ink.r, root.ink.g,
-                               root.ink.b, locusTheme.panelOpacity)
+                color: Qt.rgba(
+                    root.ink.r,
+                    root.ink.g,
+                    root.ink.b,
+                    locusTheme.panelOpacity
+                )
                 border.width: 1
                 border.color: root.outline
 
@@ -473,12 +478,12 @@ Item {
                     visible: root.panelMode === "launcher"
 
                     anchors.fill: parent
-                    anchors.margins: 24
-                    spacing: 16
+                    anchors.margins: 20
+                    spacing: 12
 
                     Item {
                         width: parent.width
-                        height: 52
+                        height: 44
 
                         Row {
                             anchors.left: parent.left
@@ -487,7 +492,7 @@ Item {
 
                         Image {
                             width: 48
-                            height: 48
+                            height: 40
                             source: "assets/locus.svg"
                             fillMode: Image.PreserveAspectFit
                         }
@@ -499,7 +504,7 @@ Item {
                                 text: "nitorel.locus"
                                 color: root.paper
                                 font.family: "Fraunces"
-                                font.pixelSize: 26
+                                font.pixelSize: 24
                                 font.weight: Font.DemiBold
                             }
 
@@ -528,7 +533,7 @@ Item {
                         id: search
 
                         width: parent.width
-                        height: 46
+                        height: 44
 
                         placeholderText:
                             "Search your knowledge workspace..."
@@ -600,7 +605,7 @@ Keys.onDownPressed: root.moveSelection(0, 1)
                             id: sections
 
                             width: scroll.width - 10
-                            spacing: 18
+                            spacing: 14
 
                             Repeater {
                                 id: sectionRepeater
@@ -660,7 +665,7 @@ Keys.onDownPressed: root.moveSelection(0, 1)
                                                 )
 
                                                 height: section.modelData ===
-                                                    "APPLICATIONS" ? 88 : 72
+                                                    "APPLICATIONS" ? 72 : 56
 
                                                 radius: locusTheme.radiusMedium
 
@@ -699,7 +704,7 @@ Keys.onDownPressed: root.moveSelection(0, 1)
 
                                                         text: tile.modelData.name
                                                         color: root.paper
-                                                        font.pixelSize: 14
+                                                        font.pixelSize: 13
                                                         font.weight: Font.Medium
 
                                                         horizontalAlignment:
@@ -748,7 +753,7 @@ Keys.onDownPressed: root.moveSelection(0, 1)
                         visible: root.results.length === 0
                         text: "No matching applications or spaces"
                         color: root.muted
-                        font.pixelSize: 14
+                        font.pixelSize: 13
                     }
 
                     Rectangle {

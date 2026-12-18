@@ -153,12 +153,6 @@ Item {
 
         padding: 6
 
-        background: Rectangle {
-            radius: profile.theme.radiusMedium
-            color: profile.theme.elevated
-            border.color: profile.theme.outline
-            border.width: 1
-        }
 
 
         MenuItem {
