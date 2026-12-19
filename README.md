@@ -22,7 +22,7 @@ for Omarchy and Hyprland.
 ## Requirements
 
 - Arch Linux
-- Omarchy with Quickshell plugin support
+- Omarchy 4.5 or newer with its bundled Quickshell plugin host
 - Internet access for Nitorel account integrations
 
 Local workspace navigation does not require a Nitorel account.
@@ -40,7 +40,7 @@ Signing key fingerprint:
 
 Install and activate:
 
-    sudo pacman -U nitorel-locus-0.2.0-1-any.pkg.tar.zst
+    sudo pacman -U nitorel-locus-0.2.0-2-any.pkg.tar.zst
     locus-setup install
     omarchy-restart-shell
 
@@ -48,6 +48,20 @@ Install and activate:
 
 Install the newer signed package using pacman,
 then restart the Omarchy shell.
+
+## Plugin layout and validation
+
+The root manifest is the source of truth for repository discovery. Its entry
+points are the existing menu and bar widget in the same QML directory.
+The Pacman build rebases only those paths into an installed manifest at
+`/usr/share/nitorel-locus/shell/com.nitorel.locus`, retaining the existing
+`locus-setup` activation link and plugin ID. Use the signed package for normal
+installation: cloning the QML alone does not install the `locus-*` commands,
+their OAuth integration, or the systemd user units. Do not enable a second
+clone of the same plugin ID alongside the package.
+
+Run `bash tests/test-omarchy-plugin.sh` on Omarchy to validate the source and
+installed layout and lint all QML against the real shell imports.
 
 ## Uninstall
 

@@ -1,15 +1,38 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
-import qs.Ui
-import qs.Commons
+import qs.Ui as OmarchyUi
+import qs.Commons as Commons
 
-BarWidget {
+OmarchyUi.BarWidget {
     id: root
     moduleName: "com.nitorel.locus"
 
+    // Use only the bar API shared by the 4.5 and 4.6 plugin facades.
+    readonly property var barApi: bar
+    readonly property bool acceptsUnderFullscreen: true
+    readonly property color labelColor: barApi && barApi.barForeground !== undefined
+        ? barApi.barForeground : Commons.Color.foreground
+
     property var contexts: []
+
+    function toggleLocus() {
+        if (barApi && typeof barApi.run === "function")
+            barApi.run("omarchy-shell shell toggle com.nitorel.locus '{}'")
+    }
+
+    function showLocusTooltip(text) {
+        if (barApi && typeof barApi.showTooltip === "function")
+            barApi.showTooltip(root, text)
+    }
+
+    function hideLocusTooltip() {
+        if (barApi && typeof barApi.hideTooltip === "function")
+            barApi.hideTooltip(root)
+    }
 
     Process {
         id: catalogReader
@@ -59,8 +82,8 @@ BarWidget {
 
     readonly property real unit: Math.max(24, barSize - 4)
 
-    implicitWidth: vertical ? barSize : strip.implicitWidth + 4
-    implicitHeight: vertical ? strip.implicitHeight + 4 : barSize
+    implicitWidth: root.vertical ? root.barSize : strip.implicitWidth + 4
+    implicitHeight: root.vertical ? strip.implicitHeight + 4 : root.barSize
 
     Flow {
         id: strip
@@ -79,7 +102,7 @@ BarWidget {
             radius: 8
 
             color: logoMouse.containsMouse
-                ? Style.hoverFill : "transparent"
+                ? Commons.Style.hoverFill : "transparent"
 
             Image {
                 anchors.centerIn: parent
@@ -95,18 +118,9 @@ BarWidget {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
 
-                onClicked: {
-                    if (root.bar)
-                        root.bar.run(
-                            "omarchy-shell shell toggle com.nitorel.locus '{}'"
-                        )
-                }
-
-                onEntered: if (root.bar)
-                    root.bar.showTooltip(root, "Nitorel Locus")
-
-                onExited: if (root.bar)
-                    root.bar.hideTooltip(root)
+                onClicked: root.toggleLocus()
+                onEntered: root.showLocusTooltip("Nitorel Locus")
+                onExited: root.hideLocusTooltip()
             }
         }
 
@@ -127,15 +141,15 @@ BarWidget {
                 height: root.unit
                 radius: 8
 
-                color: selected ? Style.selectedFill
-                    : pointer.containsMouse ? Style.hoverFill
+                color: selected ? Commons.Style.selectedFill
+                    : pointer.containsMouse ? Commons.Style.hoverFill
                     : "transparent"
 
                 border.width: selected ? 1 : 0
-                border.color: Style.selectedBorderColor
+                border.color: Commons.Style.selectedBorderColor
 
                 Behavior on color {
-                    enabled: !Style.reduceMotion
+                    enabled: !Commons.Style.reduceMotion
                     ColorAnimation { duration: 120 }
                 }
 
@@ -148,7 +162,7 @@ BarWidget {
                         height: width
 
                         source: "assets/" +
-                            context.modelData.icon + (modelData.icon.endsWith(".webp") ? "" : ".svg")
+                            context.modelData.icon + (context.modelData.icon.endsWith(".webp") ? "" : ".svg")
 
                         fillMode: Image.PreserveAspectFit
                         opacity: context.selected ||
@@ -161,7 +175,7 @@ BarWidget {
                         anchors.verticalCenter: parent.verticalCenter
 
                         text: context.modelData.name
-                        color: Color.foreground
+                        color: root.labelColor
                         font.family: "Inter"
                         font.pixelSize: 11
                         font.weight: Font.DemiBold
@@ -184,13 +198,8 @@ BarWidget {
                         )
                     }
 
-                    onEntered: if (root.bar)
-                        root.bar.showTooltip(
-                            root, context.modelData.name
-                        )
-
-                    onExited: if (root.bar)
-                        root.bar.hideTooltip(root)
+                    onEntered: root.showLocusTooltip(context.modelData.name)
+                    onExited: root.hideLocusTooltip()
                 }
             }
         }

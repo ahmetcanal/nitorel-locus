@@ -5,7 +5,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import qs.Commons
+import qs.Commons as Commons
 
 Item {
     id: root
@@ -23,6 +23,8 @@ Item {
 
     property var shell: null
     property var manifest: null
+    property var pluginRegistry: null
+    property var barWidgetRegistry: null
     property string omarchyPath: ""
     property bool opened: false
     property int selected: 0
@@ -280,7 +282,7 @@ Item {
         }
 
         close()
-        Util.execDetached(command)
+        Commons.Util.execDetached(command)
     }
 
     PanelWindow {
@@ -434,7 +436,7 @@ Item {
                             return
 
                         root.close()
-                        Util.execDetached("locus-launch " + source)
+                        Commons.Util.execDetached("locus-launch " + source)
                     }
                 }
 

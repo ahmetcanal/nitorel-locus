@@ -1,6 +1,6 @@
 pkgname=nitorel-locus
 pkgver=0.2.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Personal knowledge workspace for Omarchy"
 arch=('any')
 license=('MIT')
@@ -21,6 +21,10 @@ package() {
     install -m644 "$root/workspace/spaces.json" "$target/workspace/"
 
     cp -a "$root/shell/com.nitorel.locus" "$target/shell/"
+    # Keep the installed plugin root (and existing activation links) stable.
+    jq --arg prefix "shell/com.nitorel.locus/" '
+        .entryPoints |= with_entries(.value |= ltrimstr($prefix))
+    ' "$root/manifest.json" > "$target/shell/com.nitorel.locus/manifest.json"
     cp -a "$root/assets/." "$target/assets/"
     cp -a "$root/backgrounds/." "$target/backgrounds/"
 
