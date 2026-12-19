@@ -16,4 +16,4 @@
 - İsteğe bağlı Omarchy masaüstü teması ve uyumlu v4 alt çubuğunda ayrı sol, orta, sağ Island grupları; önceki düzeni geri yükleme.
 - Yerel ayar dosyası doğrulama, yedekleme ve geri yükleme; güçlendirilmiş OAuth oturumu ve hesap yalıtımı.
 - Görünüm önizlemesi: https://locus.nitorel.com/#gorunum
-- İmzalı paket (0.2.0-1): https://github.com/chaoticbrainst-stack/nitorel-locus/releases/tag/v0.2.0
+- İmzalı paket (0.2.0-2): https://github.com/chaoticbrainst-stack/nitorel-locus/releases/tag/v0.2.0-2

@@ -71,13 +71,15 @@ test('version, self-hosted assets, privacy copy, and worker bundle agree', () =>
 test('0.2.0 appearance preview, interactive controls, asset routing and release link', () => {
   assert.equal((html.match(/id="gorunum"/g) || []).length, 1)
   assert.ok(html.includes('href="#gorunum"'))
-  assert.ok(html.includes('releases/tag/v0.2.0'))
+  const releaseVersion = JSON.parse(read('version.json')).version
+  const releaseUrl = 'https://github.com/chaoticbrainst-stack/nitorel-locus/releases/tag/v' + releaseVersion
+  assert.equal(html.match(/class="[^"]*custom-release-link[^"]*" href="([^"]+)"/)?.[1], releaseUrl)
   assert.match(html, /gerçek sistem ayarlarını değiştirmez/)
   assert.match(workerSrc, /'\/img\/locus-synapse-preview\.webp': \[locusSynapse, 'image\/webp'/)
   assert.ok(existsSync(pubUrl('img/locus-synapse-preview.webp')))
   for (const file of ['llms.txt', 'llms-full.txt']) {
     assert.match(read(file), /Island/)
-    assert.match(read(file), /releases\/tag\/v0\.2\.0/)
+    assert.ok(read(file).split(/\s+/).some(token => token === releaseUrl))
   }
   const script = html.match(/<script id="appearance-preview-script">([\s\S]*?)<\/script>/)
   assert.ok(script)
