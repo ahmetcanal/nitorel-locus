@@ -1,7 +1,7 @@
 pkgbase = nitorel-locus
 	pkgdesc = Personal knowledge workspace for Omarchy
 	pkgver = 0.2.0
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/chaoticbrainst-stack/nitorel-locus
 	arch = any
 	license = MIT

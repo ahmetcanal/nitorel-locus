@@ -11,8 +11,8 @@
   ],
   "keepLoaded": true,
   "entryPoints": {
-    "menu": "Menu.qml",
-    "barWidget": "BarWidget.qml"
+    "menu": "shell/com.nitorel.locus/Menu.qml",
+    "barWidget": "shell/com.nitorel.locus/BarWidget.qml"
   },
   "barWidget": {
     "displayName": "Nitorel Locus",
@@ -20,5 +20,6 @@
     "category": "Productivity",
     "allowMultiple": false,
     "defaultSection": "left"
-  }
+  },
+  "license": "MIT"
 }
