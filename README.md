@@ -1,28 +1,21 @@
 # Nitorel Locus
 
-**A place for thought.**
+**Switch workspaces. Launch an app. Capture a thought.**
 
-A personal knowledge workspace and command center
-for Omarchy and Hyprland.
+A keyboard-friendly workspace switcher and Nitorel command center for **Omarchy and Hyprland**.
 
-## Features
+[Download the signed package](https://github.com/chaoticbrainst-stack/nitorel-locus/releases/latest) · [Visit locus.nitorel.com](https://locus.nitorel.com/) · [Installation](#installation)
 
-- Workspace-based navigation
-- Application launcher
-- Dump quick capture
-- Marks quick save
-- Habit tracking
-- Day journal and mood
-- Unified knowledge search
-- Light, Dark and System appearance
-- Adjustable launcher dimensions and optional desktop theme integration
-- Optional three-island Omarchy bottom bar
-- Nitorel OAuth and MCP integration
+## What you can do
+
+- **Navigate your desktop.** Jump between workspaces and launch applications from one menu. Local navigation works without a Nitorel account.
+- **Capture without leaving your work.** Save quick notes to Dump, send material to Marks, check Habit, journal in Day, and search across your Nitorel workspace. Online actions require a connected Nitorel account.
+- **Make it fit.** Choose Light, Dark, or System appearance, adjust the launcher dimensions, or enable the optional three-island Omarchy bottom bar.
 
 ## Requirements
 
 - Arch Linux
-- Omarchy 4.5 or newer with its bundled Quickshell plugin host
+- Omarchy 4.5+ with its bundled Quickshell plugin host. Runtime smoke-tested on Omarchy 4.6.1; physical 4.5 runtime was not verified.
 - Internet access for Nitorel account integrations
 
 Local workspace navigation does not require a Nitorel account.
@@ -30,7 +23,7 @@ Local workspace navigation does not require a Nitorel account.
 ## Installation
 
 Download the package and its detached signature
-from GitHub Releases.
+from [GitHub Releases](https://github.com/chaoticbrainst-stack/nitorel-locus/releases/latest).
 
 Verify the signature using the trusted Nitorel Release key.
 
@@ -90,4 +83,4 @@ Visual assets: see THIRD_PARTY_NOTICES.md.
 
 ## Project
 
-https://github.com/chaoticbrainst-stack/nitorel-locus
+[Nitorel Locus website](https://locus.nitorel.com/) · [Nitorel Surf browser](https://github.com/chaoticbrainst-stack/nitorel-surf)
