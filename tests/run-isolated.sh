@@ -28,7 +28,7 @@ exec bwrap \
     --setenv HOME /tmp \
     --setenv XDG_RUNTIME_DIR /tmp \
     /usr/bin/bash -euc '
-        for test in test-auth test-mcp test-auth-process test-auth-transport test-auth-lock test-auth-barrier test-cli-contract; do
+        for test in test-auth test-mcp test-auth-process test-auth-transport test-auth-lock test-auth-barrier test-cli-contract test-launch-routing; do
             echo "=== $test ==="
             python3 -B -W error::ResourceWarning "tests/$test.py" -q
         done
