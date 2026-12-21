@@ -37,6 +37,14 @@ Install and activate:
     locus-setup install
     omarchy-restart-shell
 
+## Native Nitorel routing
+
+Opening a Nitorel module from Locus prefers the installed `nitorel` Qt desktop
+application. Install the matching Qt build with `--app` module support for direct
+navigation. Without `nitorel`, Locus opens the canonical web route in Nitorel
+Surf if installed, otherwise in the system browser (`xdg-open`). Locus quick
+capture, Habit, Day and search panels keep their existing behavior.
+
 ## Update
 
 Install the newer signed package using pacman,
