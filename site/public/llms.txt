@@ -3,7 +3,7 @@
 > Omarchy ve Hyprland için yerel-öncelikli açık kaynak kişisel bilgi (PKM) komuta merkezi ve teması.
 
 - Ana sayfa: https://locus.nitorel.com/
-- Kaynak kodu: https://github.com/chaoticbrainst-stack/nitorel-locus
+- Kaynak kodu: https://github.com/ahmetcanal/nitorel-locus
 - Gizlilik: https://locus.nitorel.com/gizlilik
 - Güvenlik: https://locus.nitorel.com/guvenlik
 - Kullanım Şartları: https://locus.nitorel.com/kullanim-sartlari
@@ -16,4 +16,4 @@
 - İsteğe bağlı Omarchy masaüstü teması ve uyumlu v4 alt çubuğunda ayrı sol, orta, sağ Island grupları; önceki düzeni geri yükleme.
 - Yerel ayar dosyası doğrulama, yedekleme ve geri yükleme; güçlendirilmiş OAuth oturumu ve hesap yalıtımı.
 - Görünüm önizlemesi: https://locus.nitorel.com/#gorunum
-- İmzalı paket (0.2.0-2): https://github.com/chaoticbrainst-stack/nitorel-locus/releases/tag/v0.2.0-2
+- İmzalı paket (0.2.0-2): https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.2.0-2

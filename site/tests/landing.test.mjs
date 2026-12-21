@@ -72,7 +72,7 @@ test('0.2.0 appearance preview, interactive controls, asset routing and release 
   assert.equal((html.match(/id="gorunum"/g) || []).length, 1)
   assert.ok(html.includes('href="#gorunum"'))
   const releaseVersion = JSON.parse(read('version.json')).version
-  const releaseUrl = 'https://github.com/chaoticbrainst-stack/nitorel-locus/releases/tag/v' + releaseVersion
+  const releaseUrl = 'https://github.com/ahmetcanal/nitorel-locus/releases/tag/v' + releaseVersion
   assert.equal(html.match(/class="[^"]*custom-release-link[^"]*" href="([^"]+)"/)?.[1], releaseUrl)
   assert.match(html, /gerçek sistem ayarlarını değiştirmez/)
   assert.match(workerSrc, /'\/img\/locus-synapse-preview\.webp': \[locusSynapse, 'image\/webp'/)
