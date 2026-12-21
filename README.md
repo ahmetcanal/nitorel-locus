@@ -4,7 +4,7 @@
 
 A keyboard-friendly workspace switcher and Nitorel command center for **Omarchy and Hyprland**.
 
-[Download the signed package](https://github.com/chaoticbrainst-stack/nitorel-locus/releases/latest) · [Visit locus.nitorel.com](https://locus.nitorel.com/) · [Installation](#installation)
+[Download the signed package](https://github.com/ahmetcanal/nitorel-locus/releases/latest) · [Visit locus.nitorel.com](https://locus.nitorel.com/) · [Installation](#installation)
 
 ## What you can do
 
@@ -23,7 +23,7 @@ Local workspace navigation does not require a Nitorel account.
 ## Installation
 
 Download the package and its detached signature
-from [GitHub Releases](https://github.com/chaoticbrainst-stack/nitorel-locus/releases/latest).
+from [GitHub Releases](https://github.com/ahmetcanal/nitorel-locus/releases/latest).
 
 Verify the signature using the trusted Nitorel Release key.
 
@@ -83,4 +83,4 @@ Visual assets: see THIRD_PARTY_NOTICES.md.
 
 ## Project
 
-[Nitorel Locus website](https://locus.nitorel.com/) · [Nitorel Surf browser](https://github.com/chaoticbrainst-stack/nitorel-surf)
+[Nitorel Locus website](https://locus.nitorel.com/) · [Nitorel Surf browser](https://github.com/ahmetcanal/nitorel-surf)
