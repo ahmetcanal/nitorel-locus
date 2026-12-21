@@ -31,8 +31,8 @@
 - Tarayıcı görünüm önizlemesi: https://locus.nitorel.com/#gorunum
 
 ## Kurulum (Arch / Omarchy)
-İmzalı 0.2.0-2 paket ve ayrı imza dosyası: https://github.com/chaoticbrainst-stack/nitorel-locus/releases/tag/v0.2.0-2
+İmzalı 0.2.0-2 paket ve ayrı imza dosyası: https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.2.0-2
 
-1. `git clone https://github.com/chaoticbrainst-stack/nitorel-locus.git && cd nitorel-locus && makepkg -si`
+1. `git clone https://github.com/ahmetcanal/nitorel-locus.git && cd nitorel-locus && makepkg -si`
 2. `locus-setup install && locus-setup status`
 3. İsteğe bağlı oturum: `locus-auth login && systemctl --user enable --now locus-auth.timer`
