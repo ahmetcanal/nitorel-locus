@@ -7,6 +7,7 @@
     "argv": [
       "nitorel-web"
     ],
+    "native": ["nitorel"],
     "action": "launch"
   },
   {
@@ -28,6 +29,7 @@
       "nitorel-surf",
       "https://dump.nitorel.com"
     ],
+    "native": ["nitorel", "--open", "dump"],
     "action": "capture"
   },
   {
@@ -39,6 +41,7 @@
       "nitorel-surf",
       "https://marks.nitorel.com/app"
     ],
+    "native": ["nitorel", "--open", "marks"],
     "action": "launch"
   },
   {
@@ -61,6 +64,7 @@
       "nitorel-surf",
       "https://day.nitorel.com/today"
     ],
+    "native": ["nitorel", "--open", "day"],
     "action": "launch"
   },
   {
@@ -84,6 +88,7 @@
       "nitorel-surf",
       "https://habit.nitorel.com/app"
     ],
+    "native": ["nitorel", "--open", "habit"],
     "action": "launch",
     "launcher_visible": false
   },

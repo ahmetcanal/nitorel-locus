@@ -12,6 +12,12 @@ A keyboard-friendly workspace switcher and Nitorel command center for **Omarchy 
 - **Capture without leaving your work.** Save quick notes to Dump, send material to Marks, check Habit, journal in Day, and search across your Nitorel workspace. Online actions require a connected Nitorel account.
 - **Make it fit.** Choose Light, Dark, or System appearance, adjust the launcher dimensions, or enable the optional three-island Omarchy bottom bar.
 
+## Nitorel app
+
+With the [Nitorel](https://github.com/ahmetcanal/nitorel-qt) app installed, the launcher opens Dump,
+Habit, Marks and Day inside it (`nitorel --open <app>`). Without it they open in Nitorel Surf.
+Workspace contexts keep their Surf routes.
+
 ## Requirements
 
 - Arch Linux

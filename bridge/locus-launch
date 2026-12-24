@@ -14,6 +14,9 @@ parser = argparse.ArgumentParser()
 parser.add_argument("application", nargs="?")
 parser.add_argument("--list", action="store_true")
 parser.add_argument("--dry-run", action="store_true")
+# Workspace contexts open a route in the focused workspace, which the single
+# Nitorel window cannot do, so only its plain window is used there.
+parser.add_argument("--context", action="store_true")
 args = parser.parse_args()
 
 apps = json.loads(REGISTRY.read_text(encoding="utf-8"))
@@ -55,6 +58,20 @@ if len(argv) == 2:
         }
     ):
         parser.error("Unauthorized route")
+
+NATIVE = [["nitorel"]] + [
+    ["nitorel", "--open", name]
+    for name in ("today", "dump", "habit", "marks", "day", "contour")
+]
+
+native = app.get("native")
+
+if native is not None and native not in NATIVE:
+    parser.error("Invalid native command")
+
+# The native Nitorel app wins when installed; the web route is the fallback.
+if native and shutil.which("nitorel") and not (args.context and len(native) > 1):
+    argv = native
 
 executable = shutil.which(argv[0])
 
