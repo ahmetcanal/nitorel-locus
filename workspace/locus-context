@@ -13,7 +13,7 @@ APP="$(jq -er --arg id "$SPACE" '
 LAUNCH="$DIR/../bridge/locus-launch"
 
 if [[ -n "$APP" ]]; then
-    COMMAND="$("$LAUNCH" "$APP" --dry-run)"
+    COMMAND="$("$LAUNCH" "$APP" --context --dry-run)"
 fi
 
 SLOT="$(jq -er --arg id "$SPACE" \
@@ -73,4 +73,4 @@ if ! hyprctl activeworkspace -j |
     exit 1
 fi
 
-"$LAUNCH" "$APP"
+"$LAUNCH" "$APP" --context

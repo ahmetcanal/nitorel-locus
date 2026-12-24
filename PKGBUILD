@@ -6,6 +6,7 @@ arch=('any')
 license=('MIT')
 url="https://github.com/chaoticbrainst-stack/nitorel-locus"
 depends=('bash' 'python' 'quickshell' 'libsecret' 'jq' 'hyprland' 'glib2' 'xdg-utils')
+optdepends=('nitorel: open Dump, Habit, Marks and Day in the native app')
 options=('!strip')
 
 package() {
