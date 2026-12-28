@@ -32,6 +32,7 @@ ColumnLayout {
     property string operationId: ""
     property string pendingText: ""
     property string statusMessage: ""
+    readonly property string savedMessage: "Saved."
 
     function submit() {
         if (!accessReady || draftHidden)
@@ -162,7 +163,9 @@ ColumnLayout {
                     panel.pendingSubject = ""
                     editor.clear()
                     panel.draftSubject = ""
-                    panel.statusMessage = ""
+                    panel.statusMessage = panel.savedMessage
+                    recentList.load()
+                    editor.forceActiveFocus()
                     panel.saved()
                     return
                 }
@@ -189,50 +192,50 @@ ColumnLayout {
         subtitle: "Capture and read your notes"
         iconSource: "assets/dump.svg"
     }
-    Flickable {
-        id: pageScroll
+    // Composer: the note, its length and Save in one card.
+    Rectangle {
         Layout.fillWidth: true
-        Layout.fillHeight: true
-        clip: true
-        contentWidth: width
-        contentHeight: pageBody.implicitHeight
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            palette.highlight: panel.theme.accent
-        }
-        Column {
-            id: pageBody
-            width: pageScroll.width
-            spacing: 10
-            Text {
-                text: "What is on your mind?"
-                color: panel.theme.foreground
-                font.pixelSize: 15
-            }
+        Layout.preferredHeight: 164
+        visible: !panel.draftHidden
+        radius: panel.theme.radiusMedium
+        color: panel.theme.field
+        border.width: editor.activeFocus ? 2 : 1
+        border.color: editor.activeFocus ? panel.theme.accent : panel.theme.outline
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 8
+            spacing: 4
 
             ScrollView {
-                width: parent.width
-                height: panel.draftHidden ? 0 : Math.max(150, pageScroll.height * 0.42)
-                visible: !panel.draftHidden
+                id: noteScroll
+                Layout.fillWidth: true
+                Layout.fillHeight: true
                 clip: true
+                ScrollBar.vertical: LocusScrollBar {
+                    theme: panel.theme
+                    parent: noteScroll
+                    x: noteScroll.width - width
+                    height: noteScroll.height
+                }
 
                 LocusTextArea {
                     theme: panel.theme
                     id: editor
                     readOnly: !panel.accessReady || panel.draftHidden ||
                         panel.saving || panel.operationId !== ""
-                    color: panel.theme.foreground
-                    placeholderText: "Write it down before it goes."
-                    placeholderTextColor: panel.theme.muted
+                    placeholderText: "What is on your mind?"
                     font.pixelSize: 15
-                    wrapMode: TextEdit.Wrap
-                    padding: 16
-
+                    padding: 8
+                    rightPadding: 16
+                    background: null
 
                     onTextChanged: {
-                        if (length > 0)
+                        if (length > 0) {
                             panel.bindDraft()
+                            if (panel.statusMessage === panel.savedMessage)
+                                panel.statusMessage = ""
+                        }
 
                         if (length > 2000)
                             remove(2000, length)
@@ -253,50 +256,62 @@ ColumnLayout {
                     }
                 }
             }
-
-            Text {
-                visible: !panel.draftHidden
-                text: editor.length + " / 2000"
-                color: panel.theme.muted
-                font.pixelSize: 12
-            }
-
-            Text {
-                width: parent.width
-                wrapMode: Text.WordWrap
-                text: panel.statusMessage ||
-                    "Ctrl + Enter saves to Dump."
-                color: panel.statusMessage
-                    ? panel.theme.warning : panel.theme.muted
-                font.pixelSize: 12
-            }
-
-            Text {
-                width: parent.width
-                visible: panel.draftHidden
-                text: "This draft belongs to another account."
-                color: panel.theme.warning
-                wrapMode: Text.WordWrap
-            }
-
-            LocusRecent {
-                id: recentList
-                theme: panel.theme
-                width: parent.width
-                topPadding: 8
-                source: "dump"
-                title: "Open notes"
-                emptyText: "Notes you save appear here."
-                active: panel.shown
-                accessReady: panel.accessReady
-                accountSubject: panel.accountSubject
-                sessionGeneration: panel.sessionGeneration
-                onSessionRejected: function(state, subject) {
-                    panel.sessionRejected(state, subject)
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 8
+                spacing: 12
+                Text {
+                    Layout.fillWidth: true
+                    text: panel.statusMessage ||
+                        (editor.length > 0 ? editor.length + " / 2000" : "")
+                    color: panel.statusMessage === panel.savedMessage
+                        ? panel.theme.success
+                        : panel.statusMessage && !panel.saving
+                        ? panel.theme.warning : panel.theme.muted
+                    font.pixelSize: 12
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
                 }
-                onLinkOpened: panel.linkOpened()
+                LocusButton {
+                    theme: panel.theme
+                    variant: "primary"
+                    implicitHeight: 36
+                    text: panel.saving ? "Saving…" :
+                        panel.operationId !== "" ? "Retry" : "Save"
+                    enabled: panel.accessReady && !panel.draftHidden &&
+                        !panel.saving &&
+                        editor.text.trim().length > 0
+                    onClicked: panel.submit()
+                }
             }
         }
+    }
+
+    Text {
+        Layout.fillWidth: true
+        visible: panel.draftHidden
+        text: "This draft belongs to another account."
+        color: panel.theme.warning
+        wrapMode: Text.WordWrap
+    }
+
+    LocusRecent {
+        id: recentList
+        theme: panel.theme
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        source: "dump"
+        title: "Open notes"
+        emptyText: "Notes you save appear here."
+        active: panel.shown
+        accessReady: panel.accessReady
+        accountSubject: panel.accountSubject
+        sessionGeneration: panel.sessionGeneration
+        onSessionRejected: function(state, subject) {
+            panel.sessionRejected(state, subject)
+        }
+        onLinkOpened: panel.linkOpened()
     }
     LocusDivider { theme: panel.theme }
 
@@ -313,15 +328,11 @@ ColumnLayout {
 
         Item { Layout.fillWidth: true }
 
-        LocusButton {
+        LocusKey {
+            visible: panel.theme.showShortcuts
             theme: panel.theme
-            variant: "primary"
-            text: panel.saving ? "Saving…" :
-                panel.operationId !== "" ? "Retry" : "Save"
-            enabled: panel.accessReady && !panel.draftHidden &&
-                !panel.saving &&
-                editor.text.trim().length > 0
-            onClicked: panel.submit()
+            keys: "Ctrl ↵"
+            label: "Save"
         }
     }
 }

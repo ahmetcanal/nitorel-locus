@@ -37,6 +37,12 @@ class LaunchTests(unittest.TestCase):
             ["nitorel-surf", "https://marks.nitorel.com/app"],
         )
 
+    def test_web_request_uses_default_browser(self):
+        self.assertEqual(
+            self.command(["nitorel", "nitorel-surf", "xdg-open"], "day", "--web"),
+            ["xdg-open", "https://day.nitorel.com/today"],
+        )
+
     def test_no_web_route_when_native_app_is_installed(self):
         for app in json.loads((LAUNCH.parent / "applications.json").read_text()):
             command = self.command(["nitorel", "nitorel-surf"], app["id"])

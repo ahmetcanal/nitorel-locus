@@ -13,7 +13,7 @@
   {
     "id": "surf",
     "name": "Nitorel Surf",
-    "icon": "surf",
+    "icon": "surf.webp",
     "description": "Research and discovery",
     "argv": [
       "nitorel-surf"
@@ -24,7 +24,7 @@
     "id": "dump",
     "name": "Dump",
     "icon": "dump",
-    "description": "Capture thoughts",
+    "description": "Capture and read your notes",
     "argv": [
       "nitorel-surf",
       "https://dump.nitorel.com"
@@ -42,13 +42,14 @@
       "https://marks.nitorel.com/app"
     ],
     "native": ["nitorel", "--open", "marks"],
-    "action": "launch"
+    "action": "launch",
+    "launcher_visible": false
   },
   {
     "id": "marks-save",
-    "name": "Marks Quick Save",
+    "name": "Marks",
     "icon": "marks",
-    "description": "Save a link to your inbox",
+    "description": "Save and read your links",
     "argv": [
       "nitorel-surf",
       "https://marks.nitorel.com/app"
@@ -66,7 +67,8 @@
       "https://day.nitorel.com/today"
     ],
     "native": ["nitorel", "--open", "day"],
-    "action": "launch"
+    "action": "launch",
+    "launcher_visible": false
   },
   {
     "id": "marks-writing",
@@ -84,7 +86,7 @@
   {
     "id": "habit",
     "name": "Habit",
-    "icon": "habit",
+    "icon": "habit.webp",
     "description": "Review your habits",
     "argv": [
       "nitorel-surf",
@@ -97,7 +99,7 @@
   {
     "id": "habit-panel",
     "name": "Habit",
-    "icon": "habit",
+    "icon": "habit.webp",
     "description": "Track today's habits",
     "argv": [
       "nitorel-surf",
@@ -108,9 +110,9 @@
   },
   {
     "id": "day-panel",
-    "name": "Day Quick Entry",
+    "name": "Day",
     "icon": "day.webp",
-    "description": "Write and reflect",
+    "description": "Write and read today's journal",
     "argv": [
       "nitorel-surf",
       "https://day.nitorel.com/today"
@@ -120,7 +122,7 @@
   },
   {
     "id": "knowledge-search",
-    "name": "Knowledge Search",
+    "name": "Search",
     "icon": "locus",
     "description": "Search notes, bookmarks and journal entries",
     "argv": [

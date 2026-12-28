@@ -212,20 +212,19 @@ ColumnLayout {
         Layout.fillHeight: true
         Layout.minimumHeight: 0
         Layout.preferredHeight: 1
-        contentWidth: width
+        // The scroll bar sits in the margin, clear of the content.
+        Layout.rightMargin: -14
+        contentWidth: width - 14
         contentHeight: body.height + 8
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         flickableDirection: Flickable.VerticalFlick
         interactive: !panel.sliderDragging
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            palette.highlight: panel.theme.accent
-        }
+        ScrollBar.vertical: LocusScrollBar { theme: panel.theme }
 
         ColumnLayout {
             id: body
-            width: view.width
+            width: view.contentWidth
             height: implicitHeight
             spacing: 10
 
