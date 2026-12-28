@@ -70,6 +70,8 @@ ColumnLayout {
                 const data = JSON.parse(listOutput.text)
                 page.scenes = data.scenes
                 page.current = data.current
+                if (data.current)
+                    page.theme.sceneId = data.current
                 page.currentMotion = data.motion
                 page.restorable = data.restorable
             } catch (error) {
@@ -178,8 +180,9 @@ ColumnLayout {
                             Text {
                                 text: card.modelData.name
                                 color: "#FFFFFF"
-                                font.pixelSize: card.lead ? 16 : 14
-                                font.weight: Font.DemiBold
+                                font.family: page.theme.displayFamily
+                                font.pixelSize: card.lead ? 20 : 16
+                                font.weight: Font.Medium
                             }
                         }
                         Text {

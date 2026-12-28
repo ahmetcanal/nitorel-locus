@@ -255,7 +255,6 @@ ColumnLayout {
         subtitle: Qt.formatDate(new Date(), "dd MMMM yyyy")
         iconSource: "assets/habit.svg"
     }
-    LocusDivider { theme: panel.theme }
     Flickable {
         id: pageScroll
         Layout.fillWidth: true
@@ -270,13 +269,14 @@ ColumnLayout {
         }
         Column {
             id: pageBody
-            width: Math.max(0, pageScroll.width - 8)
+            width: pageScroll.width
             spacing: 10
             Text {
                 text: panel.completed + " of " + panel.habits.length + " completed"
                 color: panel.theme.foreground
-                font.pixelSize: 23
-                font.weight: Font.DemiBold
+                font.family: panel.theme.displayFamily
+                font.pixelSize: 26
+                font.weight: Font.Medium
             }
 
             Rectangle {
@@ -291,6 +291,9 @@ ColumnLayout {
                         panel.completed / Math.max(1, panel.habits.length))
                     radius: 3
                     color: panel.theme.accent
+                    Behavior on width {
+                        NumberAnimation { duration: 320; easing.type: Easing.OutCubic }
+                    }
                 }
             }
 
@@ -315,15 +318,15 @@ ColumnLayout {
                             required property var modelData
 
                             width: habitRows.width
-                            height: 62
+                            height: 66
                             radius: panel.theme.radiusMedium
                             color: habitRow.modelData.complete ? panel.theme.selection : panel.theme.surface
-                            border.width: 1
+                            border.width: habitRow.modelData.complete ? 0 : 1
                             border.color: panel.theme.outline
 
                             Row {
                                 anchors.fill: parent
-                                anchors.margins: 8
+                                anchors.margins: 13
                                 spacing: 8
 
                                 Column {
@@ -346,7 +349,7 @@ ColumnLayout {
                                             + (habitRow.modelData.complete ? "  ·  Complete" : "")
                                         color: habitRow.modelData.complete ? panel.theme.success : panel.theme.muted
                                         elide: Text.ElideRight
-                                        font.pixelSize: 11
+                                        font.pixelSize: 12
                                     }
                                 }
 
@@ -399,22 +402,14 @@ ColumnLayout {
                 }
             }
 
-            Dialog {
+            LocusDialog {
                 id: durationDialog
-        palette.window: panel.theme.background
-        palette.windowText: panel.theme.foreground
-        palette.base: panel.theme.field
-        palette.text: panel.theme.foreground
-        palette.button: panel.theme.surface
-        palette.buttonText: panel.theme.foreground
-        palette.highlight: panel.theme.accent
-        palette.highlightedText: panel.theme.accentForeground
+                theme: panel.theme
+                acceptText: "Log time"
         width: Math.min(360, panel.width - 16)
                 property var habit: null
 
                 title: "Log duration"
-                modal: true
-                standardButtons: Dialog.Ok | Dialog.Cancel
 
                 contentItem: SpinBox {
                     id: minutesInput
@@ -422,6 +417,36 @@ ColumnLayout {
                     to: 1440
                     value: 5
                     editable: true
+                    implicitHeight: 46
+                    leftPadding: 48
+                    rightPadding: 48
+                    background: Rectangle {
+                        radius: panel.theme.radiusMedium
+                        color: panel.theme.field
+                        border.width: 1
+                        border.color: panel.theme.outline
+                    }
+                    contentItem: TextInput {
+                        text: minutesInput.textFromValue(minutesInput.value, minutesInput.locale)
+                        color: panel.theme.foreground
+                        selectionColor: panel.theme.accent
+                        selectedTextColor: panel.theme.accentForeground
+                        font.pixelSize: 16
+                        horizontalAlignment: Qt.AlignHCenter
+                        verticalAlignment: Qt.AlignVCenter
+                        validator: minutesInput.validator
+                        inputMethodHints: Qt.ImhFormattedNumbersOnly
+                    }
+                    down.indicator: Rectangle {
+                        x: 5; y: 5; width: 36; height: 36; radius: 10
+                        color: panel.theme.elevated
+                        Text { anchors.centerIn: parent; text: "−"; font.pixelSize: 17; color: panel.theme.foreground }
+                    }
+                    up.indicator: Rectangle {
+                        x: parent.width - 41; y: 5; width: 36; height: 36; radius: 10
+                        color: panel.theme.elevated
+                        Text { anchors.centerIn: parent; text: "+"; font.pixelSize: 17; color: panel.theme.foreground }
+                    }
                 }
 
                 onAccepted: {

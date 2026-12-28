@@ -284,10 +284,9 @@ ColumnLayout {
     LocusPageHeader {
         theme: panel.theme
         title: "Nitorel Day"
-        subtitle: panel.today()
+        subtitle: Qt.formatDate(new Date(), "dd MMMM yyyy")
         iconSource: "assets/day.webp"
     }
-    LocusDivider { theme: panel.theme }
     Flickable {
         id: pageScroll
         Layout.fillWidth: true
@@ -302,7 +301,7 @@ ColumnLayout {
         }
         Column {
             id: pageBody
-            width: Math.max(0, pageScroll.width - 8)
+            width: pageScroll.width
             spacing: 10
             Text {
                 text: panel.entryCount < 0
@@ -443,27 +442,15 @@ ColumnLayout {
         }
     }
 
-    Dialog {
+    LocusDialog {
         id: discardDialog
-        palette.window: panel.theme.background
-        palette.windowText: panel.theme.foreground
-        palette.base: panel.theme.field
-        palette.text: panel.theme.foreground
-        palette.button: panel.theme.surface
-        palette.buttonText: panel.theme.foreground
-        palette.highlight: panel.theme.accent
-        palette.highlightedText: panel.theme.accentForeground
-        width: Math.min(360, panel.width - 16)
+        theme: panel.theme
+        acceptText: "Discard draft"
+        width: 360
         title: "Discard local draft?"
-        modal: true
-        standardButtons: Dialog.Ok | Dialog.Cancel
 
-        contentItem: Text {
-            wrapMode: Text.WordWrap
-            color: panel.theme.foreground
-            text: "The local draft will be cleared. "
+        message: "The local draft will be cleared. "
                 + "An unconfirmed save may already exist on the server."
-        }
 
         onAccepted: panel.clearDraft()
     }

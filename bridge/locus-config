@@ -37,7 +37,7 @@ def validate(path):
         raise ValueError("Invalid accent color")
 
     for key, low, high, default in [
-        ("panelOpacity", 0.70, 1, 0.92),
+        ("panelOpacity", 0.70, 1, 0.97),
         ("cornerRadius", 8, 32, 24),
         ("launcherWidth", 560, 900, 720),
         ("launcherHeight", 620, 860, 720),

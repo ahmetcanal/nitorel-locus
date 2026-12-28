@@ -34,10 +34,10 @@ QtObject {
     }
 
     readonly property color neutral:
-        dark ? "#101216" : "#F5F5F7"
+        dark ? "#0A0D14" : "#F3F4F7"
 
     readonly property color neutralSurface:
-        dark ? "#1C2027" : "#FFFFFF"
+        dark ? "#151A25" : "#FFFFFF"
 
     readonly property color foreground:
         dark ? "#F4F4F6" : "#191B23"
@@ -45,25 +45,25 @@ QtObject {
     readonly property color accent: accentSeed
 
     readonly property color background:
-        mix(neutral, accent, dark ? 0.14 : 0.10)
+        mix(neutral, accent, dark ? 0.025 : 0.03)
 
     readonly property color surface:
-        mix(neutralSurface, accent, dark ? 0.12 : 0.06)
+        mix(neutralSurface, accent, dark ? 0.025 : 0.01)
 
     readonly property color elevated:
-        mix(surface, accent, 0.10)
+        mix(surface, foreground, dark ? 0.09 : 0.10)
 
     readonly property color field:
-        mix(surface, background, 0.30)
+        mix(surface, background, dark ? 0.55 : 0.20)
 
     readonly property color selection:
-        mix(surface, accent, dark ? 0.28 : 0.22)
+        mix(surface, accent, dark ? 0.18 : 0.18)
 
     readonly property color hover:
-        mix(surface, accent, 0.16)
+        mix(surface, accent, 0.10)
 
     readonly property color outline:
-        mix(mix(surface, foreground, 0.14), accent, 0.22)
+        mix(mix(surface, foreground, dark ? 0.11 : 0.10), accent, 0.08)
 
     readonly property color muted:
         mix(foreground, background, 0.29)
@@ -80,6 +80,30 @@ QtObject {
         contrast(accent, Qt.rgba(1, 1, 1, 1))
             ? "#000000" : "#FFFFFF"
 
+    // The scene strip is dark artwork in both modes, so its colors are fixed.
+    readonly property color heroInk: "#F5F2EB"
+    readonly property color heroMuted: "#BCC3D0"
+    readonly property color heroGlass: Qt.rgba(0.03, 0.045, 0.075, 0.66)
+    readonly property color heroGlassHover: Qt.rgba(0.10, 0.13, 0.19, 0.78)
+    readonly property color heroLine: Qt.rgba(1, 1, 1, 0.18)
+
+    // Set from `locus-scene list`; the desktop decides which scene is active.
+    property string sceneId: "06-synapse"
+
+    property FontLoader displayLoader: FontLoader {
+        source: "assets/fonts/outfit-medium.ttf"
+    }
+    readonly property string displayFamily:
+        displayLoader.status === FontLoader.Ready ? displayLoader.name : "Inter"
+
+    // Workspace colors are pastel; darken them until they read on light tiles.
+    function legible(value) {
+        let color = Qt.color(value)
+        for (let step = 0; step < 12 && contrast(color, surface) < 3.2; step++)
+            color = mix(color, foreground, 0.12)
+        return color
+    }
+
     onModeChanged: console.log("LOCUS_THEME mode=" + mode)
     onAccentHexChanged: console.log("LOCUS_THEME accent=" + accentHex)
 
@@ -95,8 +119,8 @@ QtObject {
     readonly property color warning: dark ? "#F2C48D" : "#92570C"
     readonly property color danger: dark ? "#E38B96" : "#B4384C"
 
-    readonly property int radiusSmall: 8
-    readonly property int radiusMedium: 12
+    readonly property int radiusSmall: 10
+    readonly property int radiusMedium: 14
     readonly property int radiusLarge:
         appearanceSettings.cornerRadius
 
@@ -180,7 +204,7 @@ QtObject {
 
     function resetLauncher() {
         appearanceSettings.backdropDim = 0.28
-        appearanceSettings.panelOpacity = 0.92
+        appearanceSettings.panelOpacity = 0.97
         appearanceSettings.cornerRadius = 24
         appearanceSettings.launcherWidth = 720
         appearanceSettings.launcherHeight = 720
@@ -216,7 +240,7 @@ QtObject {
         property string appearance: "system"
         property string themeScope: "locus"
         property string accentColor: "#B8A3FF"
-        property real panelOpacity: 0.92
+        property real panelOpacity: 0.97
         property int cornerRadius: 24
         property int launcherWidth: 720
         property int launcherHeight: 720

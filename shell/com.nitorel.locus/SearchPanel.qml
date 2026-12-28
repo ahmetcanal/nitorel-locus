@@ -197,7 +197,6 @@ ColumnLayout {
         subtitle: "Dump · Marks · Day"
         iconSource: "assets/locus.svg"
     }
-    LocusDivider { theme: panel.theme }
     Flickable {
         id: pageScroll
         Layout.fillWidth: true
@@ -212,7 +211,7 @@ ColumnLayout {
         }
         Column {
             id: pageBody
-            width: Math.max(0, pageScroll.width - 8)
+            width: pageScroll.width
             spacing: 10
             LocusTextField {
                 theme: panel.theme
@@ -285,7 +284,7 @@ ColumnLayout {
                 text: Object.keys(panel.sourceStates).map(function(key) {
                     let state = panel.sourceStates[key]
 
-                    return key.toUpperCase() + ": " +
+                    return key.charAt(0).toUpperCase() + key.slice(1) + ": " +
                         (state.state === "ready"
                             ? state.returned + (state.more ? "+" : "")
                             : "unavailable")
@@ -293,18 +292,14 @@ ColumnLayout {
 
                 visible: text.length > 0
                 color: panel.theme.muted
-                font.pixelSize: 11
+                font.pixelSize: 12
                 wrapMode: Text.WordWrap
             }
 
-            Rectangle {
+            Item {
                 visible: panel.results.length === 0
                 width: parent.width
                 height: visible ? Math.max(130, pageScroll.height - 148) : 0
-                radius: panel.theme.radiusMedium
-                color: panel.theme.surface
-                border.width: 1
-                border.color: panel.theme.outline
                 Column {
                     anchors.centerIn: parent
                     width: Math.max(0, parent.width - 32)
@@ -313,7 +308,8 @@ ColumnLayout {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         color: panel.theme.foreground
-                        font.pixelSize: 15
+                        font.family: panel.theme.displayFamily
+                        font.pixelSize: 22
                         font.weight: Font.Medium
                         text: panel.saving ? "Searching…" : !panel.accessReady ? "Verify your account" :
                             queryField.text.trim() ? "Search your knowledge" : "Find something you saved"
@@ -346,7 +342,7 @@ ColumnLayout {
 
                     width: resultList.width
                     height: 24
-                    text: section.toUpperCase()
+                    text: section.charAt(0).toUpperCase() + section.slice(1)
                     color: panel.theme.accentInk
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
