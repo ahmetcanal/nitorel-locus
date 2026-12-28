@@ -61,6 +61,8 @@ test('version, self-hosted assets, privacy copy, and worker bundle agree', () =>
   assert.match(read('gizlilik.html'), /libsecret/)
   assert.match(read('llms-full.txt'), /operation_id/)
 
+  assert.equal(JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(x => x['@type'] === 'SoftwareApplication').softwareVersion, version)
+
   const imports = [...workerSrc.matchAll(/from '\.\.\/public\/([^']+)'/g)].map(m => m[1])
   assert.ok(imports.length >= 20)
   for (const rel of imports) {

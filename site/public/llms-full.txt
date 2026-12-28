@@ -22,6 +22,12 @@
   - Omarchy v4 Night Edition teması saf `colors.toml` dosyasıdır; çalıştırılabilir tema kancası içermez.
   - Hesap olmadan tema, duvar kâğıtları ve yerel başlatıcı tam çalışır.
 
+## 0.6.0
+- Dump, Marks, Habit ve Day kartları Locus içinde panel olarak açılır; her uygulamanın tek kartı vardır.
+- Her kartta ve panelde iki düğme bulunur: Nitorel uygulamasında veya varsayılan tarayıcıda devam et (`Ctrl+Enter`, `Shift+Enter`).
+- Dump, Marks ve Day'de yazı alanı sabit kalır, yalnız liste kayar. Dump ve Marks kayıttan sonra açık kalır.
+- Giriş sayfası varsayılan tarayıcıda açılır.
+
 ## 0.5.0
 - Çalışma alanları web sayfası yerine kurulu Nitorel uygulamasını açar; pencere bulunduğun alana gelir.
 - Açık Dump notları, Marks bağlantıları ve bugünün Day yazıları Locus içinde okunur. Arama sonuçları yerinde açılır.
@@ -47,7 +53,7 @@
 - Tarayıcı görünüm önizlemesi: https://locus.nitorel.com/#gorunum
 
 ## Kurulum (Arch / Omarchy)
-İmzalı 0.5.0-1 paket ve ayrı imza dosyası: https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.5.0-1
+İmzalı 0.6.0-1 paket ve ayrı imza dosyası: https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.0-1
 
 1. `git clone https://github.com/ahmetcanal/nitorel-locus.git && cd nitorel-locus && makepkg -si`
 2. `locus-setup install && locus-setup status`
