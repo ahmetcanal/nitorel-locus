@@ -741,27 +741,17 @@ class AuthLifecycleTests(unittest.TestCase):
 
         self.request.assert_not_called()
 
-    def test_choose_auth_browser_prefers_standalone_when_surf_is_default(self):
-        with patch.dict(G, {
-            "default_browser_is_surf": lambda: True,
-            "os": Mock(environ={}),
-            "shutil": Mock(which=lambda b: "/usr/bin/chromium" if b == "chromium" else None),
-        }):
-            self.assertEqual(AUTH["choose_auth_browser"](), ["/usr/bin/chromium"])
-
     def test_choose_auth_browser_respects_env_override(self):
         with patch.dict(G, {
-            "default_browser_is_surf": lambda: False,
             "os": Mock(environ={"LOCUS_AUTH_BROWSER": "firefox"}),
             "shutil": Mock(which=lambda b: "/usr/bin/firefox" if b == "firefox" else None),
         }):
             self.assertEqual(AUTH["choose_auth_browser"](), ["/usr/bin/firefox"])
 
-    def test_choose_auth_browser_uses_xdg_open_otherwise(self):
+    def test_choose_auth_browser_uses_the_default_browser(self):
         with patch.dict(G, {
-            "default_browser_is_surf": lambda: False,
             "os": Mock(environ={}),
-            "shutil": Mock(which=lambda b: None),
+            "shutil": Mock(which=lambda b: "/usr/bin/" + b),
         }):
             self.assertEqual(AUTH["choose_auth_browser"](), ["xdg-open"])
 
