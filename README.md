@@ -31,9 +31,13 @@ The scenes are remastered from the 2720x1530 paintings in `design/masters`. Rebu
 
 ## Nitorel app
 
-With the [Nitorel](https://github.com/ahmetcanal/nitorel-qt) app installed, the launcher opens Dump,
-Habit, Marks and Day inside it (`nitorel --open <app>`). Without it they open in Nitorel Surf.
-Workspace contexts keep their Surf routes.
+With the [Nitorel](https://github.com/ahmetcanal/nitorel-qt) app installed, the launcher and the
+workspaces open Dump, Habit, Marks and Day inside it (`nitorel --open <app>`). A workspace brings the
+Nitorel window along instead of opening a web page. Without the app they open in Nitorel Surf.
+
+The app does not have to be open. After signing in once, Locus itself captures and lists Dump notes,
+saves and lists Marks links, tracks habits, writes and lists today's Day entries, and shows search
+results in place. This needs an internet connection.
 
 ## Requirements
 

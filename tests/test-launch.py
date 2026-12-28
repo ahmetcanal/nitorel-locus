@@ -37,16 +37,12 @@ class LaunchTests(unittest.TestCase):
             ["nitorel-surf", "https://marks.nitorel.com/app"],
         )
 
-    def test_context_keeps_web_route(self):
-        self.assertEqual(
-            self.command(["nitorel", "nitorel-surf"], "day", "--context"),
-            ["nitorel-surf", "https://day.nitorel.com/today"],
-        )
-
-    def test_context_plain_window(self):
-        self.assertEqual(
-            self.command(["nitorel"], "nitorel", "--context"), ["nitorel"]
-        )
+    def test_no_web_route_when_native_app_is_installed(self):
+        for app in json.loads((LAUNCH.parent / "applications.json").read_text()):
+            command = self.command(["nitorel", "nitorel-surf"], app["id"])
+            self.assertFalse(any("://" in part for part in command), command)
+            if app["id"] != "surf":
+                self.assertEqual(command[0], "nitorel")
 
 
 if __name__ == "__main__":

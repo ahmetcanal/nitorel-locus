@@ -13,7 +13,7 @@ APP="$(jq -er --arg id "$SPACE" '
 LAUNCH="$DIR/../bridge/locus-launch"
 
 if [[ -n "$APP" ]]; then
-    COMMAND="$("$LAUNCH" "$APP" --context --dry-run)"
+    COMMAND="$("$LAUNCH" "$APP" --dry-run)"
 fi
 
 SLOT="$(jq -er --arg id "$SPACE" \
@@ -51,6 +51,22 @@ echo "PASS: $SPACE / $MONITOR / $EXPECTED"
 EXECUTABLE="$(jq -er '.[0]' <<< "$COMMAND")"
 CLASS="$(basename "$EXECUTABLE")"
 
+# Nitorel has one window: bring it here before it opens the requested app,
+# otherwise it would pull the focus back to the workspace it was on.
+if [[ "$CLASS" == "nitorel" ]]; then
+    ADDRESS="$(hyprctl clients -j | jq -r --argjson id "$EXPECTED" '
+        first(.[] | select(.mapped == true and
+            (.class | ascii_downcase) == "nitorel" and
+            .workspace.id != $id) | .address) // ""')"
+
+    if [[ "$ADDRESS" =~ ^0x[0-9a-f]+$ ]]; then
+        hyprctl dispatch "hl.dsp.window.move({ workspace = \"$EXPECTED\", follow = false, window = \"address:$ADDRESS\" })"
+    fi
+
+    "$LAUNCH" "$APP"
+    exit 0
+fi
+
 # Preserve existing native application windows.
 # URL targets must still open their requested route.
 if [[ "$(jq 'length' <<< "$COMMAND")" == "1" ]]; then
@@ -73,4 +89,4 @@ if ! hyprctl activeworkspace -j |
     exit 1
 fi
 
-"$LAUNCH" "$APP" --context
+"$LAUNCH" "$APP"

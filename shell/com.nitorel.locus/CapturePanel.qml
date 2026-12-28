@@ -8,6 +8,9 @@ ColumnLayout {
 
     required property LocusTheme theme
     signal backRequested()
+    signal linkOpened()
+    // True while this page is on screen.
+    property bool shown: false
     signal sessionRejected(string state, string subject)
     signal saved()
     property bool saving: false
@@ -183,7 +186,7 @@ ColumnLayout {
     LocusPageHeader {
         theme: panel.theme
         title: "Nitorel Dump"
-        subtitle: "Quick capture"
+        subtitle: "Capture and read your notes"
         iconSource: "assets/dump.svg"
     }
     Flickable {
@@ -210,7 +213,7 @@ ColumnLayout {
 
             ScrollView {
                 width: parent.width
-                height: panel.draftHidden ? 0 : Math.max(180, pageScroll.height - 90)
+                height: panel.draftHidden ? 0 : Math.max(150, pageScroll.height * 0.42)
                 visible: !panel.draftHidden
                 clip: true
 
@@ -274,6 +277,24 @@ ColumnLayout {
                 text: "This draft belongs to another account."
                 color: panel.theme.warning
                 wrapMode: Text.WordWrap
+            }
+
+            LocusRecent {
+                id: recentList
+                theme: panel.theme
+                width: parent.width
+                topPadding: 8
+                source: "dump"
+                title: "Open notes"
+                emptyText: "Notes you save appear here."
+                active: panel.shown
+                accessReady: panel.accessReady
+                accountSubject: panel.accountSubject
+                sessionGeneration: panel.sessionGeneration
+                onSessionRejected: function(state, subject) {
+                    panel.sessionRejected(state, subject)
+                }
+                onLinkOpened: panel.linkOpened()
             }
         }
     }

@@ -375,6 +375,66 @@ def personal_app(command):
 
 
 
+def recent():
+    """Latest records of one app, for reading inside Locus."""
+    payload = json.loads(sys.stdin.read(4097))
+    subject = payload.get("subject")
+    source = payload.get("source")
+
+    if not isinstance(subject, str) or not subject:
+        raise AccountMismatch()
+
+    tools = {
+        "dump": ("list_dump_notes", {"list": "*", "view": "active"}, "items"),
+        "marks": ("list_marks", {"view": "all", "limit": 20}, "items"),
+        "day": ("list_day_entries", {"date": date.today().isoformat()}, "entries")
+    }
+
+    if source not in tools:
+        raise ValueError("Invalid source")
+
+    tool, arguments, key = tools[source]
+    response = execute(
+        "tools/call",
+        {"name": tool, "arguments": arguments},
+        expected_subject=subject
+    )
+    rows = response.get(key)
+
+    if not isinstance(rows, list):
+        raise RuntimeError("Invalid response")
+
+    def clean(value, limit=4000):
+        return value.strip()[:limit] if isinstance(value, str) else ""
+
+    items = []
+
+    for row in rows:
+        if (
+            not isinstance(row, dict)
+            or not isinstance(row.get("id"), str)
+            or row.get("done") is True
+        ):
+            continue
+
+        text = clean(row.get("note") or row.get("description")
+                     if source == "marks" else row.get("text"))
+        link = clean(row.get("url"), 2048) if source == "marks" else ""
+
+        if urlsplit(link).scheme not in ("http", "https"):
+            link = ""
+
+        items.append({
+            "id": row["id"],
+            "title": clean(row.get("title"), 200) or link if source == "marks" else "",
+            "text": text,
+            "mood": clean(row.get("mood"), 20) if source == "day" else "",
+            "link": link
+        })
+
+    return {"state": "ready", "source": source, "items": items[:20]}
+
+
 def knowledge_search():
     from datetime import date, timedelta
 
@@ -435,14 +495,14 @@ def knowledge_search():
                     raise RuntimeError("Invalid record")
 
                 if name == "dump":
-                    excerpt = clean(row.get("text"), 500)
+                    excerpt = clean(row.get("text"), 4000)
                     title = excerpt.splitlines()[0][:100] if excerpt else "Dump note"
                     timestamp = row.get("createdAt")
                     url = "https://dump.nitorel.com"
 
                 elif name == "marks":
                     title = clean(row.get("title"), 160) or "Bookmark"
-                    excerpt = clean(row.get("note") or row.get("description"), 500)
+                    excerpt = clean(row.get("note") or row.get("description"), 4000)
                     timestamp = row.get("createdAt")
                     url = "https://marks.nitorel.com/app"
 
@@ -508,6 +568,9 @@ def knowledge_search():
 def main():
     if len(sys.argv) == 2 and sys.argv[1] == "knowledge-search":
         return knowledge_search()
+
+    if len(sys.argv) == 2 and sys.argv[1] == "recent":
+        return recent()
 
     command = sys.argv[1] if len(sys.argv) == 2 else ""
 

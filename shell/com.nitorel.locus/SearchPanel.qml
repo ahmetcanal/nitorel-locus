@@ -25,6 +25,7 @@ ColumnLayout {
     property bool saving: false
     property int selected: -1
     property int generation: 0
+    property string openId: ""
 
     spacing: 12
 
@@ -78,6 +79,15 @@ ColumnLayout {
             return
 
         openRequested(results[index].source)
+    }
+
+    // Results open in place; the app is only a button away.
+    function toggle(index) {
+        if (index < 0 || index >= results.length)
+            return
+
+        const id = results[index].id
+        openId = openId === id ? "" : id
     }
 
     function moveSelection(delta) {
@@ -232,7 +242,9 @@ ColumnLayout {
                     panel.statusMessage = ""
                 }
 
-                onAccepted: panel.search()
+                // Editing clears the results, so Enter then searches again.
+                onAccepted: panel.results.length > 0
+                    ? panel.toggle(panel.selected) : panel.search()
 
                 Keys.onDownPressed: panel.moveSelection(1)
                 Keys.onUpPressed: panel.moveSelection(-1)
@@ -355,7 +367,8 @@ ColumnLayout {
                     required property int index
 
                     width: resultList.width
-                    height: 72
+                    readonly property bool expanded: panel.openId === modelData.id
+                    height: expanded ? resultText.implicitHeight + 24 : 72
                     radius: panel.theme.radiusMedium
                     border.width: 1
                     border.color: panel.selected === index
@@ -365,8 +378,10 @@ ColumnLayout {
                         ? panel.theme.selection : panel.theme.surface
 
                     Column {
-                        anchors.fill: parent
-                        anchors.margins: 10
+                        id: resultText
+                        x: 12
+                        y: 12
+                        width: parent.width - 24
                         spacing: 4
 
                         Text {
@@ -385,11 +400,12 @@ ColumnLayout {
                             text: resultRow.modelData.excerpt ===
                                 resultRow.modelData.title
                                 ? "" : resultRow.modelData.excerpt
+                            lineHeight: resultRow.expanded ? 1.2 : 1
                             textFormat: Text.PlainText
                             color: panel.theme.muted
                             font.pixelSize: 12
                             wrapMode: Text.Wrap
-                            maximumLineCount: 2
+                            maximumLineCount: resultRow.expanded ? 200 : 2
                             elide: Text.ElideRight
                         }
                     }
@@ -399,7 +415,8 @@ ColumnLayout {
                         hoverEnabled: true
 
                         onEntered: panel.selected = resultRow.index
-                        onClicked: panel.activate(resultRow.index)
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: panel.toggle(resultRow.index)
                     }
                 }
             }
@@ -433,7 +450,7 @@ ColumnLayout {
 
         LocusButton {
             theme: panel.theme
-            text: "Open source app"
+            text: "Open in Nitorel"
             enabled: panel.accessReady && !panel.saving && panel.selected >= 0
 
             onClicked: panel.activate(panel.selected)

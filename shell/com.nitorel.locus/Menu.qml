@@ -404,6 +404,8 @@ Item {
                         accountProfile.rejectSession(state, subject)
                     }
                     visible: root.panelMode === "capture"
+                    shown: root.opened && visible
+                    onLinkOpened: root.close()
                     anchors.fill: parent
                     anchors.margins: 24
                     onBackRequested: root.showLauncher()
@@ -422,6 +424,8 @@ Item {
                     }
 
                     visible: root.panelMode === "marks"
+                    shown: root.opened && visible
+                    onLinkOpened: root.close()
 
                     anchors.fill: parent
                     anchors.margins: 24
@@ -461,6 +465,7 @@ Item {
                     }
 
                     visible: root.opened && root.panelMode === "day"
+                    shown: visible
 
                     anchors.fill: parent
                     anchors.margins: 24
@@ -506,6 +511,21 @@ Item {
                     onBackRequested: root.showLauncher()
                 }
 
+                LocusSignIn {
+                    theme: locusTheme
+                    z: 1
+                    visible: ["capture", "marks", "habit", "day",
+                              "knowledge-search"].indexOf(root.panelMode) >= 0 &&
+                        ["signed_out", "reauth_required"].indexOf(
+                            accountProfile.sessionState) >= 0
+                    anchors.fill: parent
+                    anchors.topMargin: 92
+                    anchors.margins: 8
+                    radius: Math.max(8, locusTheme.radiusLarge - 8)
+                    onSignInRequested: accountProfile.run("login")
+                    onBackRequested: root.showLauncher()
+                }
+
                 ColumnLayout {
                     id: content
                     visible: root.panelMode === "launcher"
@@ -529,6 +549,7 @@ Item {
                             Layout.preferredHeight: 42
                             active: root.opened
                             onSettingsRequested: root.showSettings()
+                            onBrowserRequested: root.close()
                         }
                         LocusButton {
                             theme: locusTheme

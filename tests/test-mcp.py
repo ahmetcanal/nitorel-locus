@@ -39,6 +39,45 @@ class MCPTests(unittest.TestCase):
 
         return result, execute
 
+    def recent(self, source, response):
+        execute = Mock(return_value=response)
+        function = MCP["recent"]
+        payload = json.dumps({"subject": "qa-user", "source": source})
+
+        with patch("sys.stdin", io.StringIO(payload)):
+            with patch.dict(function.__globals__, {"execute": execute}):
+                return function(), execute
+
+    def test_recent_dump_skips_done_notes(self):
+        result, execute = self.recent("dump", {"items": [
+            {"id": "a", "text": " Open ", "done": False},
+            {"id": "b", "text": "Finished", "done": True}
+        ]})
+        self.assertEqual([i["text"] for i in result["items"]], ["Open"])
+        execute.assert_called_once_with("tools/call", {
+            "name": "list_dump_notes",
+            "arguments": {"list": "*", "view": "active"}
+        }, expected_subject="qa-user")
+
+    def test_recent_marks_keeps_only_web_links(self):
+        result, _ = self.recent("marks", {"items": [
+            {"id": "a", "title": "Docs", "url": "https://example.com/a"},
+            {"id": "b", "title": "Local", "url": "file:///etc/passwd"},
+            {"id": "c", "url": "https://example.com/c", "note": "Why"}
+        ]})
+        self.assertEqual(
+            [(i["title"], i["link"]) for i in result["items"]],
+            [("Docs", "https://example.com/a"), ("Local", ""),
+             ("https://example.com/c", "https://example.com/c")]
+        )
+
+    def test_recent_rejects_unknown_source_and_missing_account(self):
+        with self.assertRaises(ValueError):
+            self.recent("habit", {})
+        with patch("sys.stdin", io.StringIO('{"source": "dump"}')):
+            with self.assertRaises(MCP["AccountMismatch"]):
+                MCP["recent"]()
+
     def test_habit_list(self):
         result, execute = self.invoke("habit-list", BASE, {
             "date": BASE["date"],
