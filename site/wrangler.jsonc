@@ -11,12 +11,10 @@
     },
     {
       "type": "Data",
-      "globs": ["**/*.webp", "**/*.woff2", "**/*.ico", "**/*.png"],
+      "globs": ["**/*.webp", "**/*.mp4", "**/*.woff2", "**/*.ico", "**/*.png"],
       "fallthrough": false
     }
   ],
-  // Scene media only; every request still goes through the Worker first.
-  "assets": { "directory": "./public/media", "binding": "ASSETS", "run_worker_first": true },
   "routes": [
     { "pattern": "locus.nitorel.com", "custom_domain": true }
   ],

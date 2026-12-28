@@ -28,6 +28,21 @@ import llmsFullTxt from '../public/llms-full.txt'
 import securityTxt from '../public/security.txt'
 import manifestJson from '../public/manifest.webmanifest'
 import versionJson from '../public/version.json'
+import synapseLoop from '../public/media/synapse.mp4'
+import synapseStill from '../public/media/synapse.webp'
+import synapseThumb from '../public/media/synapse-thumb.webp'
+import archiveLoop from '../public/media/archive.mp4'
+import archiveStill from '../public/media/archive.webp'
+import archiveThumb from '../public/media/archive-thumb.webp'
+import genesisLoop from '../public/media/genesis.mp4'
+import genesisStill from '../public/media/genesis.webp'
+import genesisThumb from '../public/media/genesis-thumb.webp'
+import confluenceLoop from '../public/media/confluence.mp4'
+import confluenceStill from '../public/media/confluence.webp'
+import confluenceThumb from '../public/media/confluence-thumb.webp'
+import deepFocusLoop from '../public/media/deep-focus.mp4'
+import deepFocusStill from '../public/media/deep-focus.webp'
+import deepFocusThumb from '../public/media/deep-focus-thumb.webp'
 
 const LONG = 'public, max-age=31536000, immutable'
 const WEEK = 'public, max-age=604800'
@@ -57,6 +72,21 @@ const files = {
   '/fonts/jetbrains-mono-latin-wght-normal.woff2': [mono, 'font/woff2', LONG],
   '/fonts/outfit-latin-wght-normal.woff2': [outfitLatin, 'font/woff2', LONG],
   '/fonts/outfit-latin-ext-wght-normal.woff2': [outfitExt, 'font/woff2', LONG],
+  '/media/synapse.mp4': [synapseLoop, 'video/mp4', WEEK],
+  '/media/synapse.webp': [synapseStill, 'image/webp', WEEK],
+  '/media/synapse-thumb.webp': [synapseThumb, 'image/webp', WEEK],
+  '/media/archive.mp4': [archiveLoop, 'video/mp4', WEEK],
+  '/media/archive.webp': [archiveStill, 'image/webp', WEEK],
+  '/media/archive-thumb.webp': [archiveThumb, 'image/webp', WEEK],
+  '/media/genesis.mp4': [genesisLoop, 'video/mp4', WEEK],
+  '/media/genesis.webp': [genesisStill, 'image/webp', WEEK],
+  '/media/genesis-thumb.webp': [genesisThumb, 'image/webp', WEEK],
+  '/media/confluence.mp4': [confluenceLoop, 'video/mp4', WEEK],
+  '/media/confluence.webp': [confluenceStill, 'image/webp', WEEK],
+  '/media/confluence-thumb.webp': [confluenceThumb, 'image/webp', WEEK],
+  '/media/deep-focus.mp4': [deepFocusLoop, 'video/mp4', WEEK],
+  '/media/deep-focus.webp': [deepFocusStill, 'image/webp', WEEK],
+  '/media/deep-focus-thumb.webp': [deepFocusThumb, 'image/webp', WEEK],
   '/nitorel-footer.css': [footerCss, 'text/css; charset=utf-8', HOUR],
   '/subpage.css': [subpageCss, 'text/css; charset=utf-8', HOUR],
   '/robots.txt': [robotsTxt, TEXT_TYPE, HOUR],
@@ -119,31 +149,19 @@ function baseHeaders(url, type, cache) {
   return headers
 }
 
-const MEDIA_TYPES = { mp4: 'video/mp4', webp: 'image/webp' }
-
-// Scene loops and stills live in static assets, outside the script bundle.
-// Assets answer with the whole file, so byte ranges (Safari needs them for
-// video) are cut here; the largest loop is under 3 MB.
-async function media(request, env, url) {
-  const name = url.pathname.match(/^\/media\/([a-z-]+\.(mp4|webp))$/)
-  if (!name) return null
-  const asset = await env.ASSETS.fetch(new URL('/' + name[1], url.origin))
-  if (asset.status !== 200) return null
-  const body = await asset.arrayBuffer()
+// Safari only plays video from servers that answer byte ranges.
+function sendVideo(request, body, headers) {
   const size = body.byteLength
-  const headers = { ...baseHeaders(url, MEDIA_TYPES[name[2]], WEEK), 'accept-ranges': 'bytes' }
   const head = request.method === 'HEAD'
+  headers['accept-ranges'] = 'bytes'
   const range = request.headers.get('range')?.match(/^bytes=(\d*)-(\d*)$/)
-  if (!range || (!range[1] && !range[2])) {
-    return new Response(head ? null : body, { headers: { ...headers, 'content-length': String(size) } })
-  }
+  if (!range || (!range[1] && !range[2])) return new Response(head ? null : body, { headers })
   const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]))
   const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1
   if (start > end) {
     return new Response(null, { status: 416, headers: { ...headers, 'content-range': `bytes */${size}` } })
   }
   headers['content-range'] = `bytes ${start}-${end}/${size}`
-  headers['content-length'] = String(end - start + 1)
   return new Response(head ? null : body.slice(start, end + 1), { status: 206, headers })
 }
 
@@ -154,7 +172,7 @@ function stripTrailingSlashes(pathname) {
 }
 
 export default {
-  async fetch(request, env) {
+  fetch(request) {
     const url = new URL(request.url)
     if (url.protocol === 'http:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') {
       url.protocol = 'https:'
@@ -198,11 +216,6 @@ export default {
       })
     }
 
-    if (pathname.startsWith('/media/')) {
-      const found = await media(request, env, url)
-      if (found) return found
-    }
-
     const hit = files[pathname]
     if (!hit) {
       const headers = {
@@ -217,6 +230,7 @@ export default {
 
     const [body, type, cache] = hit
     const headers = baseHeaders(url, type, cache)
+    if (type === 'video/mp4') return sendVideo(request, body, headers)
     if (pathname === '/' || pathname === '/llms.txt' || pathname === '/llms-full.txt') {
       headers['x-robots-tag'] = 'index, follow'
     }

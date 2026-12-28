@@ -161,10 +161,11 @@ test('scenes match the app and media supports byte ranges', async () => {
   }
 
   // Bundled imports are irrelevant here, so stub them to run the real handler.
-  const src = workerSrc.replace(/^import (\w+) from .*$/gm, "const $1 = ''")
+  const src = workerSrc
+    .replace(/^import (\w+Loop) from .*$/gm, "const $1 = new TextEncoder().encode('0123456789').buffer")
+    .replace(/^import (\w+) from .*$/gm, "const $1 = ''")
   const worker = (await import('data:text/javascript,' + encodeURIComponent(src))).default
-  const env = { ASSETS: { fetch: async u => u.pathname === '/synapse.mp4' ? new Response('0123456789') : new Response(null, { status: 404 }) } }
-  const get = (path, range) => worker.fetch(new Request('https://locus.nitorel.com' + path, range ? { headers: { range } } : {}), env)
+  const get = (path, range) => worker.fetch(new Request('https://locus.nitorel.com' + path, range ? { headers: { range } } : {}))
 
   const full = await get('/media/synapse.mp4')
   assert.equal(full.status, 200)
