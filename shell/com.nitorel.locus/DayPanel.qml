@@ -10,6 +10,9 @@ ColumnLayout {
     required property LocusTheme theme
 
     signal backRequested()
+    signal linkOpened()
+    // True while this page is on screen.
+    property bool shown: false
     signal sessionRejected(string state, string subject)
 
     property string accountSubject: ""
@@ -244,6 +247,7 @@ ColumnLayout {
 
                 panel.clearDraft()
                 panel.load()
+                recentList.load()
                 return
             }
 
@@ -318,7 +322,7 @@ ColumnLayout {
 
             ScrollView {
                 width: parent.width
-                height: panel.draftHidden ? 0 : Math.max(160, pageScroll.height - 172)
+                height: panel.draftHidden ? 0 : Math.max(150, pageScroll.height * 0.36)
                 visible: !panel.draftHidden
                 clip: true
 
@@ -398,6 +402,24 @@ ColumnLayout {
                 color: panel.theme.muted
                 wrapMode: Text.WordWrap
                 font.pixelSize: 12
+            }
+
+            LocusRecent {
+                id: recentList
+                theme: panel.theme
+                width: parent.width
+                topPadding: 8
+                source: "day"
+                title: "Today"
+                emptyText: "Entries you write today appear here."
+                active: panel.shown
+                accessReady: panel.accessReady
+                accountSubject: panel.accountSubject
+                sessionGeneration: panel.sessionGeneration
+                onSessionRejected: function(state, subject) {
+                    panel.sessionRejected(state, subject)
+                }
+                onLinkOpened: panel.linkOpened()
             }
         }
     }

@@ -9,6 +9,9 @@ ColumnLayout {
     required property LocusTheme theme
 
     signal backRequested()
+    signal linkOpened()
+    // True while this page is on screen.
+    property bool shown: false
     signal sessionRejected(string state, string subject)
     signal saved()
 
@@ -219,7 +222,7 @@ ColumnLayout {
     LocusPageHeader {
         theme: panel.theme
         title: "Nitorel Marks"
-        subtitle: "Save a link"
+        subtitle: "Save and read your links"
         iconSource: "assets/marks.svg"
     }
     Flickable {
@@ -295,7 +298,7 @@ ColumnLayout {
 
             ScrollView {
                 width: parent.width
-                height: panel.draftHidden ? 0 : Math.max(116, pageScroll.height - 320)
+                height: panel.draftHidden ? 0 : 96
                 visible: !panel.draftHidden
                 clip: true
 
@@ -358,6 +361,24 @@ ColumnLayout {
                 text: "This draft belongs to another account."
                 color: panel.theme.warning
                 wrapMode: Text.WordWrap
+            }
+
+            LocusRecent {
+                id: recentList
+                theme: panel.theme
+                width: parent.width
+                topPadding: 8
+                source: "marks"
+                title: "Saved links"
+                emptyText: "Links you save appear here."
+                active: panel.shown
+                accessReady: panel.accessReady
+                accountSubject: panel.accountSubject
+                sessionGeneration: panel.sessionGeneration
+                onSessionRejected: function(state, subject) {
+                    panel.sessionRejected(state, subject)
+                }
+                onLinkOpened: panel.linkOpened()
             }
         }
     }

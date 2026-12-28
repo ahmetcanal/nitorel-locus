@@ -8,6 +8,7 @@ Item {
     required property LocusTheme theme
 
     signal settingsRequested()
+    signal browserRequested()
 
     property bool active: false
     property string sessionState: "checking"
@@ -56,6 +57,10 @@ Item {
             "locus-auth", command
         ]
         auth.running = true
+
+        // Sign-in continues in the browser, which Locus would cover.
+        if (command === "login")
+            browserRequested()
     }
 
     onActiveChanged: {
