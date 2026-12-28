@@ -22,7 +22,12 @@
   - Omarchy v4 Night Edition teması saf `colors.toml` dosyasıdır; çalıştırılabilir tema kancası içermez.
   - Hesap olmadan tema, duvar kâğıtları ve yerel başlatıcı tam çalışır.
 
-## Görünüm ve masaüstü — 0.2.0
+## 0.3.0
+- Beş canlı 4K sahne (Synapse, Archive, Genesis, Confluence, Deep Focus): 12 saniyelik kesintisiz döngü. Pilde veya animasyonlar kapalıyken aynı sahnenin sabit görseli gösterilir.
+- Sahne seçimi isteğe bağlı olarak vurgu rengini de değiştirir. Komut satırı: `locus-scene`.
+- Ayarlar beş sekmede: Scenes, Color, Launcher, Bar, Data.
+
+## Görünüm ve masaüstü (0.2.0)
 - Ortak pencere düzeni tüm komuta panellerinde. Sistem/açık/koyu görünüm, 7 vurgu rengi ve özel HEX rengi; pencere genişliği 560–900 px, yükseklik 620–860 px, opaklık %70–100, köşe yarıçapı 8–32 px.
 - Ayarlar yerel INI dosyasında saklanır; doğrulama, yedekleme ve geri yükleme desteklenir.
 - Tema varsayılan olarak yalnız Locus'a uygulanabilir. Kullanıcı açıkça seçerse Omarchy masaüstü teması da uygulanır; duvar kâğıdı ve ekran ayarları korunmaya çalışılır. Önceki temaya dönüş mümkündür; uygulamaların tema desteği değişebilir.
@@ -31,7 +36,7 @@
 - Tarayıcı görünüm önizlemesi: https://locus.nitorel.com/#gorunum
 
 ## Kurulum (Arch / Omarchy)
-İmzalı 0.2.0-2 paket ve ayrı imza dosyası: https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.2.0-2
+İmzalı 0.3.0-1 paket ve ayrı imza dosyası: https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.3.0-1
 
 1. `git clone https://github.com/ahmetcanal/nitorel-locus.git && cd nitorel-locus && makepkg -si`
 2. `locus-setup install && locus-setup status`

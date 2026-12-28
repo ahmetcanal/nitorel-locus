@@ -149,3 +149,34 @@ test('0.2.0 appearance preview, interactive controls, asset routing and release 
   assert.equal(nodes['custom-corners-value'].textContent, '8 px')
   assert.ok(parseFloat(styles['--demo-radius']) < 10)
 })
+
+test('scenes match the app and media supports byte ranges', async () => {
+  const scenes = JSON.parse(readFileSync(new URL('../../bridge/scenes.json', import.meta.url), 'utf8'))
+  for (const { id, name, accent } of scenes) {
+    const slug = id.replace(/^\d+-/, '')
+    assert.ok(html.includes(`data-scene="${slug}" style="--c:${accent.toLowerCase()}"`), name)
+    for (const file of [`${slug}.mp4`, `${slug}.webp`, `${slug}-thumb.webp`]) {
+      assert.ok(existsSync(pubUrl('media/' + file)), file)
+    }
+  }
+
+  // Bundled imports are irrelevant here, so stub them to run the real handler.
+  const src = workerSrc
+    .replace(/^import (\w+Loop) from .*$/gm, "const $1 = new TextEncoder().encode('0123456789').buffer")
+    .replace(/^import (\w+) from .*$/gm, "const $1 = ''")
+  const worker = (await import('data:text/javascript,' + encodeURIComponent(src))).default
+  const get = (path, range) => worker.fetch(new Request('https://locus.nitorel.com' + path, range ? { headers: { range } } : {}))
+
+  const full = await get('/media/synapse.mp4')
+  assert.equal(full.status, 200)
+  assert.equal(full.headers.get('content-type'), 'video/mp4')
+  for (const [range, body, header] of [['bytes=0-1', '01', 'bytes 0-1/10'], ['bytes=7-', '789', 'bytes 7-9/10'], ['bytes=-2', '89', 'bytes 8-9/10'], ['bytes=5-99', '56789', 'bytes 5-9/10']]) {
+    const part = await get('/media/synapse.mp4', range)
+    assert.equal(part.status, 206)
+    assert.equal(part.headers.get('content-range'), header)
+    assert.equal(await part.text(), body)
+  }
+  assert.equal((await get('/media/synapse.mp4', 'bytes=10-')).status, 416)
+  assert.equal((await get('/media/missing.mp4')).status, 404)
+  assert.equal((await get('/')).status, 200)
+})
