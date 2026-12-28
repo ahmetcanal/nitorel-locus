@@ -1,5 +1,5 @@
 pkgname=nitorel-locus
-pkgver=0.3.0
+pkgver=0.4.0
 pkgrel=1
 pkgdesc="Personal knowledge workspace for Omarchy"
 arch=('any')
