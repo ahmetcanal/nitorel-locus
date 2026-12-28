@@ -212,16 +212,15 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
-        contentWidth: width
+        // The scroll bar sits in the margin, clear of the content.
+        Layout.rightMargin: -14
+        contentWidth: width - 14
         contentHeight: pageBody.implicitHeight
         boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            palette.highlight: panel.theme.accent
-        }
+        ScrollBar.vertical: LocusScrollBar { theme: panel.theme }
         Column {
             id: pageBody
-            width: pageScroll.width
+            width: pageScroll.contentWidth
             spacing: 10
             LocusTextField {
                 theme: panel.theme
@@ -340,10 +339,12 @@ ColumnLayout {
             ListView {
                 id: resultList
 
-                width: parent.width
+                width: parent.width + 14
                 height: panel.results.length > 0 ? Math.max(180, pageScroll.height - 148) : 0
                 clip: true
                 spacing: 6
+
+                ScrollBar.vertical: LocusScrollBar { theme: panel.theme }
 
                 model: panel.results
                 currentIndex: panel.selected
@@ -352,7 +353,7 @@ ColumnLayout {
                 section.delegate: Text {
                     required property string section
 
-                    width: resultList.width
+                    width: resultList.width - 14
                     height: 24
                     text: section.charAt(0).toUpperCase() + section.slice(1)
                     color: panel.theme.accentInk
@@ -366,7 +367,7 @@ ColumnLayout {
                     required property var modelData
                     required property int index
 
-                    width: resultList.width
+                    width: resultList.width - 14
                     readonly property bool expanded: panel.openId === modelData.id
                     height: expanded ? resultText.implicitHeight + 24 : 72
                     radius: panel.theme.radiusMedium

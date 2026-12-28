@@ -37,6 +37,8 @@ for app in apps:
         "color": "#B8A3FF",
         "shortcut": "",
         "action": action,
+        # Panels can also be opened in the app or on the web.
+        "links": action != "launch" and len(app["argv"]) == 2,
         "command": "locus-launch " + app["id"]
     })
 

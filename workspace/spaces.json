@@ -14,7 +14,7 @@
     "id": "research",
     "name": "Research",
     "color": "#F0A9B0",
-    "icon": "surf",
+    "icon": "surf.webp",
     "apps": [
       "Surf",
       "Marks"

@@ -129,8 +129,8 @@ Item {
 
     // Panels that open in place come first; the rest leave Locus.
     readonly property var groups: [
-        { key: "quick", title: "Quick actions" },
-        { key: "apps", title: "Apps" },
+        { key: "quick", title: "Open here" },
+        { key: "apps", title: "Launch" },
         { key: "spaces", title: "Workspaces" }
     ]
 
@@ -262,6 +262,7 @@ Item {
         panelMode = "launcher"
 
         search.text = ""
+        hint = ""
         selected = 0
         opened = true
         if (!sceneReader.running)
@@ -277,6 +278,22 @@ Item {
             return
         opened = false
     }
+
+    // Continue in the Nitorel app or, on request, in the default browser.
+    function leave(app, web) {
+        close()
+        // A save in progress keeps Locus open.
+        if (!opened)
+            Commons.Util.execDetached("locus-launch " + app + (web ? " --web" : ""))
+    }
+
+    // The app behind the open page.
+    readonly property string pageApp: ({
+        capture: "dump", marks: "marks", habit: "habit", day: "day"
+    })[panelMode] || ""
+
+    // Explains the button under the pointer.
+    property string hint: ""
 
     function ping() {
         return "ok"
@@ -409,7 +426,6 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 24
                     onBackRequested: root.showLauncher()
-                    onSaved: root.close()
                 }
 
                 MarksPanel {
@@ -431,7 +447,6 @@ Item {
                     anchors.margins: 24
 
                     onBackRequested: root.showLauncher()
-                    onSaved: root.close()
                 }
 
                 HabitPanel {
@@ -497,8 +512,7 @@ Item {
                         if (["dump", "marks", "day"].indexOf(source) < 0)
                             return
 
-                        root.close()
-                        Commons.Util.execDetached("locus-launch " + source)
+                        root.leave(source, false)
                     }
                 }
 
@@ -509,6 +523,31 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 24
                     onBackRequested: root.showLauncher()
+                }
+
+                Row {
+                    visible: root.pageApp !== ""
+                    z: 2
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.topMargin: 30
+                    anchors.rightMargin: 24
+                    spacing: 6
+                    LocusLinkButton {
+                        theme: locusTheme
+                        glass: true
+                        text: "App"
+                        appName: root.pageApp
+                        onClicked: root.leave(root.pageApp, false)
+                    }
+                    LocusLinkButton {
+                        theme: locusTheme
+                        glass: true
+                        web: true
+                        text: "Web"
+                        appName: root.pageApp
+                        onClicked: root.leave(root.pageApp, true)
+                    }
                 }
 
                 LocusSignIn {
@@ -597,7 +636,17 @@ Item {
                                 event.accepted = true
                             } else event.accepted = false
                         }
-                        onAccepted: root.activate(root.selected)
+                        // Ctrl opens the selected card in the app, Shift on the web.
+                        Keys.onReturnPressed: function(event) {
+                            const entry = root.results[root.selected]
+                            const app = event.modifiers & Qt.ControlModifier
+                            const web = event.modifiers & Qt.ShiftModifier
+                            if ((app || web) && entry && entry.links)
+                                root.leave(entry.id, !app)
+                            else
+                                root.activate(root.selected)
+                        }
+                        Keys.onEnterPressed: root.activate(root.selected)
                     }
 
                     Flickable {
@@ -606,13 +655,12 @@ Item {
                         Layout.fillHeight: true
                         Layout.topMargin: 40
                         clip: true
-                        contentWidth: width
+                        // The scroll bar sits in the margin, clear of the tiles.
+                        Layout.rightMargin: -14
+                        contentWidth: width - 14
                         contentHeight: sections.implicitHeight
                         boundsBehavior: Flickable.StopAtBounds
-                        ScrollBar.vertical: ScrollBar {
-                            policy: ScrollBar.AsNeeded
-                            palette.highlight: locusTheme.accent
-                        }
+                        ScrollBar.vertical: LocusScrollBar { theme: locusTheme }
 
                         // Height left for tiles after three titles and two gaps.
                         readonly property real room: height - 3 * 26 - 2 * 18
@@ -620,7 +668,7 @@ Item {
 
                         Column {
                             id: sections
-                            width: scroll.width
+                            width: scroll.contentWidth
                             spacing: 18
                             Repeater {
                                 id: sectionRepeater
@@ -646,7 +694,7 @@ Item {
                                         id: tiles
                                         width: parent.width
                                         columns: section.kind === "quick" ? 5
-                                            : section.kind === "apps" ? 4 : 6
+                                            : section.kind === "apps" ? 2 : 6
                                         spacing: 8
                                         readonly property int tileHeight: Math.round(
                                             section.kind === "quick"
@@ -752,6 +800,30 @@ Item {
                                                     }
                                                     onClicked: root.activate(tile.resultIndex)
                                                 }
+                                                // The card opens here; these leave Locus.
+                                                Column {
+                                                    visible: tile.modelData.links === true
+                                                    anchors.top: parent.top
+                                                    anchors.right: parent.right
+                                                    anchors.margins: 7
+                                                    spacing: 2
+                                                    Repeater {
+                                                        model: [false, true]
+                                                        delegate: LocusLinkButton {
+                                                            required property bool modelData
+                                                            theme: locusTheme
+                                                            web: modelData
+                                                            appName: tile.modelData.name
+                                                            onHoveredChanged: {
+                                                                if (hovered)
+                                                                    root.hint = hint
+                                                                else if (root.hint === hint)
+                                                                    root.hint = ""
+                                                            }
+                                                            onClicked: root.leave(tile.modelData.id, web)
+                                                        }
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -779,7 +851,7 @@ Item {
                         // Describes the selected tile, so tiles can stay short.
                         Text {
                             Layout.fillWidth: true
-                            text: root.results[root.selected]
+                            text: root.hint ? root.hint : root.results[root.selected]
                                 ? root.results[root.selected].detail || "" : ""
                             textFormat: Text.PlainText
                             color: root.muted

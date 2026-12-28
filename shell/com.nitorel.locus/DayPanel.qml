@@ -291,137 +291,107 @@ ColumnLayout {
         subtitle: Qt.formatDate(new Date(), "dd MMMM yyyy")
         iconSource: "assets/day.webp"
     }
-    Flickable {
-        id: pageScroll
+    ScrollView {
+        id: noteScroll
+        Layout.fillWidth: true
+        Layout.preferredHeight: 120
+        visible: !panel.draftHidden
+        clip: true
+        ScrollBar.vertical: LocusScrollBar {
+            theme: panel.theme
+            parent: noteScroll
+            x: noteScroll.width - width
+            height: noteScroll.height
+        }
+
+        LocusTextArea {
+            theme: panel.theme
+            id: editor
+            placeholderText: "How was your day?"
+            font.pixelSize: 15
+
+            readOnly: panel.locked ||
+                !panel.accountSubject ||
+                (!!panel.draftSubject &&
+                 panel.draftSubject !== panel.accountSubject)
+
+
+            onTextChanged: {
+                if (text.length > 0)
+                    panel.bindDraft()
+            }
+
+        }
+    }
+
+    // Mood, optional.
+    RowLayout {
+        Layout.fillWidth: true
+        visible: !panel.draftHidden
+        spacing: 6
+
+        Repeater {
+            model: [
+                { key: "toprak", label: "Toprak" },
+                { key: "su", label: "Su" },
+                { key: "denge", label: "Denge" },
+                { key: "ruzgar", label: "Rüzgar" },
+                { key: "ates", label: "Ateş" },
+                { key: "isik", label: "Işık" }
+            ]
+
+            delegate: LocusButton {
+                theme: panel.theme
+                required property var modelData
+
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                implicitHeight: 36
+                leftPadding: 4
+                rightPadding: 4
+                text: modelData.label
+                checkable: true
+                checked: panel.mood === modelData.key
+
+                enabled: !panel.locked &&
+                    !!panel.accountSubject &&
+                    (!panel.draftSubject ||
+                     panel.draftSubject === panel.accountSubject)
+
+                onClicked: {
+                    panel.bindDraft()
+                    panel.mood = panel.mood === modelData.key
+                        ? "" : modelData.key
+                }
+            }
+        }
+    }
+
+    Text {
+        Layout.fillWidth: true
+        visible: text.length > 0
+        text: panel.statusMessage
+        color: panel.theme.muted
+        wrapMode: Text.WordWrap
+        font.pixelSize: 12
+    }
+
+    LocusRecent {
+        id: recentList
+        theme: panel.theme
         Layout.fillWidth: true
         Layout.fillHeight: true
-        clip: true
-        contentWidth: width
-        contentHeight: pageBody.implicitHeight
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            palette.highlight: panel.theme.accent
+        source: "day"
+        title: "Today"
+        emptyText: "Entries you write today appear here."
+        active: panel.shown
+        accessReady: panel.accessReady
+        accountSubject: panel.accountSubject
+        sessionGeneration: panel.sessionGeneration
+        onSessionRejected: function(state, subject) {
+            panel.sessionRejected(state, subject)
         }
-        Column {
-            id: pageBody
-            width: pageScroll.width
-            spacing: 10
-            Text {
-                text: panel.entryCount < 0
-                    ? "Journal status unavailable"
-                    : panel.entryCount === 0
-                        ? "No entries today"
-                        : panel.entryCount +
-                            (panel.moreEntries ? "+" : "") +
-                            " entries today"
-
-                color: panel.theme.muted
-                font.pixelSize: 13
-            }
-
-            ScrollView {
-                width: parent.width
-                height: panel.draftHidden ? 0 : Math.max(150, pageScroll.height * 0.36)
-                visible: !panel.draftHidden
-                clip: true
-
-                LocusTextArea {
-                    theme: panel.theme
-                    id: editor
-
-                    placeholderText: "How was your day?"
-                    wrapMode: TextEdit.Wrap
-                    color: panel.theme.foreground
-
-                    readOnly: panel.locked ||
-                        !panel.accountSubject ||
-                        (!!panel.draftSubject &&
-                         panel.draftSubject !== panel.accountSubject)
-
-
-                    onTextChanged: {
-                        if (text.length > 0)
-                            panel.bindDraft()
-                    }
-
-                }
-            }
-
-            Text {
-                visible: !panel.draftHidden
-                text: "Mood · optional"
-                color: panel.theme.muted
-                font.pixelSize: 12
-            }
-
-            Grid {
-                width: parent.width
-                visible: !panel.draftHidden
-                columns: 3
-                spacing: 6
-
-                Repeater {
-                    model: [
-                        { key: "toprak", label: "Toprak" },
-                        { key: "su", label: "Su" },
-                        { key: "denge", label: "Denge" },
-                        { key: "ruzgar", label: "Rüzgar" },
-                        { key: "ates", label: "Ateş" },
-                        { key: "isik", label: "Işık" }
-                    ]
-
-                    delegate: LocusButton {
-                        theme: panel.theme
-                        required property var modelData
-
-                        width: (pageBody.width - 12) / 3
-                        height: 36
-                        text: modelData.label
-                        checkable: true
-                        checked: panel.mood === modelData.key
-
-                        enabled: !panel.locked &&
-                            !!panel.accountSubject &&
-                            (!panel.draftSubject ||
-                             panel.draftSubject === panel.accountSubject)
-
-                        onClicked: {
-                            panel.bindDraft()
-                            panel.mood = panel.mood === modelData.key
-                                ? "" : modelData.key
-                        }
-                    }
-                }
-            }
-
-            Text {
-                width: parent.width
-                visible: text.length > 0
-                text: panel.statusMessage
-                color: panel.theme.muted
-                wrapMode: Text.WordWrap
-                font.pixelSize: 12
-            }
-
-            LocusRecent {
-                id: recentList
-                theme: panel.theme
-                width: parent.width
-                topPadding: 8
-                source: "day"
-                title: "Today"
-                emptyText: "Entries you write today appear here."
-                active: panel.shown
-                accessReady: panel.accessReady
-                accountSubject: panel.accountSubject
-                sessionGeneration: panel.sessionGeneration
-                onSessionRejected: function(state, subject) {
-                    panel.sessionRejected(state, subject)
-                }
-                onLinkOpened: panel.linkOpened()
-            }
-        }
+        onLinkOpened: panel.linkOpened()
     }
     LocusDivider { theme: panel.theme }
 

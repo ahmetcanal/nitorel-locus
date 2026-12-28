@@ -253,23 +253,22 @@ ColumnLayout {
         theme: panel.theme
         title: "Nitorel Habit"
         subtitle: Qt.formatDate(new Date(), "dd MMMM yyyy")
-        iconSource: "assets/habit.svg"
+        iconSource: "assets/habit.webp"
     }
     Flickable {
         id: pageScroll
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
-        contentWidth: width
+        // The scroll bar sits in the margin, clear of the content.
+        Layout.rightMargin: -14
+        contentWidth: width - 14
         contentHeight: pageBody.implicitHeight
         boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            palette.highlight: panel.theme.accent
-        }
+        ScrollBar.vertical: LocusScrollBar { theme: panel.theme }
         Column {
             id: pageBody
-            width: pageScroll.width
+            width: pageScroll.contentWidth
             spacing: 10
             Text {
                 text: panel.completed + " of " + panel.habits.length + " completed"
@@ -299,15 +298,21 @@ ColumnLayout {
 
             ScrollView {
                 id: habitScroll
-                width: pageBody.width
+                width: pageBody.width + 14
                 height: Math.max(110, pageScroll.height - 92)
                 clip: true
                 contentWidth: availableWidth
+                ScrollBar.vertical: LocusScrollBar {
+                    theme: panel.theme
+                    parent: habitScroll
+                    x: habitScroll.width - width
+                    height: habitScroll.height
+                }
                 contentHeight: habitRows.implicitHeight
 
                 Column {
                     id: habitRows
-                    width: habitScroll.availableWidth
+                    width: habitScroll.availableWidth - 14
                     spacing: 6
 
                     Repeater {

@@ -1,9 +1,11 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
 import Quickshell.Io
 
 // Saved records of one Nitorel app, readable without opening the app.
-Column {
+ColumnLayout {
     id: recent
 
     required property LocusTheme theme
@@ -105,97 +107,191 @@ Column {
         id: opener
     }
 
-    Text {
+    // Trailing [[links]] are shown as labels beside the text.
+    function split(text) {
+        const tail = text.match(/(\s*\[\[[^\]\n]+\]\])+\s*$/)
+        const labels = tail
+            ? tail[0].match(/[^\[\]\n]+(?=\]\])/g) : []
+        const body = tail ? text.slice(0, tail.index).trim() : text
+        return body ? { body: body, labels: labels }
+            : { body: labels.join(", "), labels: [] }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
         visible: recent.accessReady
-        text: recent.title
-        color: recent.theme.muted
-        font.pixelSize: 13
-        font.weight: Font.Medium
+        spacing: 8
+        Text {
+            text: recent.title
+            color: recent.theme.foreground
+            font.pixelSize: 14
+            font.weight: Font.DemiBold
+        }
+        Text {
+            Layout.fillWidth: true
+            text: recent.items.length === 0 ? ""
+                : recent.items.length + (recent.items.length === 20 ? "+" : "")
+            color: recent.theme.muted
+            font.pixelSize: 13
+        }
     }
 
     Text {
-        width: parent.width
+        Layout.fillWidth: true
         visible: recent.accessReady && text.length > 0
         text: recent.note || (recent.items.length > 0 ? ""
             : reader.running ? "Loading…" : recent.emptyText)
         color: recent.theme.muted
-        font.pixelSize: 12
+        font.pixelSize: 13
         wrapMode: Text.WordWrap
     }
 
-    Repeater {
-        model: recent.items
-        delegate: Rectangle {
-            id: row
-            required property var modelData
-            readonly property bool expanded: recent.openId === modelData.id
-            readonly property string heading:
-                modelData.title || recent.moods[modelData.mood] || ""
+    Flickable {
+        id: scroll
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        // The scroll bar sits in the margin, clear of the rows.
+        Layout.rightMargin: -14
+        clip: true
+        contentWidth: width - 14
+        contentHeight: sheet.height
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: LocusScrollBar { theme: recent.theme }
 
-            width: recent.width
-            height: content.implicitHeight + 24
+        Rectangle {
+            id: sheet
+            width: scroll.contentWidth
+            height: rows.implicitHeight
+            visible: recent.items.length > 0
             radius: recent.theme.radiusMedium
-            color: hover.containsMouse ? recent.theme.hover : recent.theme.surface
+            color: recent.theme.surface
             border.width: 1
-            border.color: expanded ? recent.theme.accent : recent.theme.outline
-            Behavior on color { ColorAnimation { duration: 110 } }
-
-            MouseArea {
-                id: hover
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: recent.openId = row.expanded ? "" : row.modelData.id
-            }
+            border.color: recent.theme.outline
 
             Column {
-                id: content
-                x: 14
-                y: 12
-                width: parent.width - 28
-                spacing: 4
+                id: rows
+                width: parent.width
 
-                Text {
-                    width: parent.width
-                    visible: text.length > 0
-                    text: row.heading
-                    textFormat: Text.PlainText
-                    color: recent.theme.foreground
-                    font.pixelSize: 14
-                    font.weight: Font.DemiBold
-                    wrapMode: Text.Wrap
-                    maximumLineCount: row.expanded ? 6 : 1
-                    elide: Text.ElideRight
-                }
-                Text {
-                    width: parent.width
-                    visible: text.length > 0
-                    text: row.modelData.text
-                    textFormat: Text.PlainText
-                    color: row.heading ? recent.theme.muted : recent.theme.foreground
-                    font.pixelSize: 13
-                    lineHeight: 1.2
-                    wrapMode: Text.Wrap
-                    maximumLineCount: row.expanded ? 200 : 2
-                    elide: Text.ElideRight
-                }
-                Text {
-                    width: parent.width
-                    visible: row.expanded && text.length > 0
-                    text: row.modelData.link
-                    textFormat: Text.PlainText
-                    color: recent.theme.muted
-                    font.pixelSize: 12
-                    elide: Text.ElideRight
-                }
-                LocusButton {
-                    theme: recent.theme
-                    visible: row.expanded && row.modelData.link !== ""
-                    text: "Open page"
-                    onClicked: {
-                        opener.command = ["xdg-open", row.modelData.link]
-                        opener.running = true
-                        recent.linkOpened()
+                Repeater {
+                    model: recent.items
+                    delegate: Item {
+                        id: row
+                        required property var modelData
+                        required property int index
+                        readonly property bool expanded: recent.openId === modelData.id
+                        readonly property string heading:
+                            modelData.title || recent.moods[modelData.mood] || ""
+                        readonly property var parts: recent.split(modelData.text)
+
+                        width: rows.width
+                        height: Math.max(44, content.implicitHeight + 24)
+
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 4
+                            radius: recent.theme.radiusSmall
+                            color: row.expanded ? recent.theme.selection
+                                : hover.containsMouse ? recent.theme.hover : "transparent"
+                            Behavior on color { ColorAnimation { duration: 110 } }
+                        }
+                        Rectangle {
+                            visible: row.index > 0
+                            x: 14
+                            width: parent.width - 28
+                            height: 1
+                            color: recent.theme.outline
+                        }
+
+                        MouseArea {
+                            id: hover
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: recent.openId = row.expanded ? "" : row.modelData.id
+                        }
+
+                        Column {
+                            id: content
+                            anchors.left: parent.left
+                            anchors.right: labels.left
+                            anchors.leftMargin: 14
+                            anchors.rightMargin: labels.width > 0 ? 12 : 0
+                            y: 12
+                            spacing: 4
+
+                            Text {
+                                width: parent.width
+                                visible: text.length > 0
+                                text: row.heading
+                                textFormat: Text.PlainText
+                                color: recent.theme.foreground
+                                font.pixelSize: 14
+                                font.weight: Font.DemiBold
+                                wrapMode: Text.Wrap
+                                maximumLineCount: row.expanded ? 6 : 1
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                width: parent.width
+                                visible: text.length > 0
+                                text: row.parts.body
+                                textFormat: Text.PlainText
+                                color: row.heading ? recent.theme.muted : recent.theme.foreground
+                                font.pixelSize: row.heading ? 13 : 14
+                                lineHeight: row.expanded ? 1.2 : 1
+                                wrapMode: Text.Wrap
+                                maximumLineCount: row.expanded ? 200 : 1
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                width: parent.width
+                                visible: row.expanded && text.length > 0
+                                text: row.modelData.link
+                                textFormat: Text.PlainText
+                                color: recent.theme.muted
+                                font.pixelSize: 12
+                                elide: Text.ElideRight
+                            }
+                            LocusButton {
+                                theme: recent.theme
+                                visible: row.expanded && row.modelData.link !== ""
+                                text: "Open page"
+                                onClicked: {
+                                    opener.command = ["xdg-open", row.modelData.link]
+                                    opener.running = true
+                                    recent.linkOpened()
+                                }
+                            }
+                        }
+
+                        Row {
+                            id: labels
+                            anchors.right: parent.right
+                            anchors.rightMargin: 14
+                            y: 10
+                            spacing: 6
+                            Repeater {
+                                model: row.parts.labels.slice(0, 2)
+                                delegate: Rectangle {
+                                    id: chip
+                                    required property string modelData
+                                    width: Math.min(130, chipText.implicitWidth + 16)
+                                    height: 23
+                                    radius: 7
+                                    color: recent.theme.elevated
+                                    Text {
+                                        id: chipText
+                                        anchors.centerIn: parent
+                                        width: Math.min(implicitWidth, 114)
+                                        text: chip.modelData
+                                        textFormat: Text.PlainText
+                                        color: recent.theme.muted
+                                        font.pixelSize: 12
+                                        elide: Text.ElideRight
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

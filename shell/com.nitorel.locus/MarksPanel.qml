@@ -165,7 +165,9 @@ ColumnLayout {
                     tagsField.clear()
                     panel.draftSubject = ""
 
-                    panel.statusMessage = ""
+                    panel.statusMessage = "Saved."
+                    recentList.load()
+                    urlField.forceActiveFocus()
                     panel.saved()
                     return
                 }
@@ -225,162 +227,112 @@ ColumnLayout {
         subtitle: "Save and read your links"
         iconSource: "assets/marks.svg"
     }
-    Flickable {
-        id: pageScroll
+    ColumnLayout {
         Layout.fillWidth: true
-        Layout.fillHeight: true
-        clip: true
-        contentWidth: width
-        contentHeight: pageBody.implicitHeight
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            palette.highlight: panel.theme.accent
+        visible: !panel.draftHidden
+        spacing: 8
+
+        LocusTextField {
+            theme: panel.theme
+            id: urlField
+            onTextEdited: panel.bindDraft()
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: 44
+            maximumLength: 2048
+            readOnly: !panel.accessReady || panel.draftHidden || panel.locked
+            placeholderText: "Paste a link, https://"
+            selectByMouse: true
         }
-        Column {
-            id: pageBody
-            width: pageScroll.width
-            spacing: 10
-            Text {
-                text: "URL"
-                color: panel.theme.muted
-                font.pixelSize: 12
-                font.weight: Font.Medium
-                visible: !panel.draftHidden
-            }
-
-            LocusTextField {
-                theme: panel.theme
-                id: urlField
-                visible: !panel.draftHidden
-                onTextEdited: panel.bindDraft()
-                width: parent.width
-                height: 44
-                maximumLength: 2048
-                readOnly: !panel.accessReady || panel.draftHidden || panel.locked
-                placeholderText: "https://"
-                color: panel.theme.foreground
-                placeholderTextColor: panel.theme.muted
-                selectByMouse: true
-
-            }
-
-            Text {
-                text: "Title · optional"
-                color: panel.theme.muted
-                font.pixelSize: 12
-                font.weight: Font.Medium
-                visible: !panel.draftHidden
-            }
-
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
             LocusTextField {
                 theme: panel.theme
                 id: titleField
-                visible: !panel.draftHidden
                 onTextEdited: panel.bindDraft()
-                width: parent.width
-                height: 44
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: 44
                 maximumLength: 500
                 readOnly: !panel.accessReady || panel.draftHidden || panel.locked
                 placeholderText: "Title"
-                color: panel.theme.foreground
-                placeholderTextColor: panel.theme.muted
-
+                selectByMouse: true
             }
-
-            Text {
-                text: "Note · optional"
-                color: panel.theme.muted
-                font.pixelSize: 12
-                font.weight: Font.Medium
-                visible: !panel.draftHidden
-            }
-
-            ScrollView {
-                width: parent.width
-                height: panel.draftHidden ? 0 : 96
-                visible: !panel.draftHidden
-                clip: true
-
-                LocusTextArea {
-                    theme: panel.theme
-                    id: noteField
-                    readOnly: !panel.accessReady || panel.draftHidden || panel.locked
-                    placeholderText: "Why are you keeping this?"
-                    color: panel.theme.foreground
-                    placeholderTextColor: panel.theme.muted
-                    wrapMode: TextEdit.Wrap
-                    padding: 12
-
-                    onTextChanged: {
-                        if (length > 0)
-                            panel.bindDraft()
-
-                        if (length > 10000)
-                            remove(10000, length)
-                    }
-
-                }
-            }
-
-            Text {
-                text: "Tags · optional"
-                color: panel.theme.muted
-                font.pixelSize: 12
-                font.weight: Font.Medium
-                visible: !panel.draftHidden
-            }
-
             LocusTextField {
                 theme: panel.theme
                 id: tagsField
-                visible: !panel.draftHidden
                 onTextEdited: panel.bindDraft()
-                width: parent.width
-                height: 44
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: 44
                 maximumLength: 1220
                 readOnly: !panel.accessReady || panel.draftHidden || panel.locked
-                placeholderText: "research, pkm"
-                color: panel.theme.foreground
-                placeholderTextColor: panel.theme.muted
-
-            }
-
-            Text {
-                width: parent.width
-                wrapMode: Text.WordWrap
-                text: panel.statusMessage ||
-                    "Ctrl + Enter saves to your Marks inbox."
-                color: panel.theme.muted
-                font.pixelSize: 12
-            }
-
-            Text {
-                width: parent.width
-                visible: panel.draftHidden
-                text: "This draft belongs to another account."
-                color: panel.theme.warning
-                wrapMode: Text.WordWrap
-            }
-
-            LocusRecent {
-                id: recentList
-                theme: panel.theme
-                width: parent.width
-                topPadding: 8
-                source: "marks"
-                title: "Saved links"
-                emptyText: "Links you save appear here."
-                active: panel.shown
-                accessReady: panel.accessReady
-                accountSubject: panel.accountSubject
-                sessionGeneration: panel.sessionGeneration
-                onSessionRejected: function(state, subject) {
-                    panel.sessionRejected(state, subject)
-                }
-                onLinkOpened: panel.linkOpened()
+                placeholderText: "Tags, separated by commas"
+                selectByMouse: true
             }
         }
+        ScrollView {
+            id: noteScroll
+            Layout.fillWidth: true
+            Layout.preferredHeight: 72
+            clip: true
+            ScrollBar.vertical: LocusScrollBar {
+                theme: panel.theme
+                parent: noteScroll
+                x: noteScroll.width - width
+                height: noteScroll.height
+            }
+
+            LocusTextArea {
+                theme: panel.theme
+                id: noteField
+                readOnly: !panel.accessReady || panel.draftHidden || panel.locked
+                placeholderText: "Why are you keeping this?"
+
+                onTextChanged: {
+                    if (length > 0)
+                        panel.bindDraft()
+
+                    if (length > 10000)
+                        remove(10000, length)
+                }
+            }
+        }
+        Text {
+            Layout.fillWidth: true
+            visible: text.length > 0
+            text: panel.statusMessage
+            color: panel.theme.muted
+            wrapMode: Text.WordWrap
+            font.pixelSize: 12
+        }
+    }
+
+    Text {
+        Layout.fillWidth: true
+        visible: panel.draftHidden
+        text: "This draft belongs to another account."
+        color: panel.theme.warning
+        wrapMode: Text.WordWrap
+    }
+
+    LocusRecent {
+        id: recentList
+        theme: panel.theme
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        source: "marks"
+        title: "Saved links"
+        emptyText: "Links you save appear here."
+        active: panel.shown
+        accessReady: panel.accessReady
+        accountSubject: panel.accountSubject
+        sessionGeneration: panel.sessionGeneration
+        onSessionRejected: function(state, subject) {
+            panel.sessionRejected(state, subject)
+        }
+        onLinkOpened: panel.linkOpened()
     }
     LocusDivider { theme: panel.theme }
 
