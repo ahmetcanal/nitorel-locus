@@ -7,17 +7,17 @@
 @font-face{font-family:"JetBrains Mono";src:url(/fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
-  --bg:#0a0d14;
-  --card:#171d29;
+  --bg:#080b12;
+  --card:#161d2a;
   --fg:#f3efe6;
   --muted:#b4b9c4;
   --faint:#858d9f;
   --border:rgba(243,239,230,.12);
-  --sky:#8eb4ff;
+  --sky:#f0a868;
   --amber:#f2c48d;
   --teal:#86d0c6;
   --violet:#b8a3ff;
-  --display:"Fraunces","Instrument Serif",Georgia,serif;
+  --display:"Outfit","Inter",system-ui,sans-serif;
   --sans:"Inter",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,monospace;
   --brand:"Outfit","Inter",system-ui,sans-serif;
@@ -28,8 +28,6 @@
 html{scroll-behavior:smooth;overflow-x:clip}
 body{
   background:var(--bg);
-  background-image:radial-gradient(circle at 1.5px 1.5px,rgba(243,239,230,.09) 1.1px,transparent 1.6px);
-  background-size:24px 24px;
   color:var(--fg);
   font:400 1rem/1.7 var(--sans);
   min-height:100dvh;
@@ -50,7 +48,7 @@ a{color:inherit;text-decoration:none}
 }
 .sp-hd{
   pointer-events:auto;
-  width:min(100%,860px);
+  width:min(100%,1000px);
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -106,14 +104,13 @@ a{color:inherit;text-decoration:none}
 .sp-eyebrow{
   display:inline-block;
   font:500 .74rem/1.4 var(--mono);
-  letter-spacing:.1em;
-  text-transform:uppercase;
+  letter-spacing:0;
   color:var(--sky);
   margin-bottom:10px;
 }
 .sp-hero h1{
   font-family:var(--display);
-  font-weight:420;
+  font-weight:500;
   font-size:clamp(2.2rem,5vw,3.4rem);
   line-height:1.06;
   letter-spacing:-.025em;
@@ -142,8 +139,7 @@ a{color:inherit;text-decoration:none}
 }
 .sp-summary h2{
   font:500 .76rem/1.4 var(--mono);
-  letter-spacing:.12em;
-  text-transform:uppercase;
+  letter-spacing:0;
   color:var(--sky);
   margin-bottom:12px;
 }
@@ -177,7 +173,7 @@ a{color:inherit;text-decoration:none}
 }
 .sp-sec h2{
   font-family:var(--display);
-  font-weight:440;
+  font-weight:500;
   font-size:clamp(1.4rem,2.6vw,1.8rem);
   line-height:1.2;
   letter-spacing:-.015em;
@@ -287,7 +283,7 @@ a{color:inherit;text-decoration:none}
 }
 .sp-404 h1{
   font-family:var(--display);
-  font-weight:420;
+  font-weight:500;
   font-size:clamp(2.2rem,5vw,3.4rem);
   margin-top:12px;
 }

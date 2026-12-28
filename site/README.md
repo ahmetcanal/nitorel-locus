@@ -2,8 +2,9 @@
 
 Statik, bağımlılıksız tanıtım sitesi ve yasal/güvenlik/keşif sayfaları (`public/index.html`, `/gizlilik`, `/kullanim-sartlari`, `/cerez-politikasi`, `/guvenlik`, `/lisans`, `404.html`, `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, `security.txt`, `manifest.webmanifest`, `version.json`, `og-image.png` + `fonts/` + `img/`). Derleme gerektirmez.
 
-- Tasarım dili `nitorel.surf` ile uyumlu (sıcak kâğıt-mürekkep tuval, Night Edition koyu tema geçişi, Fraunces / Inter / Outfit / JetBrains Mono, dokunsal butonlar, paylaşılan Nitorel kapsül header ve footer).
-- Marka rengi Locus maskotu (kobalt mavi) ve `colors.toml` (lavanta `#B8A3FF` + Night Edition `#0A0D14`) paletinden gelir.
+- Tasarımın merkezi canlı sahnelerdir: tek koyu tema, Outfit başlıklar, Inter metin, paylaşılan Nitorel footer.
+- Vurgu rengi seçili sahneden gelir (`bridge/scenes.json` ile aynı renkler).
+- `public/media/` sahnelerin web sürümleridir (1600x900 döngü, 1920x1080 sabit). Kaynak: `backgrounds/`. Worker bunları statik varlık olarak ve byte range desteğiyle sunar; diğer dosyalar koda gömülüdür.
 - Yazı tipleri kendi sunucusundan servis edilir; Google Fonts veya üçüncü taraf izleyici yoktur.
 
 ## Yerel önizleme ve test

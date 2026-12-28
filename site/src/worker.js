@@ -119,6 +119,34 @@ function baseHeaders(url, type, cache) {
   return headers
 }
 
+const MEDIA_TYPES = { mp4: 'video/mp4', webp: 'image/webp' }
+
+// Scene loops and stills live in static assets, outside the script bundle.
+// Assets answer with the whole file, so byte ranges (Safari needs them for
+// video) are cut here; the largest loop is under 3 MB.
+async function media(request, env, url) {
+  const name = url.pathname.match(/^\/media\/([a-z-]+\.(mp4|webp))$/)
+  if (!name) return null
+  const asset = await env.ASSETS.fetch(new URL('/' + name[1], url.origin))
+  if (asset.status !== 200) return null
+  const body = await asset.arrayBuffer()
+  const size = body.byteLength
+  const headers = { ...baseHeaders(url, MEDIA_TYPES[name[2]], WEEK), 'accept-ranges': 'bytes' }
+  const head = request.method === 'HEAD'
+  const range = request.headers.get('range')?.match(/^bytes=(\d*)-(\d*)$/)
+  if (!range || (!range[1] && !range[2])) {
+    return new Response(head ? null : body, { headers: { ...headers, 'content-length': String(size) } })
+  }
+  const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]))
+  const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1
+  if (start > end) {
+    return new Response(null, { status: 416, headers: { ...headers, 'content-range': `bytes */${size}` } })
+  }
+  headers['content-range'] = `bytes ${start}-${end}/${size}`
+  headers['content-length'] = String(end - start + 1)
+  return new Response(head ? null : body.slice(start, end + 1), { status: 206, headers })
+}
+
 function stripTrailingSlashes(pathname) {
   let end = pathname.length
   while (end > 1 && pathname.charCodeAt(end - 1) === 47) end -= 1
@@ -126,7 +154,7 @@ function stripTrailingSlashes(pathname) {
 }
 
 export default {
-  fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url)
     if (url.protocol === 'http:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') {
       url.protocol = 'https:'
@@ -168,6 +196,11 @@ export default {
           'cache-control': HOUR
         }
       })
+    }
+
+    if (pathname.startsWith('/media/')) {
+      const found = await media(request, env, url)
+      if (found) return found
     }
 
     const hit = files[pathname]
