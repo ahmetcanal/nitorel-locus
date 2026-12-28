@@ -63,7 +63,7 @@ Signing key fingerprint:
 
 Install and activate:
 
-    sudo pacman -U nitorel-locus-0.5.1-1-any.pkg.tar.zst
+    sudo pacman -U nitorel-locus-0.6.0-1-any.pkg.tar.zst
     locus-setup install
     omarchy-restart-shell
 
