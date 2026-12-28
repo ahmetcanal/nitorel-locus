@@ -19,6 +19,14 @@ STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "nitorel
 MANAGED = {"nitorel-locus-light", "nitorel-locus-dark"}
 MARKER = ".locus-managed"
 PREVIOUS = STATE / "previous-desktop-theme"
+# Stills seeded by 0.2.0. Only these exact files are upgraded in place.
+SUPERSEDED = {
+    "db5d4d50eff500119b7f82bda71a452f7ca0fb4f63c034d8b3847433fe023540",
+    "6c275129136b06c4560d1063517d884ff1d087144dc499271c21747914b13d62",
+    "038ac6f2f6f360ec8ff6f235848e169981c363d822ac0fa2022fa589187609fe",
+    "d226ec73fda89e7e3d3313cc3cb70a08ed585a9269d3f5542e5af4a10e4cbd9a",
+    "846c7e8e654e74d669b7a630e5436c0bb336cd445304154d6ce7512203ca8b18",
+}
 
 def hex_color(value):
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
@@ -80,6 +88,22 @@ def atomic_text(path, content):
     finally:
         Path(name).unlink(missing_ok=True)
 
+def file_hash(path):
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
+
+def seed_loop(image, target):
+    # Omarchy plays loops/<name>.mp4 in place of the still beside it. Link it
+    # only to our own artwork, never to a user image that shares the name.
+    loop = image.parent / "loops" / (image.stem + ".mp4")
+    link = target.parent / "loops" / loop.name
+    if not loop.is_file() or not target.is_file() or link.exists() or link.is_symlink():
+        return
+    if file_hash(target) != file_hash(image):
+        return
+    link.parent.mkdir(exist_ok=True)
+    link.symlink_to(loop)
+
 def seed_backgrounds(name):
     # User-owned background directories survive an Omarchy current-theme swap.
     source = Path(__file__).resolve().parents[1] / "backgrounds"
@@ -95,13 +119,16 @@ def seed_backgrounds(name):
             continue
         target = destination / image.name
         # No overwrite, including an existing user symlink.
-        if target.exists() or target.is_symlink():
+        if target.is_symlink():
             continue
+        if target.is_file() and file_hash(target) in SUPERSEDED:
+            target.unlink()
         try:
             with image.open("rb") as src, target.open("xb") as dst:
                 shutil.copyfileobj(src, dst)
         except FileExistsError:
-            continue
+            pass
+        seed_loop(image, target)
 
 def current_background():
     link = HOME / ".local/state/omarchy/current/background"

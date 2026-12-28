@@ -92,7 +92,7 @@ class IslandTests(unittest.TestCase):
     def test_slider_contract(self):
         panel=(ROOT/"shell/com.nitorel.locus/SettingsPanel.qml").read_text()
         self.assertIn("interactive: !panel.sliderDragging",panel)
-        self.assertIn('activeTab === "window"',panel)
+        self.assertIn('activeTab === "launcher"',panel)
         self.assertIn("panel.theme.setWindowSize",panel)
         self.assertIn("LocusThemePreview",panel)
         self.assertIn("locus-island",panel)

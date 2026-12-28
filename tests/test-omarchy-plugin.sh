@@ -28,7 +28,7 @@ omarchy plugin validate "$installed"
 jq -e --slurpfile root manifest.json '
   . == ($root[0] | .entryPoints |= with_entries(.value |= ltrimstr("shell/com.nitorel.locus/")))
 ' "$installed/manifest.json" >/dev/null
-for cmd in locus-setup locus-auth locus-mcp locus-launch; do
+for cmd in locus-setup locus-scene locus-auth locus-mcp locus-launch; do
     test -x "$tmp/pkg/usr/bin/$cmd"
 done
 test -f "$tmp/pkg/usr/lib/systemd/user/locus-auth.service"

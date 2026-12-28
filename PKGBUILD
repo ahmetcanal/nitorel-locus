@@ -1,6 +1,6 @@
 pkgname=nitorel-locus
-pkgver=0.2.0
-pkgrel=2
+pkgver=0.3.0
+pkgrel=1
 pkgdesc="Personal knowledge workspace for Omarchy"
 arch=('any')
 license=('MIT')
@@ -16,7 +16,7 @@ package() {
     install -d "$target"/{bridge,workspace,shell,assets,backgrounds}
 
     install -m755 "$root"/bridge/locus-* "$target/bridge/"
-    install -m644 "$root/bridge/applications.json" "$target/bridge/"
+    install -m644 "$root"/bridge/{applications,scenes}.json "$target/bridge/"
 
     install -m755 "$root"/workspace/locus-* "$target/workspace/"
     install -m644 "$root/workspace/spaces.json" "$target/workspace/"
@@ -44,7 +44,7 @@ package() {
 
 
     local cmd group
-    for cmd in locus-island locus-desktop-theme locus-config locus-auth locus-catalog locus-launch locus-mcp locus-context locus-space; do
+    for cmd in locus-scene locus-island locus-desktop-theme locus-config locus-auth locus-catalog locus-launch locus-mcp locus-context locus-space; do
         case "$cmd" in
             locus-context|locus-space) group=workspace ;;
             *) group=bridge ;;

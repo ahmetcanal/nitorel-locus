@@ -109,6 +109,15 @@ QtObject {
     readonly property int launcherHeight:
         Math.max(620, Math.min(860, appearanceSettings.launcherHeight))
 
+    readonly property real backdropDim:
+        Math.max(0, Math.min(0.70, appearanceSettings.backdropDim))
+
+    readonly property bool sceneMotion:
+        appearanceSettings.sceneMotion
+
+    readonly property bool sceneAccent:
+        appearanceSettings.sceneAccent
+
     readonly property bool showShortcuts:
         appearanceSettings.showShortcuts
 
@@ -138,6 +147,16 @@ QtObject {
             appearanceSettings.launcherHeight =
                 Math.round(Math.max(620, Math.min(860, Number(value))))
             break
+        case "dim":
+            appearanceSettings.backdropDim =
+                Math.max(0, Math.min(0.70, Number(value)))
+            break
+        case "sceneMotion":
+            appearanceSettings.sceneMotion = Boolean(value)
+            break
+        case "sceneAccent":
+            appearanceSettings.sceneAccent = Boolean(value)
+            break
         case "shortcuts":
             appearanceSettings.showShortcuts = Boolean(value)
             break
@@ -153,9 +172,14 @@ QtObject {
     readonly property string settingsPath:
         appearanceSettings.location
 
-    function resetAppearance() {
+    function resetColor() {
         appearanceSettings.appearance = "system"
         appearanceSettings.accentColor = "#B8A3FF"
+        appearanceSettings.sync()
+    }
+
+    function resetLauncher() {
+        appearanceSettings.backdropDim = 0.28
         appearanceSettings.panelOpacity = 0.92
         appearanceSettings.cornerRadius = 24
         appearanceSettings.launcherWidth = 720
@@ -196,6 +220,9 @@ QtObject {
         property int cornerRadius: 24
         property int launcherWidth: 720
         property int launcherHeight: 720
+        property real backdropDim: 0.28
+        property bool sceneMotion: true
+        property bool sceneAccent: true
         property bool showShortcuts: true
     }
 

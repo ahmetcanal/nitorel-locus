@@ -11,7 +11,7 @@ ColumnLayout {
     signal backRequested()
     spacing: 12
 
-    property string activeTab: "appearance"
+    property string activeTab: "scenes"
     property string configMessage: ""
     property bool configError: false
     property bool restartRequired: false
@@ -43,7 +43,8 @@ ColumnLayout {
         }
     }
     readonly property bool editable:
-        !restartRequired && !configProcess.running && !desktopProcess.running && !islandProcess.running
+        !restartRequired && !configProcess.running && !desktopProcess.running && !islandProcess.running &&
+        !scenesPage.busy
 
     function runDesktop(action, appearance, color) {
         if (!panel.editable)
@@ -108,9 +109,10 @@ ColumnLayout {
     onVisibleChanged: {
         if (!visible) panel.sliderDragging = false
         if (visible) {
-            activeTab = restartRequired || configProcess.running ? "data" : "appearance"
+            activeTab = restartRequired || configProcess.running ? "data" : "scenes"
             if (view) view.contentY = 0
             if (hexInput) hexInput.text = panel.theme.accentHex
+            scenesPage.reload()
             if (panel.theme.themeScope === "desktop")
                 Qt.callLater(function() {
                     if (panel.visible && panel.editable)
@@ -192,9 +194,10 @@ ColumnLayout {
             spacing: 3
             Repeater {
                 model: [
-                    { key: "appearance", name: "Appearance" },
-                    { key: "window", name: "Window" },
-                    { key: "behavior", name: "Desktop" },
+                    { key: "scenes", name: "Scenes" },
+                    { key: "color", name: "Color" },
+                    { key: "launcher", name: "Launcher" },
+                    { key: "bar", name: "Bar" },
                     { key: "data", name: "Data" }
                 ]
                 delegate: LocusButton {
@@ -235,9 +238,17 @@ ColumnLayout {
             height: implicitHeight
             spacing: 10
 
+            LocusScenes {
+                id: scenesPage
+                Layout.fillWidth: true
+                visible: panel.activeTab === "scenes"
+                enabled: panel.editable
+                theme: panel.theme
+            }
+
             ColumnLayout {
                 Layout.fillWidth: true
-                visible: panel.activeTab === "appearance"
+                visible: panel.activeTab === "color"
                 enabled: panel.editable
                 spacing: 12
 
@@ -367,25 +378,6 @@ ColumnLayout {
                         onClicked: panel.applyHex()
                     }
                 }
-                LocusDivider { theme: panel.theme }
-                RowLayout {
-                    Layout.fillWidth: true
-                    visible: panel.theme.themeScope === "desktop"
-                    Text {
-                        Layout.fillWidth: true
-                        text: panel.desktopMessage || "Desktop theme"
-                        textFormat: Text.PlainText
-                        elide: Text.ElideRight
-                        color: panel.desktopError ? panel.theme.danger : panel.theme.muted
-                        font.pixelSize: 12
-                    }
-                    LocusButton {
-                        theme: panel.theme
-                        text: "Apply to desktop"
-                        variant: "primary"
-                        onClicked: panel.applyDesktop()
-                    }
-                }
                 Text {
                     Layout.fillWidth: true
                     text: panel.configMessage
@@ -394,11 +386,70 @@ ColumnLayout {
                     wrapMode: Text.WordWrap
                     font.pixelSize: 12
                 }
+                LocusDivider { theme: panel.theme }
+                Text {
+                    text: "Apply color to"
+                    font.pixelSize: 14
+                    font.weight: Font.DemiBold
+                    color: panel.theme.foreground
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Repeater {
+                        model: [
+                            { key: "locus", name: "Locus only" },
+                            { key: "desktop", name: "Entire desktop" }
+                        ]
+                        delegate: LocusButton {
+                            required property var modelData
+                            theme: panel.theme
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            text: modelData.name
+                            variant: panel.theme.themeScope === modelData.key ? "tab" : "ghost"
+                            onClicked: {
+                                panel.theme.setThemeScope(modelData.key)
+                                if (modelData.key === "desktop")
+                                    panel.runDesktop("status", "", "")
+                            }
+                        }
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    visible: panel.theme.themeScope === "desktop"
+                    spacing: 8
+                    RowLayout {
+                        Layout.fillWidth: true
+                        LocusButton {
+                            theme: panel.theme
+                            text: "Apply to desktop"
+                            variant: "primary"
+                            onClicked: panel.applyDesktop()
+                        }
+                        Item { Layout.fillWidth: true }
+                        LocusButton {
+                            theme: panel.theme
+                            text: "Restore previous theme"
+                            onClicked: panel.runDesktop("restore", "", "")
+                        }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: panel.desktopMessage || "Recolors Omarchy with this mode and accent. Your wallpaper stays."
+                        wrapMode: Text.WordWrap
+                        textFormat: Text.PlainText
+                        color: panel.desktopError ? panel.theme.danger : panel.theme.muted
+                        font.pixelSize: 12
+                    }
+                }
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
-                visible: panel.activeTab === "window"
+                visible: panel.activeTab === "launcher"
                 enabled: panel.editable
                 spacing: 10
 
@@ -495,6 +546,7 @@ ColumnLayout {
                 Repeater {
                     model: [
                         {key:"opacity", name:"Opacity", low:70, high:100, step:1, suffix:"%"},
+                        {key:"dim", name:"Dim behind", low:0, high:70, step:1, suffix:"%"},
                         {key:"radius", name:"Corners", low:8, high:32, step:1, suffix:" px"}
                     ]
                     delegate: RowLayout {
@@ -503,7 +555,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 10
                         Text {
-                            Layout.preferredWidth: 66
+                            Layout.preferredWidth: 80
                             text: surfaceSetting.modelData.name
                             color: panel.theme.foreground
                             font.pixelSize: 13
@@ -517,9 +569,11 @@ ColumnLayout {
                             stepSize: surfaceSetting.modelData.step
                             snapMode: Slider.SnapAlways
                             value: surfaceSetting.modelData.key === "opacity" ?
-                                panel.theme.panelOpacity * 100 : panel.theme.radiusLarge
+                                panel.theme.panelOpacity * 100 :
+                                surfaceSetting.modelData.key === "dim" ?
+                                panel.theme.backdropDim * 100 : panel.theme.radiusLarge
                             onMoved: panel.theme.setCustomization(surfaceSetting.modelData.key,
-                                surfaceSetting.modelData.key === "opacity" ? value / 100 : value)
+                                surfaceSetting.modelData.key === "radius" ? value : value / 100)
                             onPressedChanged: panel.sliderDragging = pressed
                             background: Rectangle {
                                 x: surfaceSlider.leftPadding
@@ -555,72 +609,70 @@ ColumnLayout {
                         }
                     }
                 }
-            }
+                LocusDivider { theme: panel.theme }
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                visible: panel.activeTab === "behavior"
-                enabled: panel.editable
-                spacing: 12
                 Text {
-                    text: "Theme scope"
+                    text: "Keyboard"
                     font.pixelSize: 14
                     font.weight: Font.DemiBold
                     color: panel.theme.foreground
                 }
-                RowLayout {
+                LocusToggleRow {
                     Layout.fillWidth: true
-                    spacing: 8
-                    Repeater {
-                        model: [
-                            { key: "locus", name: "Locus only" },
-                            { key: "desktop", name: "Entire desktop" }
-                        ]
-                        delegate: LocusButton {
-                            required property var modelData
-                            theme: panel.theme
+                    theme: panel.theme
+                    title: "Shortcut hints"
+                    detail: "Show subtle shortcut labels on launcher tiles."
+                    checked: panel.theme.showShortcuts
+                    onRequested: function(value) { panel.theme.setCustomization("shortcuts", value) }
+                }
+                Text {
+                    text: "Launcher controls"
+                    color: panel.theme.foreground
+                    font.pixelSize: 14
+                    font.weight: Font.DemiBold
+                }
+                Repeater {
+                    model: [
+                        {name:"Open or close Locus", key:"Super + N"},
+                        {name:"Navigate", key:"Arrow keys"},
+                        {name:"Open selection", key:"Enter"},
+                        {name:"Back or close", key:"Esc"},
+                        {name:"Save in quick entry", key:"Ctrl + Enter"}
+                    ]
+                    delegate: RowLayout {
+                        id: shortcutRow
+                        required property var modelData
+                        Layout.fillWidth: true
+                        Text {
                             Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            text: modelData.name
-                            variant: panel.theme.themeScope === modelData.key ? "tab" : "ghost"
-                            onClicked: {
-                                panel.theme.setThemeScope(modelData.key)
-                                if (modelData.key === "desktop")
-                                    panel.runDesktop("status", "", "")
+                            text: shortcutRow.modelData.name
+                            color: panel.theme.foreground
+                            font.pixelSize: 13
+                        }
+                        Rectangle {
+                            implicitWidth: keyLabel.implicitWidth + 20
+                            implicitHeight: 29
+                            radius: 6
+                            color: panel.theme.field
+                            border.width: 1
+                            border.color: panel.theme.outline
+                            Text {
+                                id: keyLabel
+                                anchors.centerIn: parent
+                                text: shortcutRow.modelData.key
+                                color: panel.theme.shortcut
+                                font.pixelSize: 11
                             }
                         }
                     }
                 }
+            }
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    visible: panel.theme.themeScope === "desktop"
-                    spacing: 8
-                    RowLayout {
-                        Layout.fillWidth: true
-                        LocusButton {
-                            theme: panel.theme
-                            text: "Apply to desktop"
-                            variant: "primary"
-                            onClicked: panel.applyDesktop()
-                        }
-                        Item { Layout.fillWidth: true }
-                        LocusButton {
-                            theme: panel.theme
-                            text: "Restore previous theme"
-                            onClicked: panel.runDesktop("restore", "", "")
-                        }
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        text: panel.desktopMessage || "Preview above, then apply to Omarchy."
-                        wrapMode: Text.WordWrap
-                        textFormat: Text.PlainText
-                        color: panel.desktopError ? panel.theme.danger : panel.theme.muted
-                        font.pixelSize: 12
-                    }
-                    LocusDivider { theme: panel.theme }
-                }
+            ColumnLayout {
+                Layout.fillWidth: true
+                visible: panel.activeTab === "bar"
+                enabled: panel.editable
+                spacing: 12
                 Text {
                     text: "Desktop bar"
                     color: panel.theme.foreground
@@ -676,80 +728,6 @@ ColumnLayout {
                     wrapMode: Text.WordWrap
                     color: panel.islandError ? panel.theme.danger : panel.theme.muted
                     font.pixelSize: 12
-                }
-                LocusDivider { theme: panel.theme }
-
-                Text {
-                    text: "Keyboard"
-                    font.pixelSize: 14
-                    font.weight: Font.DemiBold
-                    color: panel.theme.foreground
-                }
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 68
-                    radius: panel.theme.radiusMedium
-                    color: panel.theme.surface
-                    border.width: 1
-                    border.color: panel.theme.outline
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: 12
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 3
-                            Text { text: "Shortcut hints"; color: panel.theme.foreground; font.pixelSize: 14; font.weight: Font.Medium }
-                            Text { text: "Show subtle shortcut labels on launcher tiles."; color: panel.theme.muted; font.pixelSize: 12 }
-                        }
-                        LocusButton {
-                            theme: panel.theme
-                            text: panel.theme.showShortcuts ? "On" : "Off"
-                            variant: panel.theme.showShortcuts ? "primary" : "secondary"
-                            Accessible.name: "Toggle keyboard shortcut hints"
-                            onClicked: panel.theme.setCustomization("shortcuts", !panel.theme.showShortcuts)
-                        }
-                    }
-                }
-                Text {
-                    text: "Launcher controls"
-                    color: panel.theme.foreground
-                    font.pixelSize: 14
-                    font.weight: Font.DemiBold
-                }
-                Repeater {
-                    model: [
-                        {name:"Open or close Locus", key:"Super + N"},
-                        {name:"Navigate", key:"Arrow keys"},
-                        {name:"Open selection", key:"Enter"},
-                        {name:"Back or close", key:"Esc"},
-                        {name:"Save in quick entry", key:"Ctrl + Enter"}
-                    ]
-                    delegate: RowLayout {
-                        id: shortcutRow
-                        required property var modelData
-                        Layout.fillWidth: true
-                        Text {
-                            Layout.fillWidth: true
-                            text: shortcutRow.modelData.name
-                            color: panel.theme.foreground
-                            font.pixelSize: 13
-                        }
-                        Rectangle {
-                            implicitWidth: keyLabel.implicitWidth + 20
-                            implicitHeight: 29
-                            radius: 6
-                            color: panel.theme.field
-                            border.width: 1
-                            border.color: panel.theme.outline
-                            Text {
-                                id: keyLabel
-                                anchors.centerIn: parent
-                                text: shortcutRow.modelData.key
-                                color: panel.theme.shortcut
-                                font.pixelSize: 11
-                            }
-                        }
-                    }
                 }
             }
 
@@ -884,11 +862,12 @@ ColumnLayout {
         Item { Layout.fillWidth: true }
         LocusButton {
             theme: panel.theme
-            visible: panel.activeTab === "appearance" || panel.activeTab === "window" || panel.activeTab === "data"
-            text: "Reset Locus appearance"
+            visible: panel.activeTab === "color" || panel.activeTab === "launcher"
+            text: panel.activeTab === "color" ? "Reset color" : "Reset launcher"
             variant: "ghost"
             enabled: panel.editable
-            onClicked: panel.theme.resetAppearance()
+            onClicked: panel.activeTab === "color" ?
+                panel.theme.resetColor() : panel.theme.resetLauncher()
         }
     }
     Shortcut {
