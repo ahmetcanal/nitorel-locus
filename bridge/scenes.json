@@ -1,0 +1,32 @@
+[
+  {
+    "id": "06-synapse",
+    "name": "Synapse",
+    "description": "Ideas firing across a living network",
+    "accent": "#F0A868"
+  },
+  {
+    "id": "07-archive",
+    "name": "Archive",
+    "description": "Pages turning above still water",
+    "accent": "#D9BE94"
+  },
+  {
+    "id": "08-genesis",
+    "name": "Genesis",
+    "description": "A bright core gathering its notes",
+    "accent": "#B8A3FF"
+  },
+  {
+    "id": "09-confluence",
+    "name": "Confluence",
+    "description": "Every current meets in one place",
+    "accent": "#6FD6BE"
+  },
+  {
+    "id": "10-deep-focus",
+    "name": "Deep Focus",
+    "description": "One crystal, one quiet hall",
+    "accent": "#93AEDB"
+  }
+]

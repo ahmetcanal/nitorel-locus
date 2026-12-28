@@ -10,7 +10,24 @@ A keyboard-friendly workspace switcher and Nitorel command center for **Omarchy 
 
 - **Navigate your desktop.** Jump between workspaces and launch applications from one menu. Local navigation works without a Nitorel account.
 - **Capture without leaving your work.** Save quick notes to Dump, send material to Marks, check Habit, journal in Day, and search across your Nitorel workspace. Online actions require a connected Nitorel account.
-- **Make it fit.** Choose Light, Dark, or System appearance, adjust the launcher dimensions, or enable the optional three-island Omarchy bottom bar.
+- **Live in a scene.** Pick one of five living 4K wallpapers. Each one can bring its own accent color along.
+- **Make it fit.** Choose Light, Dark, or System appearance, adjust the launcher size, surface and backdrop, or enable the optional three-island Omarchy bottom bar.
+
+## Living scenes
+
+Synapse, Archive, Genesis, Confluence and Deep Focus ship as a 3840x2160 still and a seamless
+12-second loop. Choose them in Settings, Scenes, or from a terminal:
+
+    locus-scene list
+    locus-scene apply 06-synapse live
+    locus-scene apply 06-synapse still
+    locus-scene restore
+
+Playback needs an Omarchy release with background loops (`backgrounds/loops`). There, Omarchy
+shows the still on battery and when animations are off. Older releases show the still only.
+
+The scenes are remastered from the 2720x1530 paintings in `design/masters`. Rebuild them with
+`python3 design/render_scenes.py` (numpy, opencv-python-headless and ffmpeg).
 
 ## Nitorel app
 

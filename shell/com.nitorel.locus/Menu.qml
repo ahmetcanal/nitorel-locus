@@ -307,7 +307,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: Qt.rgba(0, 0, 0, 0.28)
+            color: Qt.rgba(0, 0, 0, locusTheme.backdropDim)
 
             MouseArea {
                 anchors.fill: parent
