@@ -11,6 +11,11 @@
 - Açık Kaynak Lisansı: https://locus.nitorel.com/lisans
 - Tam teknik özet: https://locus.nitorel.com/llms-full.txt
 
+## 0.4.0
+- Yenilenen arayüz: her sayfanın üstünde etkin sahnenin görseli yer alır.
+- Başlatıcı üç gruba ayrılır: hızlı işlemler, uygulamalar ve çalışma alanları.
+- Açık ve koyu görünümde daha sade renkler; pencere, menü ve düğmelerde ortak stil.
+
 ## 0.3.0
 - Beş canlı 4K sahne (Synapse, Archive, Genesis, Confluence, Deep Focus): 12 saniyelik kesintisiz döngü. Pilde veya animasyonlar kapalıyken aynı sahnenin sabit görseli gösterilir.
 - Sahne seçimi isteğe bağlı olarak vurgu rengini de değiştirir. Komut satırı: `locus-scene`.
@@ -21,4 +26,4 @@
 - İsteğe bağlı Omarchy masaüstü teması ve uyumlu v4 alt çubuğunda ayrı sol, orta, sağ Island grupları; önceki düzeni geri yükleme.
 - Yerel ayar dosyası doğrulama, yedekleme ve geri yükleme; güçlendirilmiş OAuth oturumu ve hesap yalıtımı.
 - Görünüm önizlemesi: https://locus.nitorel.com/#gorunum
-- İmzalı paket (0.3.0-1): https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.3.0-1
+- İmzalı paket (0.4.0-1): https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.4.0-1

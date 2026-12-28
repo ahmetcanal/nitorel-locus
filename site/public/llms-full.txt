@@ -22,6 +22,11 @@
   - Omarchy v4 Night Edition teması saf `colors.toml` dosyasıdır; çalıştırılabilir tema kancası içermez.
   - Hesap olmadan tema, duvar kâğıtları ve yerel başlatıcı tam çalışır.
 
+## 0.4.0
+- Yenilenen arayüz: her sayfanın üstünde etkin sahnenin görseli yer alır.
+- Başlatıcı üç gruba ayrılır: hızlı işlemler, uygulamalar ve çalışma alanları.
+- Açık ve koyu görünümde daha sade renkler; pencere, menü ve düğmelerde ortak stil.
+
 ## 0.3.0
 - Beş canlı 4K sahne (Synapse, Archive, Genesis, Confluence, Deep Focus): 12 saniyelik kesintisiz döngü. Pilde veya animasyonlar kapalıyken aynı sahnenin sabit görseli gösterilir.
 - Sahne seçimi isteğe bağlı olarak vurgu rengini de değiştirir. Komut satırı: `locus-scene`.
@@ -36,7 +41,7 @@
 - Tarayıcı görünüm önizlemesi: https://locus.nitorel.com/#gorunum
 
 ## Kurulum (Arch / Omarchy)
-İmzalı 0.3.0-1 paket ve ayrı imza dosyası: https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.3.0-1
+İmzalı 0.4.0-1 paket ve ayrı imza dosyası: https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.4.0-1
 
 1. `git clone https://github.com/ahmetcanal/nitorel-locus.git && cd nitorel-locus && makepkg -si`
 2. `locus-setup install && locus-setup status`
