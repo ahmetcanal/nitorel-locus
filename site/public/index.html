@@ -83,7 +83,7 @@
       "applicationCategory": "ProductivityApplication",
       "applicationSubCategory": "Personal Knowledge Management Command Center",
       "operatingSystem": "Arch Linux, Omarchy, Hyprland (Wayland)",
-      "softwareVersion": "0.4.0-1",
+      "softwareVersion": "0.5.0-1",
       "inLanguage": "tr-TR",
       "isAccessibleForFree": true,
       "license": "https://locus.nitorel.com/lisans",
@@ -106,7 +106,9 @@
         "6 anlamsal çalışma alanı (Inbox, Research, Think, Create, Review, Personal) ve canlı BarWidget",
         "Tarayıcı açmadan Dump Hızlı Yakalama (Ctrl+Enter, operation_id ile yineleme koruması)",
         "Marks Hızlı Kayıt (URL, başlık, not ve en fazla 20 etiket)",
-        "Birleşik Bilgi Araması (Dump, Marks ve Day kayıtları arasında kaynak filtreli arama)",
+        "Birleşik Bilgi Araması (Dump, Marks ve Day kayıtları arasında kaynak filtreli arama, yerinde açılan sonuçlar)",
+        "Açık Dump notlarını, Marks bağlantılarını ve bugünün Day yazılarını uygulamayı açmadan okuma",
+        "Çalışma alanlarında Nitorel uygulamasıyla entegrasyon: pencere bulunduğun alana gelir, ilgili bölüm açılır",
         "Habit günlük takip paneli ve Day ruh hali destekli hızlı günlük girişi",
         "OAuth 2.0 PKCE + sistem anahtarlığı (libsecret) + systemd kullanıcı zamanlayıcısı; token QML katmanına asla sızmaz",
         "Çalıştırılabilir kanca içermeyen saf Omarchy v4 Night Edition colors.toml teması ve 5 canlı 4K sahne",
@@ -149,7 +151,15 @@
           "name": "Dump, Marks, Habit, Day ve Bilgi Araması nasıl çalışır?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Super+N ile açılan komuta merkezinden seçtiğin yerel paneller, izole Python köprüsü (locus-mcp) üzerinden Nitorel MCP protokolüyle haberleşir. Her yazma işlemi benzersiz operation_id taşır; ağ veya oturum kesintisinde taslağın korunur ve tekrar denerken yinelenen kayıt oluşmaz."
+            "text": "Super+N ile açılan paneller, izole Python köprüsü (locus-mcp) üzerinden Nitorel MCP protokolüyle haberleşir. Yeni kayıt ekler; açık notlarını, bağlantılarını ve bugünün günlüğünü listeler. Arama sonuçları da olduğu yerde açılır. Her yazma işlemi benzersiz operation_id taşır; ağ veya oturum kesintisinde taslağın korunur ve tekrar denerken yinelenen kayıt oluşmaz."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Nitorel uygulamasının kurulu veya açık olması gerekir mi?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hayır. Bir kez giriş yaptıktan sonra Dump, Marks, Habit, Day ve arama Locus penceresinde çalışır; internet bağlantısı yeterlidir. Nitorel uygulaması kuruluysa Dump, Marks, Habit ve Day web sayfası yerine orada açılır. Kurulu değilse Nitorel Surf kullanılır."
           }
         },
         {
@@ -254,7 +264,7 @@ section.sec{padding-block:clamp(80px,11vw,150px)}
 .steps strong{font:500 1.2rem/1.3 var(--head);color:inherit}.steps small{grid-column:1/-1;font-size:.96rem;line-height:1.55;color:var(--faint)}
 .steps em{font:500 .84rem/1.6 var(--sans);color:var(--faint);font-style:normal}
 .steps button:hover,.steps [aria-selected=true]{color:var(--ink)}.steps [aria-selected=true] em{color:var(--a)}.steps [aria-selected=true] small{color:var(--mut)}
-.win-wrap{position:relative;border-radius:26px;overflow:hidden;padding:clamp(18px,5vw,60px) clamp(14px,5vw,56px);min-height:600px;display:grid;align-items:center;border:1px solid var(--line)}
+.win-wrap{position:relative;grid-template-columns:minmax(0,1fr);border-radius:26px;overflow:hidden;padding:clamp(18px,5vw,60px) clamp(14px,5vw,56px);min-height:600px;display:grid;align-items:center;border:1px solid var(--line)}
 .win-wrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .win{position:relative;border-radius:22px;border:1px solid color-mix(in oklab,var(--a) 34%,transparent);background:color-mix(in oklab,color-mix(in oklab,var(--a) 9%,#10151f) 94%,transparent);box-shadow:0 30px 70px -20px #000;padding:20px;min-height:440px;display:flex;flex-direction:column;min-width:0}
 .win-hd{display:flex;align-items:center;gap:12px;font:500 1.15rem/1 var(--head);margin-bottom:16px}.win-hd img{width:32px;height:32px}.win-hd button{margin-left:auto;font:500 .9rem var(--sans);color:var(--mut);min-height:40px;padding:0 10px;border-radius:9px}.win-hd button:hover{color:var(--ink);background:#ffffff12}
@@ -267,9 +277,10 @@ textarea.field{flex:1;min-height:150px;resize:none;line-height:1.6}
 .tile b{display:block;font-weight:600;font-size:1rem}.tile small{color:var(--mut);font-size:.86rem;line-height:1.4;display:block}
 .act{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--mut);font-size:.88rem;margin-top:auto}
 .act .btn{min-height:44px;padding:8px 18px;font-size:.94rem;border-radius:11px}
-.rows{display:grid;gap:8px}.row{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px 14px;border-radius:12px;background:#ffffff0a;border:1px solid var(--line);font-size:.95rem;line-height:1.45;text-align:left;width:100%}.row em{font-style:normal;font-size:.84rem;color:var(--a);white-space:nowrap}
+.rows{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.row{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px 14px;border-radius:12px;background:#ffffff0a;border:1px solid var(--line);font-size:.95rem;line-height:1.45;text-align:left;width:100%}.row em{font-style:normal;font-size:.84rem;color:var(--a);white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line2);font-size:.9rem;color:var(--mut)}.chips [aria-pressed=true]{background:var(--a);border-color:var(--a);color:#0a0d14;font-weight:600}
 .box{width:22px;height:22px;border-radius:7px;border:2px solid var(--line2);flex:none;display:grid;place-items:center;color:transparent}.row[aria-pressed=true] .box{background:var(--a);border-color:var(--a);color:#0a0d14}.row .grow{flex:1}
+.cap{font-size:.88rem;font-weight:500;color:var(--mut)}.more .grow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.more[aria-expanded=true]{border-color:var(--a)}.more[aria-expanded=true] .grow{white-space:normal;overflow-wrap:anywhere}
 .note{color:var(--faint);font-size:.9rem;margin-top:14px}
 
 /* spaces */
@@ -368,7 +379,7 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
   <div class="stage" id="stage" aria-hidden="true"><img class="on" src="media/synapse.webp" alt="" width="1920" height="1080" fetchpriority="high" /></div>
   <div class="shell hero-copy">
     <h1>Düşünmek için sakin bir yer.</h1>
-    <p class="lead">Nitorel Locus, Omarchy masaüstünde <kbd>Super</kbd> + <kbd>N</kbd> ile açılan bir komuta merkezi. Not al, bağlantı kaydet, tüm bilginde ara; çalıştığın pencereden ayrılma.</p>
+    <p class="lead">Nitorel Locus, Omarchy masaüstünde <kbd>Super</kbd> + <kbd>N</kbd> ile açılan bir komuta merkezi. Not al, kayıtlarını oku, tüm bilginde ara. Başka bir uygulama açman gerekmez.</p>
     <div class="cta"><a class="btn main" href="#kurulum">Locus'u kur</a><a class="btn ghost" href="#akis">Burada dene</a></div>
   </div>
   <div class="shell scenes" id="sahneler">
@@ -390,10 +401,10 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
     <h2>Fikir gelir, pencere açılır, iş biter.</h2>
     <p class="lead">Beş panelin hepsi aynı pencerede. Birini seç ve örnek verilerle dene.</p>
     <ul class="steps" id="paneller" role="tablist" aria-label="Locus panelleri" aria-orientation="vertical">
-      <li role="presentation"><button type="button" role="tab" id="t-dump" aria-controls="p-dump" data-pane="dump" aria-selected="false"><strong>Dump</strong><em>Yakala</em><small>Aklındakini yaz, Ctrl + Enter ile gönder. Bağlantı koparsa taslağın kalır.</small></button></li>
-      <li role="presentation"><button type="button" role="tab" id="t-marks" aria-controls="p-marks" data-pane="marks" aria-selected="false"><strong>Marks</strong><em>Kaydet</em><small>Bağlantıyı başlık, not ve en fazla 20 etiketle sakla.</small></button></li>
-      <li role="presentation"><button type="button" role="tab" id="t-search" aria-controls="p-search" data-pane="search" aria-selected="false"><strong>Bilgi araması</strong><em>Bul</em><small>Dump, Marks ve Day kayıtlarını tek alandan ara.</small></button></li>
-      <li role="presentation"><button type="button" role="tab" id="t-habit" aria-controls="p-habit" data-pane="habit" aria-selected="false"><strong>Habit ve Day</strong><em>İzle</em><small>Günün alışkanlıklarını işaretle, kısa bir günlük bırak.</small></button></li>
+      <li role="presentation"><button type="button" role="tab" id="t-dump" aria-controls="p-dump" data-pane="dump" aria-selected="false"><strong>Dump</strong><em>Yakala</em><small>Aklındakini yaz, Ctrl + Enter ile gönder. Açık notların hemen altında durur.</small></button></li>
+      <li role="presentation"><button type="button" role="tab" id="t-marks" aria-controls="p-marks" data-pane="marks" aria-selected="false"><strong>Marks</strong><em>Kaydet</em><small>Bağlantıyı başlık, not ve etiketle sakla. Kaydettiklerini aynı yerden aç.</small></button></li>
+      <li role="presentation"><button type="button" role="tab" id="t-search" aria-controls="p-search" data-pane="search" aria-selected="false"><strong>Bilgi araması</strong><em>Bul</em><small>Dump, Marks ve Day kayıtlarını tek alandan ara, sonucu olduğu yerde oku.</small></button></li>
+      <li role="presentation"><button type="button" role="tab" id="t-habit" aria-controls="p-habit" data-pane="habit" aria-selected="false"><strong>Habit ve Day</strong><em>İzle</em><small>Günün alışkanlıklarını işaretle, bugün yazdıklarını gör.</small></button></li>
     </ul>
   </div>
   <div>
@@ -414,11 +425,13 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
         </div>
         <div class="pane" id="p-dump" role="tabpanel" aria-labelledby="t-dump">
           <textarea class="field" id="dump-text" aria-label="Dump notu">Yarınki yazı için açılış: masa değil, zihin dağınık.</textarea>
+          <p class="cap">Açık notlar</p><div class="rows" id="dump-out"><button class="row more" type="button" aria-expanded="false"><span class="grow">Odak bloklarını sabaha al. Toplantılar öğleden sonra, yazı öncesinde. Bir hafta dene, sonra karar ver.</span></button><button class="row more" type="button" aria-expanded="false"><span class="grow">Baskı ölçülerini sor</span></button></div>
           <div class="act"><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span><button class="btn main" type="button" id="dump-send">Dump'a kaydet</button></div>
         </div>
         <div class="pane" id="p-marks" role="tabpanel" aria-labelledby="t-marks">
           <input class="field" id="mark-url" type="url" value="https://nitorel.surf/" aria-label="Bağlantı" />
-          <input class="field" value="Nitorel Surf" aria-label="Başlık" /><input class="field" value="arastirma, omarchy" aria-label="Etiketler" />
+          <input class="field" id="mark-title" value="Nitorel Surf" aria-label="Başlık" /><input class="field" value="arastirma, omarchy" aria-label="Etiketler" />
+          <p class="cap">Kaydedilenler</p><div class="rows" id="mark-out"><button class="row more" type="button" aria-expanded="false"><span class="grow">Quickshell klavye odağı belgeleri</span></button><button class="row more" type="button" aria-expanded="false"><span class="grow">Hyprland çalışma alanı kuralları</span></button></div>
           <div class="act"><span>2 etiket</span><button class="btn main" type="button" id="mark-send">Marks'a kaydet</button></div>
         </div>
         <div class="pane" id="p-search" role="tabpanel" aria-labelledby="t-search">
@@ -428,7 +441,8 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
         </div>
         <div class="pane" id="p-habit" role="tabpanel" aria-labelledby="t-habit">
           <div class="rows" id="habits"><button class="row" type="button" aria-pressed="true"><i class="box">✓</i><span class="grow">Derin okuma, 30 dakika</span></button><button class="row" type="button" aria-pressed="false"><i class="box">✓</i><span class="grow">Gelen kutusunu boşalt</span></button><button class="row" type="button" aria-pressed="false"><i class="box">✓</i><span class="grow">Akşam yürüyüşü</span></button></div>
-          <input class="field" value="Sabah iki saat bölünmeden yazdım." aria-label="Günlük notu" />
+          <input class="field" id="day-text" value="Sabah iki saat bölünmeden yazdım." aria-label="Günlük notu" />
+          <div class="rows" id="day-out"></div>
           <div class="act"><span id="habit-n">3 alışkanlıktan 1'i tamam</span><button class="btn main" type="button" id="day-send">Day'e yaz</button></div>
         </div>
       </div>
@@ -447,11 +461,15 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
     <div class="guide-tabs" role="tablist" aria-label="Çalışma alanı rehberi"><button type="button" role="tab" id="guide-0" aria-controls="guide-panel" aria-selected="true">Yakala</button><button type="button" role="tab" id="guide-1" aria-controls="guide-panel" aria-selected="false" tabindex="-1">Üret</button><button type="button" role="tab" id="guide-2" aria-controls="guide-panel" aria-selected="false" tabindex="-1">Gözden geçir</button></div>
     <div id="guide-panel" role="tabpanel" aria-labelledby="guide-0"><p id="guide-title">Yakala & Araştır (5–6)</p><p id="guide-desc">Inbox hızlı notları, Research ise tarayıcıyı ve yer imlerini tutar. Gelen bilgi ilk burada durur.</p></div>
   </div>
+  <div class="two" id="uygulama">
+    <div><h3>Uygulama kapalıyken</h3><p>Dump, Marks, Habit, Day ve arama Locus penceresinde çalışır. Yazarsın, okursun, işaretlersin. Bir kez giriş yapman ve internet yeterli.</p></div>
+    <div><h3>Uygulama kuruluyken</h3><p>Çalışma alanına geçtiğinde Nitorel penceresi yanına gelir ve o alanın bölümü açılır. Tarayıcı yalnız Research alanında açılır.</p></div>
+  </div>
 </div></section>
 
 <section class="sec" id="gorunum"><div class="shell">
   <h2>Kendi ışığına göre ayarla.</h2>
-  <p class="lead">Ayarlar artık beş sekmede: Scenes, Color, Launcher, Bar ve Data. En çok kullanılanları burada dene.</p>
+  <p class="lead">Ayarlar beş sekmede: Scenes, Color, Launcher, Bar ve Data. En çok kullanılanları burada dene.</p>
   <div class="custom" id="appearance-preview">
     <div class="ctl">
       <fieldset><legend>Tema</legend><div class="seg"><button type="button" data-custom="mode" data-value="system" aria-pressed="true">Sistem</button><button type="button" data-custom="mode" data-value="light" aria-pressed="false">Açık</button><button type="button" data-custom="mode" data-value="dark" aria-pressed="false">Koyu</button></div></fieldset>
@@ -474,7 +492,7 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
   <h2>Arayüz, oturum anahtarını hiç görmez.</h2>
   <p class="lead">Nitorel hesabını bağlarsan istekler ayrı bir köprüden geçer. Kodun tamamı açık, istediğin satırı okuyabilirsin.</p>
   <div class="pipe">
-    <div><h3>Arayüz</h3><p>Quickshell penceresi yalnız yazdığın metni köprüye iletir.</p></div>
+    <div><h3>Arayüz</h3><p>Quickshell penceresi yazdığını köprüye iletir, dönen kayıtları gösterir.</p></div>
     <div><h3>Yerel köprü</h3><p><code>locus-mcp</code> anahtarı sistem anahtarlığından (libsecret) alır ve isteği onunla gönderir.</p></div>
     <div><h3>Nitorel</h3><p>Her kaydın kendi <code>operation_id</code> değeri var. Tekrar denemek ikinci bir kopya oluşturmaz.</p></div>
   </div>
@@ -488,12 +506,12 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
 
 <section class="sec" id="kurulum"><div class="shell inst">
   <div><h2>Üç adımda masaüstünde.</h2><p class="lead">Arch Linux ve Omarchy 4.5 veya üstü için. Paketi ve imza dosyasını GitHub'dan indir, sonra adımları izle.</p>
-    <div class="cta"><a class="btn main custom-release-link" href="https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.4.0-1" target="_blank" rel="noopener">İmzalı paketi indir</a><a class="btn ghost" href="https://github.com/ahmetcanal/nitorel-locus" target="_blank" rel="noopener">Kaynak kodu</a></div>
-    <p class="ver"><b>v0.4.0-1</b>, ücretsiz ve açık kaynak. İndirme 97 MB; çoğu 4K sahneler.</p></div>
+    <div class="cta"><a class="btn main custom-release-link" href="https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.5.0-1" target="_blank" rel="noopener">İmzalı paketi indir</a><a class="btn ghost" href="https://github.com/ahmetcanal/nitorel-locus" target="_blank" rel="noopener">Kaynak kodu</a></div>
+    <p class="ver"><b>v0.5.0-1</b>, ücretsiz ve açık kaynak. İndirme 97 MB; çoğu 4K sahneler.</p></div>
   <div><ol class="cmdl">
-    <li><h3>Paketi kur</h3><p>İndirdiğin klasörde çalıştır.</p><div class="cp"><code tabindex="0">sudo pacman -U nitorel-locus-0.4.0-1-any.pkg.tar.zst</code><button type="button" data-copy>Kopyala</button></div></li>
+    <li><h3>Paketi kur</h3><p>İndirdiğin klasörde çalıştır.</p><div class="cp"><code tabindex="0">sudo pacman -U nitorel-locus-0.5.0-1-any.pkg.tar.zst</code><button type="button" data-copy>Kopyala</button></div></li>
     <li><h3>Eklentiyi etkinleştir</h3><p>Sonra <kbd>Super</kbd> + <kbd>N</kbd> ile aç.</p><div class="cp"><code tabindex="0">locus-setup install && omarchy-restart-shell</code><button type="button" data-copy>Kopyala</button></div></li>
-    <li><h3>İstersen Nitorel'i bağla</h3><p>Yerel özellikler için gerekmez.</p><div class="cp"><code tabindex="0">locus-auth login && systemctl --user enable --now locus-auth.timer</code><button type="button" data-copy>Kopyala</button></div></li>
+    <li><h3>İstersen Nitorel'i bağla</h3><p>Panelleri kullanmak için bir kez giriş yaparsın. Yerel özellikler için gerekmez.</p><div class="cp"><code tabindex="0">locus-auth login && systemctl --user enable --now locus-auth.timer</code><button type="button" data-copy>Kopyala</button></div></li>
   </ol>
   <details class="src"><summary>Kaynaktan derlemek istiyorum</summary><div class="cp"><code tabindex="0">git clone https://github.com/ahmetcanal/nitorel-locus.git && cd nitorel-locus && makepkg -si</code><button type="button" data-copy>Kopyala</button></div></details></div>
 </div></section>
@@ -501,7 +519,8 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
 <section class="sec" id="sss"><div class="shell faq"><div><h2>Merak edilenler</h2><p class="lead">Cevabı burada yoksa <a href="mailto:hello@ahmetcanal.com">bana yaz</a>.</p></div><div><details class="faq-item" open><summary>Nitorel Locus ücretsiz ve açık kaynak mı? Hesap şart mı?</summary><p>Evet, ücretsiz ve açık kaynaktır. Yerel başlatıcı, kişiselleştirme ayarları, Omarchy temaları, 5 canlı 4K sahne, çalışma alanları ve isteğe bağlı Island için Nitorel hesabı gerekmez. İsteğe bağlı Nitorel OAuth oturumu yalnız Dump, Marks, Habit, Day ve Birleşik Bilgi Araması köprülerini açar.</p></details>
 <details class="faq-item"><summary>Hangi sistemler ve masaüstü ortamları destekleniyor?</summary><p>Nitorel Locus doğrudan Arch Linux, Omarchy ve Hyprland (Wayland) için Quickshell eklentisi, Python köprüleri ve systemd kullanıcı servisiyle tasarlanmıştır. Çalışma zamanı bağımlılıkları bash, python, quickshell, libsecret, jq, hyprland, glib2 ve xdg-utils paketleridir.</p></details>
 <details class="faq-item"><summary>Canlı sahneler pili veya performansı etkiler mi?</summary><p>Pildeyken veya Hyprland animasyonları kapalıyken Omarchy döngüyü durdurur ve aynı sahnenin sabit 4K görselini gösterir. Living motion ayarını kapatarak her zaman sabit görsel de kullanabilirsin. Döngüler için Omarchy’nin hareketli duvar kâğıdı desteği gerekir; olmayan sürümlerde sabit görsel kalır.</p></details>
-<details class="faq-item"><summary>Dump, Marks, Habit, Day ve Bilgi Araması nasıl çalışır?</summary><p>Super+N ile açılan komuta merkezinden seçtiğin yerel paneller, izole Python köprüsü (locus-mcp) üzerinden Nitorel MCP protokolüyle haberleşir. Her yazma işlemi benzersiz operation_id taşır; ağ veya oturum kesintisinde taslağın korunur ve tekrar denerken yinelenen kayıt oluşmaz.</p></details>
+<details class="faq-item"><summary>Dump, Marks, Habit, Day ve Bilgi Araması nasıl çalışır?</summary><p>Super+N ile açılan paneller, izole Python köprüsü (locus-mcp) üzerinden Nitorel MCP protokolüyle haberleşir. Yeni kayıt ekler; açık notlarını, bağlantılarını ve bugünün günlüğünü listeler. Arama sonuçları da olduğu yerde açılır. Her yazma işlemi benzersiz operation_id taşır; ağ veya oturum kesintisinde taslağın korunur ve tekrar denerken yinelenen kayıt oluşmaz.</p></details>
+<details class="faq-item"><summary>Nitorel uygulamasının kurulu veya açık olması gerekir mi?</summary><p>Hayır. Bir kez giriş yaptıktan sonra Dump, Marks, Habit, Day ve arama Locus penceresinde çalışır; internet bağlantısı yeterlidir. Nitorel uygulaması kuruluysa Dump, Marks, Habit ve Day web sayfası yerine orada açılır. Kurulu değilse Nitorel Surf kullanılır.</p></details>
 <details class="faq-item"><summary>Oturum belirteçlerim ve verilerim nasıl korunuyor?</summary><p>OAuth 2.0 PKCE erişim ve yenileme belirteçleri sistem anahtarlığında (libsecret) saklanır ve QML arayüzüne hiçbir zaman açık edilmez. Tüm istekler stdin üzerinden izole bridge/locus-auth ve bridge/locus-mcp betikleriyle yürütülür; 0.2.0 ile oturum yaşam döngüsü ve hesap yalıtımı güçlendirildi; yeni bir ara sunucu veya üçüncü taraf telemetri yoktur.</p></details>
 <details class="faq-item"><summary>Kurulum mevcut Omarchy eklentilerime zarar verir mi?</summary><p>Hayır. locus-setup install komutu yalnız yönetilen sembolik bağlantıyı oluşturur; hedef konumda senin elle kurduğun bir eklenti varsa üzerine yazmaz ve uyarır. İstediğinde locus-setup uninstall ile bağlantıyı temizce kaldırabilirsin.</p></details>
 <details class="faq-item"><summary>Temayı ve Island düzenini tüm masaüstüne uygulamak zorunda mıyım?</summary><p>Hayır. Görünümü yalnız Locus için kullanabilir veya masaüstü temasını açıkça Omarchy’ye uygulayabilirsin. Üç parçalı Island isteğe bağlıdır ve uyumlu Omarchy v4 alt çubuğu gerektirir. Önceki tema ve çubuğa dönme seçenekleri bulunur. Uygulamaların tema desteği değişebilir.</p></details></div></div></section>
@@ -667,22 +686,43 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
   open('home');
   const low = s => s.toLocaleLowerCase('tr');
   $('filter').addEventListener('input', e => all('.tile').forEach(t => { t.hidden = !low(t.textContent).includes(low(e.target.value.trim())); }));
+  // Records open in place, as they do in Locus.
+  const record = (text, from) => {
+    const row = document.createElement('button'), body = document.createElement('span');
+    row.type = 'button'; row.className = 'row more'; row.setAttribute('aria-expanded', 'false');
+    body.className = 'grow'; body.textContent = text; row.append(body);
+    if (from) { const em = document.createElement('em'); em.textContent = from; row.append(em); }
+    return row;
+  };
+  const keep = (id, text) => { const list = $(id); list.prepend(record(text)); while (list.children.length > 2) list.lastChild.remove(); };
+  document.querySelector('.win').addEventListener('click', e => {
+    const row = e.target.closest('.more');
+    if (row) row.setAttribute('aria-expanded', String(row.getAttribute('aria-expanded') !== 'true'));
+  });
   const dump = () => {
-    if (!$('dump-text').value.trim()) return say('Önce bir not yaz.');
-    $('dump-text').value = ''; say("Örnek not Dump'a kaydedildi.");
+    const text = $('dump-text').value.trim();
+    if (!text) return say('Önce bir not yaz.');
+    keep('dump-out', text); $('dump-text').value = ''; say("Örnek not Dump'a kaydedildi.");
   };
   $('dump-send').addEventListener('click', dump);
   $('dump-text').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); dump(); } });
-  $('mark-send').addEventListener('click', () => say(/^https?:\/\/\S+$/i.test($('mark-url').value.trim()) ? "Örnek bağlantı Marks'a kaydedildi." : 'Adres http:// veya https:// ile başlamalı.'));
-  $('day-send').addEventListener('click', () => say("Örnek günlük Day'e yazıldı."));
-  const notes = [['Dump', 'Odak bloklarını sabaha al, toplantılar öğleden sonra.'], ['Marks', 'Quickshell klavye odağı belgeleri'], ['Day', 'Bugün iki saat bölünmeden çalıştım.'], ['Marks', 'Hyprland çalışma alanı kuralları']];
+  $('mark-send').addEventListener('click', () => {
+    const url = $('mark-url').value.trim();
+    if (!/^https?:\/\/\S+$/i.test(url)) return say('Adres http:// veya https:// ile başlamalı.');
+    keep('mark-out', $('mark-title').value.trim() || url); say("Örnek bağlantı Marks'a kaydedildi.");
+  });
+  $('day-send').addEventListener('click', () => {
+    const text = $('day-text').value.trim();
+    if (!text) return say('Önce birkaç kelime yaz.');
+    keep('day-out', text); $('day-text').value = ''; say("Örnek günlük Day'e yazıldı.");
+  });
+  const notes = [['Dump', 'Odak bloklarını sabaha al. Toplantılar öğleden sonra, yazı öncesinde. Bir hafta dene, sonra karar ver.'], ['Marks', 'Quickshell klavye odağı belgeleri'], ['Day', 'Bugün iki saat bölünmeden çalıştım.'], ['Marks', 'Hyprland çalışma alanı kuralları']];
   let src = '';
   const find = () => {
     const q = low($('kb').value.trim()), hits = notes.filter(n => (!src || n[0] === src) && low(n.join(' ')).includes(q));
-    $('kb-out').replaceChildren(...(hits.length ? hits : [['', 'Eşleşen kayıt yok. Başka bir kelime dene.']]).map(([from, text]) => {
-      const row = document.createElement('div'), em = document.createElement('em');
-      row.className = 'row'; em.textContent = from; row.append(text, em); return row;
-    }));
+    const none = document.createElement('div');
+    none.className = 'row'; none.textContent = 'Eşleşen kayıt yok. Başka bir kelime dene.';
+    $('kb-out').replaceChildren(...(hits.length ? hits.map(([from, text]) => record(text, from)) : [none]));
   };
   $('kb').addEventListener('input', find);
   all('#kb-src button').forEach(b => b.addEventListener('click', () => { src = b.dataset.src; all('#kb-src button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); find(); }));

@@ -11,6 +11,12 @@
 - Açık Kaynak Lisansı: https://locus.nitorel.com/lisans
 - Tam teknik özet: https://locus.nitorel.com/llms-full.txt
 
+## 0.5.0
+- Çalışma alanları web sayfası yerine kurulu Nitorel uygulamasını açar; pencere bulunduğun alana gelir.
+- Açık Dump notları, Marks bağlantıları ve bugünün Day yazıları Locus içinde okunur. Arama sonuçları yerinde açılır.
+- Nitorel uygulamasının açık olması gerekmez; bir kez giriş ve internet bağlantısı yeterlidir.
+- Oturum kapandığında paneller giriş ekranı gösterir.
+
 ## 0.4.0
 - Yenilenen arayüz: her sayfanın üstünde etkin sahnenin görseli yer alır.
 - Başlatıcı üç gruba ayrılır: hızlı işlemler, uygulamalar ve çalışma alanları.
@@ -26,4 +32,4 @@
 - İsteğe bağlı Omarchy masaüstü teması ve uyumlu v4 alt çubuğunda ayrı sol, orta, sağ Island grupları; önceki düzeni geri yükleme.
 - Yerel ayar dosyası doğrulama, yedekleme ve geri yükleme; güçlendirilmiş OAuth oturumu ve hesap yalıtımı.
 - Görünüm önizlemesi: https://locus.nitorel.com/#gorunum
-- İmzalı paket (0.4.0-1): https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.4.0-1
+- İmzalı paket (0.5.0-1): https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.5.0-1
