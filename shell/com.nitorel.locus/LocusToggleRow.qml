@@ -23,8 +23,8 @@ AbstractButton {
     background: Rectangle {
         radius: row.theme.radiusMedium
         color: row.hovered ? row.theme.hover : row.theme.surface
-        border.width: row.activeFocus ? 2 : 1
-        border.color: row.activeFocus ? row.theme.accent : row.theme.outline
+        border.width: row.visualFocus ? 2 : 1
+        border.color: row.visualFocus ? row.theme.accent : row.theme.outline
     }
     contentItem: RowLayout {
         spacing: 12
@@ -49,7 +49,7 @@ AbstractButton {
             Layout.preferredWidth: 40
             Layout.preferredHeight: 22
             radius: 11
-            color: row.checked ? row.theme.accent : row.theme.field
+            color: row.checked ? row.theme.accent : row.theme.elevated
             border.width: 1
             border.color: row.checked ? row.theme.accent : row.theme.outline
             Rectangle {

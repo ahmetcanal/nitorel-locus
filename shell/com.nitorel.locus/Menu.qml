@@ -111,7 +111,10 @@ Item {
                 if (!Array.isArray(data) || data.length === 0)
                     throw new Error("Invalid catalog")
 
-                root.entries = data
+                // Same order as on screen, so the first tile is selected first.
+                // Array.sort is not stable in QML, so concatenate instead.
+                root.entries = root.groups.reduce((list, group) => list.concat(
+                    data.filter(entry => root.groupOf(entry) === group.key)), [])
                 root.catalogState = "ready"
 
                 console.log("LOCUS_CATALOG",
@@ -120,6 +123,33 @@ Item {
             } catch (error) {
                 root.catalogState = "error"
                 console.warn("LOCUS_CATALOG", "state=error")
+            }
+        }
+    }
+
+    // Panels that open in place come first; the rest leave Locus.
+    readonly property var groups: [
+        { key: "quick", title: "Quick actions" },
+        { key: "apps", title: "Apps" },
+        { key: "spaces", title: "Workspaces" }
+    ]
+
+    function groupOf(entry) {
+        return entry.category === "WORKSPACES" ? "spaces"
+            : entry.action === "launch" ? "apps" : "quick"
+    }
+
+    Process {
+        id: sceneReader
+        command: ["locus-scene", "list"]
+        stdout: StdioCollector { id: sceneOutput }
+        onExited: function(exitCode, exitStatus) {
+            try {
+                const current = JSON.parse(sceneOutput.text).current
+                if (exitCode === 0 && current)
+                    locusTheme.sceneId = current
+            } catch (error) {
+                console.warn("LOCUS_SCENE", "state=unavailable")
             }
         }
     }
@@ -234,6 +264,8 @@ Item {
         search.text = ""
         selected = 0
         opened = true
+        if (!sceneReader.running)
+            sceneReader.running = true
         Qt.callLater(function() {
             search.forceActiveFocus()
         })
@@ -332,8 +364,33 @@ Item {
                 border.width: 1
                 border.color: root.outline
 
+                // Eases in on open; closing stays immediate.
+                opacity: root.opened ? 1 : 0
+                scale: root.opened ? 1 : 0.97
+                Behavior on opacity {
+                    enabled: root.opened && !Commons.Style.reduceMotion
+                    NumberAnimation { duration: 140 }
+                }
+                Behavior on scale {
+                    enabled: root.opened && !Commons.Style.reduceMotion
+                    NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+                }
+
                 MouseArea {
                     anchors.fill: parent
+                }
+
+                LocusSceneStrip {
+                    theme: locusTheme
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 8
+                    height: root.panelMode === "launcher" ? 176 : 80
+                    Behavior on height {
+                        enabled: root.opened && !Commons.Style.reduceMotion
+                        NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+                    }
                 }
 
                 CapturePanel {
@@ -454,29 +511,30 @@ Item {
                     visible: root.panelMode === "launcher"
                     anchors.fill: parent
                     anchors.margins: 24
-                    spacing: 12
+                    spacing: 0
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: 10
+                        spacing: 8
                         LocusPageHeader {
                             theme: locusTheme
+                            gap: 0
                             title: "nitorel.locus"
-                            subtitle: ""
                             iconSource: "assets/locus.svg"
                         }
                         Profile {
                             id: accountProfile
                             theme: locusTheme
-                            Layout.preferredWidth: Math.min(192, content.width * 0.36)
-                            Layout.preferredHeight: 40
+                            Layout.preferredWidth: Math.min(176, content.width * 0.34)
+                            Layout.preferredHeight: 42
                             active: root.opened
                             onSettingsRequested: root.showSettings()
                         }
                         LocusButton {
                             theme: locusTheme
+                            Layout.preferredHeight: 42
                             text: "Settings"
-                            variant: "ghost"
+                            variant: "glass"
                             onClicked: root.showSettings()
                         }
                     }
@@ -485,10 +543,20 @@ Item {
                         id: search
                         theme: locusTheme
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 48
+                        Layout.topMargin: 34
+                        Layout.preferredHeight: 54
                         placeholderText: "Search apps and workspaces"
-                        font.pixelSize: 15
-                        leftPadding: 15
+                        font.pixelSize: 17
+                        leftPadding: 18
+                        color: locusTheme.heroInk
+                        placeholderTextColor: locusTheme.heroMuted
+                        background: Rectangle {
+                            radius: locusTheme.radiusMedium
+                            color: locusTheme.heroGlass
+                            border.width: 1
+                            border.color: search.text.length > 0
+                                ? locusTheme.accent : locusTheme.heroLine
+                        }
                         onTextChanged: {
                             root.selected = 0
                             scroll.contentY = 0
@@ -515,6 +583,7 @@ Item {
                         id: scroll
                         Layout.fillWidth: true
                         Layout.fillHeight: true
+                        Layout.topMargin: 40
                         clip: true
                         contentWidth: width
                         contentHeight: sections.implicitHeight
@@ -523,32 +592,47 @@ Item {
                             policy: ScrollBar.AsNeeded
                             palette.highlight: locusTheme.accent
                         }
+
+                        // Height left for tiles after three titles and two gaps.
+                        readonly property real room: height - 3 * 26 - 2 * 18
+                        readonly property bool narrow: width < 620
+
                         Column {
                             id: sections
-                            width: Math.max(0, scroll.width - 8)
-                            spacing: 16
+                            width: scroll.width
+                            spacing: 18
                             Repeater {
                                 id: sectionRepeater
-                                model: ["APPLICATIONS", "WORKSPACES"]
+                                model: root.groups
                                 delegate: Column {
                                     id: section
-                                    required property string modelData
+                                    required property var modelData
                                     property alias cardRepeater: cardRepeater
-                                    property var items: root.results.filter(e => e.category === section.modelData)
+                                    readonly property string kind: modelData.key
+                                    property var items: root.results.filter(
+                                        entry => root.groupOf(entry) === section.kind)
                                     visible: items.length > 0
                                     width: sections.width
-                                    spacing: 8
+                                    spacing: 9
                                     Text {
-                                        text: section.modelData === "APPLICATIONS" ? "Applications" : "Workspaces"
-                                        font.pixelSize: 12
-                                        font.weight: Font.DemiBold
+                                        height: 17
+                                        text: section.modelData.title
+                                        font.pixelSize: 13
+                                        font.weight: Font.Medium
                                         color: root.muted
                                     }
                                     Grid {
                                         id: tiles
                                         width: parent.width
-                                        columns: width >= 620 ? 3 : 2
+                                        columns: section.kind === "quick" ? 5
+                                            : section.kind === "apps" ? 4 : 6
                                         spacing: 8
+                                        readonly property int tileHeight: Math.round(
+                                            section.kind === "quick"
+                                            ? Math.max(100, Math.min(190, scroll.room * 0.41))
+                                            : section.kind === "apps"
+                                            ? Math.max(54, Math.min(84, scroll.room * 0.21))
+                                            : Math.max(88, Math.min(170, scroll.room * 0.36)))
                                         Repeater {
                                             id: cardRepeater
                                             model: section.items
@@ -558,62 +642,93 @@ Item {
                                                 property int resultIndex: root.results.findIndex(e => e.command === tile.modelData.command)
                                                 readonly property bool current: resultIndex >= 0 && root.selected === resultIndex
                                                 width: Math.floor((tiles.width - (tiles.columns - 1)*tiles.spacing)/tiles.columns)
-                                                height: Math.max(62, Math.min(92, Math.floor((scroll.height - 96)/5)))
+                                                height: tiles.tileHeight
                                                 radius: locusTheme.radiusMedium
-                                                color: current ? locusTheme.selection : pointer.containsMouse ? locusTheme.hover : locusTheme.surface
-                                                border.width: 1
+                                                color: current ? locusTheme.selection : locusTheme.surface
+                                                border.width: current ? 2 : 1
                                                 border.color: current ? locusTheme.accent : locusTheme.outline
-                                                Row {
-                                                    anchors.fill: parent
-                                                    anchors.leftMargin: 11
-                                                    anchors.rightMargin: 12
-                                                    spacing: 8
-                                                    Image {
-                                                        anchors.verticalCenter: parent.verticalCenter
-                                                        width: 34; height: 34
-                                                        source: "assets/" + tile.modelData.icon + (tile.modelData.icon.endsWith(".webp") ? "" : ".svg")
-                                                        fillMode: Image.PreserveAspectFit
-                                                        mipmap: true
+                                                Behavior on color { ColorAnimation { duration: 110 } }
+
+                                                Accessible.role: Accessible.Button
+                                                Accessible.name: modelData.name
+                                                Accessible.description: modelData.detail || ""
+
+                                                // Quick actions: artwork above the name.
+                                                Image {
+                                                    visible: section.kind !== "spaces"
+                                                    x: scroll.narrow ? 10 : 13
+                                                    y: section.kind === "quick" ? 13 : (tile.height - height) / 2
+                                                    width: section.kind === "quick"
+                                                        ? Math.min(68, tile.height * 0.40)
+                                                        : scroll.narrow ? 26 : 32
+                                                    height: width
+                                                    source: visible ? "assets/" + tile.modelData.icon + (tile.modelData.icon.endsWith(".webp") ? "" : ".svg") : ""
+                                                    fillMode: Image.PreserveAspectFit
+                                                    mipmap: true
+                                                    scale: tile.current ? 1.08 : 1
+                                                    Behavior on scale {
+                                                        enabled: !Commons.Style.reduceMotion
+                                                        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
                                                     }
-                                                    Column {
-                                                        anchors.verticalCenter: parent.verticalCenter
-                                                        width: Math.max(0, parent.width - 46 - (hint.visible ? hint.width+6 : 0))
-                                                        spacing: 3
-                                                        Text {
-                                                            width: parent.width
-                                                            text: tile.modelData.name
-                                                            textFormat: Text.PlainText
-                                                            color: root.paper
-                                                            font.pixelSize: 13
-                                                            font.weight: Font.DemiBold
-                                                            elide: Text.ElideRight
-                                                        }
-                                                        Text {
-                                                            width: parent.width
-                                                            visible: text.length > 0 && tile.height >= 66
-                                                            text: tile.modelData.detail || ""
-                                                            textFormat: Text.PlainText
-                                                            color: root.muted
-                                                            font.pixelSize: 11
-                                                            elide: Text.ElideRight
-                                                            maximumLineCount: 1
-                                                        }
+                                                }
+                                                // Workspaces: the number is the shortcut.
+                                                Text {
+                                                    visible: section.kind === "spaces"
+                                                    x: scroll.narrow ? 10 : 13
+                                                    y: 9
+                                                    text: tile.modelData.shortcut === "0" ? "10" : tile.modelData.shortcut
+                                                    color: locusTheme.legible(tile.modelData.color)
+                                                    font.family: locusTheme.displayFamily
+                                                    font.weight: Font.Medium
+                                                    font.pixelSize: Math.min(44, tile.height * 0.34)
+                                                    font.letterSpacing: -1
+                                                }
+                                                Column {
+                                                    anchors.left: parent.left
+                                                    anchors.right: parent.right
+                                                    anchors.leftMargin: section.kind === "apps"
+                                                        ? (scroll.narrow ? 42 : 55) : scroll.narrow ? 10 : 13
+                                                    anchors.rightMargin: 5
+                                                    anchors.bottom: section.kind === "apps" ? undefined : parent.bottom
+                                                    anchors.bottomMargin: 12
+                                                    anchors.verticalCenter: section.kind === "apps" ? parent.verticalCenter : undefined
+                                                    spacing: 1
+                                                    Text {
+                                                        width: parent.width
+                                                        text: tile.modelData.name
+                                                        textFormat: Text.PlainText
+                                                        color: root.paper
+                                                        font.pixelSize: scroll.narrow ? 12 : 14
+                                                        font.weight: Font.DemiBold
+                                                        lineHeight: 1.05
+                                                        wrapMode: section.kind === "quick" ? Text.WordWrap : Text.NoWrap
+                                                        maximumLineCount: section.kind === "quick" ? 2 : 1
+                                                        elide: Text.ElideRight
                                                     }
                                                     Text {
-                                                        id: hint
-                                                        anchors.verticalCenter: parent.verticalCenter
-                                                        visible: locusTheme.showShortcuts && !!tile.modelData.shortcut
-                                                        text: tile.modelData.shortcut || ""
-                                                        font.pixelSize: 10
-                                                        color: locusTheme.shortcut
+                                                        width: parent.width
+                                                        visible: section.kind === "spaces" && !scroll.narrow
+                                                        text: tile.modelData.detail || ""
+                                                        textFormat: Text.PlainText
+                                                        color: root.muted
+                                                        font.pixelSize: 11
+                                                        elide: Text.ElideRight
                                                     }
                                                 }
                                                 MouseArea {
-                                                    id: pointer
                                                     anchors.fill: parent
                                                     hoverEnabled: true
                                                     cursorShape: Qt.PointingHandCursor
-                                                    onEntered: if (tile.resultIndex >= 0) root.selected = tile.resultIndex
+                                                    // Follow the pointer only once it moves: a tile that
+                                                    // opens under a resting pointer must not take over.
+                                                    property point origin: Qt.point(-1, -1)
+                                                    onEntered: origin = Qt.point(-1, -1)
+                                                    onPositionChanged: function(mouse) {
+                                                        const at = mapToItem(card, mouse.x, mouse.y)
+                                                        if (origin.x >= 0 && (at.x !== origin.x || at.y !== origin.y) && tile.resultIndex >= 0)
+                                                            root.selected = tile.resultIndex
+                                                        origin = Qt.point(at.x, at.y)
+                                                    }
                                                     onClicked: root.activate(tile.resultIndex)
                                                 }
                                             }
@@ -623,27 +738,44 @@ Item {
                             }
                         }
                         Text {
-                            anchors.centerIn: parent
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: scroll.height * 0.36
                             visible: root.results.length === 0
                             color: root.muted
                             text: root.catalogState === "loading" ? "Loading…" :
-                                  root.catalogState === "error" ? "Catalog unavailable" : "No matching results"
-                            font.pixelSize: 14
+                                  root.catalogState === "error" ? "The app list could not be read. Reopen Locus to try again." :
+                                  "Nothing matches “" + search.text.trim() + "”"
+                            textFormat: Text.PlainText
+                            font.pixelSize: 15
                         }
                     }
-                    LocusDivider { theme: locusTheme }
+
                     RowLayout {
                         Layout.fillWidth: true
+                        Layout.topMargin: 14
+                        Layout.preferredHeight: 24
+                        spacing: 14
+                        // Describes the selected tile, so tiles can stay short.
                         Text {
                             Layout.fillWidth: true
-                            text: locusTheme.showShortcuts ? "↑ ↓ ← →  Navigate     ↵  Open     Esc  Close" : ""
-                            color: locusTheme.shortcut
-                            font.pixelSize: 11
-                        }
-                        Text {
-                            text: root.results.length + " items"
+                            text: root.results[root.selected]
+                                ? root.results[root.selected].detail || "" : ""
+                            textFormat: Text.PlainText
                             color: root.muted
-                            font.pixelSize: 11
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                        }
+                        LocusKey {
+                            visible: locusTheme.showShortcuts
+                            theme: locusTheme
+                            keys: "↵"
+                            label: "Open"
+                        }
+                        LocusKey {
+                            visible: locusTheme.showShortcuts
+                            theme: locusTheme
+                            keys: "Esc"
+                            label: "Close"
                         }
                     }
                 }

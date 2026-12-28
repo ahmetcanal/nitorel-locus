@@ -127,9 +127,9 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: profile.theme.radiusMedium
-        color: accountPointer.containsMouse ? profile.theme.hover : profile.theme.surface
-        border.color: profile.theme.outline
+        radius: profile.theme.radiusSmall
+        color: accountPointer.containsMouse ? profile.theme.heroGlassHover : profile.theme.heroGlass
+        border.color: profile.theme.heroLine
         border.width: 1
 
         Row {
@@ -142,26 +142,26 @@ Item {
                 height: 7
                 radius: 4
                 anchors.verticalCenter: parent.verticalCenter
-                color: profile.accessReady ? profile.theme.success : profile.theme.warning
+                color: profile.accessReady ? "#A3C9A8" : "#F2C48D"
             }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(0, parent.width - 36)
-                spacing: 2
+                spacing: 1
                 Text {
                     width: parent.width
                     text: profile.accountName || "Nitorel Account"
                     textFormat: Text.PlainText
                     font.pixelSize: 12
                     font.weight: Font.Medium
-                    color: profile.theme.foreground
+                    color: profile.theme.heroInk
                     elide: Text.ElideRight
                 }
                 Text {
                     width: parent.width
                     elide: Text.ElideRight
-                    font.pixelSize: 10
-                    color: profile.theme.muted
+                    font.pixelSize: 11
+                    color: profile.theme.heroMuted
                     text: {
                         switch (profile.sessionState) {
                         case "verified": return "Verified"
@@ -180,7 +180,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "⌄"
                 font.pixelSize: 13
-                color: profile.theme.muted
+                color: profile.theme.heroMuted
             }
         }
         MouseArea {
@@ -195,35 +195,39 @@ Item {
     Menu {
         id: accountMenu
 
-        palette.window: profile.theme.background
-        palette.windowText: profile.theme.foreground
-        palette.base: profile.theme.surface
-        palette.text: profile.theme.foreground
-        palette.button: profile.theme.surface
-        palette.buttonText: profile.theme.foreground
-        palette.highlight: profile.theme.accent
-        palette.highlightedText: profile.theme.accentForeground
-        palette.mid: profile.theme.outline
-        palette.dark: profile.theme.outline
-        palette.light: profile.theme.elevated
-
+        y: profile.height + 6
         padding: 6
 
+        background: Rectangle {
+            implicitWidth: 202
+            radius: profile.theme.radiusMedium
+            color: profile.theme.surface
+            border.width: 1
+            border.color: profile.theme.outline
+        }
 
-
-        MenuItem {
+        LocusMenuItem {
+            theme: profile.theme
             text: "Settings"
             onTriggered: profile.settingsRequested()
         }
 
-        MenuSeparator {}
+        MenuSeparator {
+            padding: 6
+            contentItem: Rectangle {
+                implicitHeight: 1
+                color: profile.theme.outline
+            }
+        }
 
-        MenuItem {
+        LocusMenuItem {
+            theme: profile.theme
             text: "Verify session"
             onTriggered: profile.run("status")
         }
 
-        MenuItem {
+        LocusMenuItem {
+            theme: profile.theme
             text: profile.sessionState === "reauth_required"
                 ? "Sign in again" : "Sign in"
             enabled: !auth.running &&
@@ -232,7 +236,8 @@ Item {
             onTriggered: profile.run("login")
         }
 
-        MenuItem {
+        LocusMenuItem {
+            theme: profile.theme
             text: "Sign out"
             enabled: !auth.running
                 && profile.sessionState !== "signed_out"
@@ -240,39 +245,23 @@ Item {
             onTriggered: profile.run("logout")
         }
 
-        MenuItem {
-            text: "Clear local session..."
+        LocusMenuItem {
+            theme: profile.theme
+            text: "Clear local session…"
             visible: profile.sessionState === "logout_pending"
             enabled: !auth.running
             onTriggered: recoveryDialog.open()
         }
     }
 
-    Dialog {
+    LocusDialog {
         id: recoveryDialog
-
-        palette.window: profile.theme.background
-        palette.windowText: profile.theme.foreground
-        palette.base: profile.theme.surface
-        palette.text: profile.theme.foreground
-        palette.button: profile.theme.surface
-        palette.buttonText: profile.theme.foreground
-        palette.highlight: profile.theme.accent
-        palette.highlightedText: profile.theme.accentForeground
-        palette.mid: profile.theme.outline
-        palette.dark: profile.theme.outline
-        palette.light: profile.theme.elevated
-
+        theme: profile.theme
+        acceptText: "Clear session"
         title: "Clear local session?"
         width: 320
-        modal: true
-        standardButtons: Dialog.Ok | Dialog.Cancel
 
-        contentItem: Text {
-            text: "Local credentials will be removed. Server-side token revocation is not guaranteed."
-            wrapMode: Text.WordWrap
-            color: profile.theme.foreground
-        }
+        message: "Local credentials will be removed. Server-side token revocation is not guaranteed."
 
         onAccepted: profile.run("discard-session")
     }

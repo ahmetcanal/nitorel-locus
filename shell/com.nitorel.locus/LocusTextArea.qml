@@ -20,7 +20,8 @@ TextArea {
         radius: control.theme.radiusMedium
         color: control.theme.field
 
-        border.width: 1
+        border.width: control.activeFocus ? 2 : 1
+        Behavior on border.color { ColorAnimation { duration: 110 } }
         border.color: control.activeFocus
             ? control.theme.accent
             : control.theme.outline

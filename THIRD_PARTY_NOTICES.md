@@ -11,3 +11,12 @@ external dependencies. These remain subject to their respective licenses.
 
 Asset ownership and original source authorship have been confirmed
 by the project owner.
+
+## Outfit
+
+`shell/com.nitorel.locus/assets/fonts/outfit-medium.ttf` is a medium-weight
+Latin subset of Outfit, renamed "Locus Outfit".
+Copyright 2021 The Outfit Project Authors
+(https://github.com/Outfitio/Outfit-Fonts).
+Licensed under the SIL Open Font License, Version 1.1; the full text is in
+`shell/com.nitorel.locus/assets/fonts/OFL.txt`.

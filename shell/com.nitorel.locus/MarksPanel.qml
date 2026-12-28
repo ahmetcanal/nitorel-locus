@@ -51,13 +51,13 @@ ColumnLayout {
             return
 
         if (!accountSubject) {
-            statusMessage = "Önce hesabınızı doğrulayın."
+            statusMessage = "Verify your account first."
             return
         }
 
         if (operationId !== "" &&
             pendingPayload.subject !== accountSubject) {
-            statusMessage = "Kayıt farklı bir hesaba ait."
+            statusMessage = "This link belongs to another account."
             return
         }
 
@@ -65,7 +65,7 @@ ColumnLayout {
             const url = urlField.text.trim()
 
             if (!/^https?:\/\/[^\s]+$/i.test(url)) {
-                statusMessage = "Geçerli bir HTTP/HTTPS adresi girin."
+                statusMessage = "Enter a valid HTTP or HTTPS address."
                 return
             }
 
@@ -94,7 +94,7 @@ ColumnLayout {
         }
 
         saving = true
-        statusMessage = "Kaydediliyor..."
+        statusMessage = "Saving…"
         requestSessionGeneration = sessionGeneration
         saveProcess.running = true
     }
@@ -175,21 +175,21 @@ ColumnLayout {
                 if (data.state === "busy" ||
                     data.state === "offline") {
                     panel.statusMessage = data.state === "busy"
-                        ? "Oturum meşgul. Tekrar deneyin."
-                        : "Bağlantı yok. Taslak korundu."
+                        ? "Session busy. Try again."
+                        : "No connection. Draft kept."
                     return
                 }
 
                 if (data.state === "account_mismatch") {
                     panel.statusMessage =
-                        "Hesap uyuşmuyor. Kayıt korundu."
+                        "Account mismatch. Link kept."
                     return
                 }
 
                 if (data.state === "reauth_required" ||
                     data.state === "logout_pending") {
                     panel.statusMessage =
-                        "Oturumu doğrulayın. Kayıt korundu."
+                        "Verify your session. Link kept."
                     return
                 }
             } catch (e) {
@@ -198,7 +198,7 @@ ColumnLayout {
             }
 
             panel.statusMessage =
-                "Kayıt doğrulanamadı. Tekrar deneyin."
+                "Save not confirmed. Try again."
         }
     }
 
@@ -222,7 +222,6 @@ ColumnLayout {
         subtitle: "Save a link"
         iconSource: "assets/marks.svg"
     }
-    LocusDivider { theme: panel.theme }
     Flickable {
         id: pageScroll
         Layout.fillWidth: true
@@ -237,7 +236,7 @@ ColumnLayout {
         }
         Column {
             id: pageBody
-            width: Math.max(0, pageScroll.width - 8)
+            width: pageScroll.width
             spacing: 10
             Text {
                 text: "URL"
@@ -256,7 +255,7 @@ ColumnLayout {
                 height: 44
                 maximumLength: 2048
                 readOnly: !panel.accessReady || panel.draftHidden || panel.locked
-                placeholderText: "URL · https://"
+                placeholderText: "https://"
                 color: panel.theme.foreground
                 placeholderTextColor: panel.theme.muted
                 selectByMouse: true
@@ -280,7 +279,7 @@ ColumnLayout {
                 height: 44
                 maximumLength: 500
                 readOnly: !panel.accessReady || panel.draftHidden || panel.locked
-                placeholderText: "Başlık · İsteğe bağlı"
+                placeholderText: "Title"
                 color: panel.theme.foreground
                 placeholderTextColor: panel.theme.muted
 
@@ -304,7 +303,7 @@ ColumnLayout {
                     theme: panel.theme
                     id: noteField
                     readOnly: !panel.accessReady || panel.draftHidden || panel.locked
-                    placeholderText: "Bu bağlantıyı neden saklıyorsun?"
+                    placeholderText: "Why are you keeping this?"
                     color: panel.theme.foreground
                     placeholderTextColor: panel.theme.muted
                     wrapMode: TextEdit.Wrap
@@ -338,7 +337,7 @@ ColumnLayout {
                 height: 44
                 maximumLength: 1220
                 readOnly: !panel.accessReady || panel.draftHidden || panel.locked
-                placeholderText: "Etiketler · araştırma, pkm"
+                placeholderText: "research, pkm"
                 color: panel.theme.foreground
                 placeholderTextColor: panel.theme.muted
 
@@ -348,7 +347,7 @@ ColumnLayout {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 text: panel.statusMessage ||
-                    "Marks Inbox · Ctrl + Enter ile kaydet"
+                    "Ctrl + Enter saves to your Marks inbox."
                 color: panel.theme.muted
                 font.pixelSize: 12
             }
@@ -356,7 +355,7 @@ ColumnLayout {
             Text {
                 width: parent.width
                 visible: panel.draftHidden
-                text: "Taslak başka bir hesaba ait."
+                text: "This draft belongs to another account."
                 color: panel.theme.warning
                 wrapMode: Text.WordWrap
             }
@@ -370,7 +369,7 @@ ColumnLayout {
 
         LocusButton {
             theme: panel.theme
-            text: "Geri dön"
+            text: "Back"
             enabled: !panel.saving
             onClicked: panel.backRequested()
         }
@@ -380,9 +379,9 @@ ColumnLayout {
         LocusButton {
             theme: panel.theme
             variant: "primary"
-            text: panel.saving ? "Kaydediliyor..." :
+            text: panel.saving ? "Saving…" :
                 panel.operationId !== "" ?
-                "Tekrar dene" : "Marks'a kaydet"
+                "Retry" : "Save to Marks"
 
             enabled: panel.accessReady && !panel.draftHidden &&
                 !panel.saving &&

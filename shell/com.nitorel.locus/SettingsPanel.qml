@@ -155,22 +155,13 @@ ColumnLayout {
         }
     }
 
-    Dialog {
+    LocusDialog {
         id: restoreConfirm
+        theme: panel.theme
+        acceptText: "Restore"
         title: "Restore settings?"
-        modal: true
-        width: Math.min(360, panel.width - 16)
-        standardButtons: Dialog.Ok | Dialog.Cancel
-        palette.window: panel.theme.background
-        palette.windowText: panel.theme.foreground
-        palette.button: panel.theme.surface
-        palette.buttonText: panel.theme.foreground
-        palette.highlight: panel.theme.accent
-        contentItem: Text {
-            text: "Your current settings will be backed up first. Restart Omarchy Shell after restoring."
-            color: panel.theme.foreground
-            wrapMode: Text.WordWrap
-        }
+        width: 360
+        message: "Your current settings will be backed up first. Restart Omarchy Shell after restoring."
         onAccepted: panel.runConfig("restore", panel.restorePath)
     }
 
@@ -183,7 +174,7 @@ ColumnLayout {
 
     Rectangle {
         Layout.fillWidth: true
-        Layout.preferredHeight: 44
+        Layout.preferredHeight: 48
         color: panel.theme.field
         radius: panel.theme.radiusMedium
         border.width: 1
@@ -234,7 +225,7 @@ ColumnLayout {
 
         ColumnLayout {
             id: body
-            width: Math.max(0, view.width - 12)
+            width: view.width
             height: implicitHeight
             spacing: 10
 
@@ -263,9 +254,9 @@ ColumnLayout {
                     spacing: 8
                     Repeater {
                         model: [
-                            { key:"system", name:"System", icon:"◐" },
-                            { key:"light", name:"Light", icon:"☀" },
-                            { key:"dark", name:"Dark", icon:"☾" }
+                            { key:"system", name:"System" },
+                            { key:"light", name:"Light" },
+                            { key:"dark", name:"Dark" }
                         ]
                         delegate: AbstractButton {
                             id: modeOption
@@ -298,11 +289,6 @@ ColumnLayout {
                                 RowLayout {
                                     Layout.fillWidth: true
                                     spacing: 5
-                                    Text {
-                                        text: modeOption.modelData.icon
-                                        color: panel.theme.accentInk
-                                        font.pixelSize: 14
-                                    }
                                     Text {
                                         Layout.fillWidth: true
                                         text: modeOption.modelData.name
@@ -621,7 +607,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     theme: panel.theme
                     title: "Shortcut hints"
-                    detail: "Show subtle shortcut labels on launcher tiles."
+                    detail: "Show Enter and Esc at the foot of the launcher."
                     checked: panel.theme.showShortcuts
                     onRequested: function(value) { panel.theme.setCustomization("shortcuts", value) }
                 }
@@ -649,20 +635,9 @@ ColumnLayout {
                             color: panel.theme.foreground
                             font.pixelSize: 13
                         }
-                        Rectangle {
-                            implicitWidth: keyLabel.implicitWidth + 20
-                            implicitHeight: 29
-                            radius: 6
-                            color: panel.theme.field
-                            border.width: 1
-                            border.color: panel.theme.outline
-                            Text {
-                                id: keyLabel
-                                anchors.centerIn: parent
-                                text: shortcutRow.modelData.key
-                                color: panel.theme.shortcut
-                                font.pixelSize: 11
-                            }
+                        LocusKey {
+                            theme: panel.theme
+                            keys: shortcutRow.modelData.key
                         }
                     }
                 }
@@ -855,7 +830,7 @@ ColumnLayout {
         Layout.fillWidth: true
         LocusButton {
             theme: panel.theme
-            text: "←  Back"
+            text: "Back"
             enabled: !configProcess.running
             onClicked: panel.backRequested()
         }

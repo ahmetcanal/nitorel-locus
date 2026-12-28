@@ -99,7 +99,7 @@ OmarchyUi.BarWidget {
         Rectangle {
             width: root.unit
             height: root.unit
-            radius: 8
+            radius: 10
 
             color: logoMouse.containsMouse
                 ? Commons.Style.hoverFill : "transparent"
@@ -139,14 +139,14 @@ OmarchyUi.BarWidget {
                     ? label.implicitWidth + 10 : 0)
 
                 height: root.unit
-                radius: 8
+                radius: 10
 
-                color: selected ? Commons.Style.selectedFill
+                // Each space keeps its own color, as on the launcher.
+                readonly property color tint: modelData.color || "#B8A3FF"
+
+                color: selected ? Qt.rgba(tint.r, tint.g, tint.b, 0.24)
                     : pointer.containsMouse ? Commons.Style.hoverFill
                     : "transparent"
-
-                border.width: selected ? 1 : 0
-                border.color: Commons.Style.selectedBorderColor
 
                 Behavior on color {
                     enabled: !Commons.Style.reduceMotion

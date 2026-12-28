@@ -8,10 +8,10 @@ Button {
     property string variant: "secondary"
 
     readonly property bool emphasized:
-        variant === "primary" || checked
+        checked || (variant === "primary" && enabled)
 
-    implicitHeight: 38
-    implicitWidth: Math.max(38, implicitContentWidth + 28)
+    implicitHeight: 40
+    implicitWidth: Math.max(40, implicitContentWidth + 28)
 
     leftPadding: 14
     rightPadding: 14
@@ -20,13 +20,20 @@ Button {
     font.pixelSize: 13
     font.weight: Font.Medium
 
-    opacity: enabled ? 1 : 0.45
+    opacity: enabled ? 1 : 0.55
+    scale: down ? 0.98 : 1
+
+    Behavior on scale { NumberAnimation { duration: 90 } }
 
     contentItem: Text {
         text: control.text
         font: control.font
         color: control.emphasized
             ? control.theme.accentForeground
+            : control.variant === "glass"
+            ? control.theme.heroInk
+            : control.variant === "ghost" && !control.hovered
+            ? control.theme.muted
             : control.theme.foreground
 
         horizontalAlignment: Text.AlignHCenter
@@ -38,7 +45,12 @@ Button {
         radius: control.theme.radiusSmall
 
         color: control.emphasized
-            ? control.theme.accent
+            ? control.hovered
+                ? control.theme.mix(control.theme.accent, Qt.color("#FFFFFF"), 0.16)
+                : control.theme.accent
+            : control.variant === "glass"
+            ? control.hovered || control.down
+                ? control.theme.heroGlassHover : control.theme.heroGlass
             : control.variant === "tab"
             ? control.theme.selection
             : control.down
@@ -49,13 +61,11 @@ Button {
             ? "transparent"
             : control.theme.elevated
 
-        border.width: control.activeFocus ? 2 : 1
+        Behavior on color { ColorAnimation { duration: 110 } }
 
-        border.color: control.activeFocus ||
-                      control.emphasized
-            ? control.theme.accent
-            : control.variant === "ghost"
-            ? "transparent"
-            : control.theme.outline
+        border.width: control.visualFocus ? 2 : control.variant === "glass" ? 1 : 0
+        border.color: control.visualFocus
+            ? control.emphasized ? control.theme.foreground : control.theme.accent
+            : control.theme.heroLine
     }
 }

@@ -43,13 +43,13 @@ ColumnLayout {
             return
 
         if (accountSubject === "") {
-            statusMessage = "Önce hesabınızı doğrulayın."
+            statusMessage = "Verify your account first."
             return
         }
 
         if (operationId !== "" &&
             pendingSubject !== accountSubject) {
-            statusMessage = "Not farklı bir hesaba ait."
+            statusMessage = "This note belongs to another account."
             return
         }
 
@@ -62,7 +62,7 @@ ColumnLayout {
         }
 
         saving = true
-        statusMessage = "Kaydediliyor..."
+        statusMessage = "Saving…"
 
         requestSessionGeneration = sessionGeneration
         captureProcess.running = true
@@ -133,20 +133,20 @@ ColumnLayout {
                 if (data.state === "busy" ||
                     data.state === "offline") {
                     panel.statusMessage = data.state === "busy"
-                        ? "Oturum meşgul. Tekrar deneyin."
-                        : "Bağlantı yok. Taslak korundu."
+                        ? "Session busy. Try again."
+                        : "No connection. Draft kept."
                     return
                 }
 
                 if (data.state === "account_mismatch") {
                     panel.statusMessage =
-                        "Hesap doğrulanamadı. Notunuz korundu."
+                        "Account could not be verified. Note kept."
                     return
                 }
 
                 if (data.state === "reauth_required") {
                     panel.statusMessage =
-                        "Oturum yenilenmeli. Notunuz korundu."
+                        "Sign in again. Note kept."
                     return
                 }
 
@@ -171,7 +171,7 @@ ColumnLayout {
             }
 
             panel.statusMessage =
-                "Kayıt doğrulanamadı. Not korundu; tekrar deneyin."
+                "Save not confirmed. Note kept; try again."
         }
     }
     spacing: 16
@@ -186,7 +186,6 @@ ColumnLayout {
         subtitle: "Quick capture"
         iconSource: "assets/dump.svg"
     }
-    LocusDivider { theme: panel.theme }
     Flickable {
         id: pageScroll
         Layout.fillWidth: true
@@ -201,10 +200,10 @@ ColumnLayout {
         }
         Column {
             id: pageBody
-            width: Math.max(0, pageScroll.width - 8)
+            width: pageScroll.width
             spacing: 10
             Text {
-                text: "Aklında ne var?"
+                text: "What is on your mind?"
                 color: panel.theme.foreground
                 font.pixelSize: 15
             }
@@ -221,7 +220,7 @@ ColumnLayout {
                     readOnly: !panel.accessReady || panel.draftHidden ||
                         panel.saving || panel.operationId !== ""
                     color: panel.theme.foreground
-                    placeholderText: "Aklındakini yaz..."
+                    placeholderText: "Write it down before it goes."
                     placeholderTextColor: panel.theme.muted
                     font.pixelSize: 15
                     wrapMode: TextEdit.Wrap
@@ -263,7 +262,7 @@ ColumnLayout {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 text: panel.statusMessage ||
-                    "Nitorel Dump · Ctrl + Enter ile kaydet"
+                    "Ctrl + Enter saves to Dump."
                 color: panel.statusMessage
                     ? panel.theme.warning : panel.theme.muted
                 font.pixelSize: 12
@@ -272,7 +271,7 @@ ColumnLayout {
             Text {
                 width: parent.width
                 visible: panel.draftHidden
-                text: "Taslak başka bir hesaba ait."
+                text: "This draft belongs to another account."
                 color: panel.theme.warning
                 wrapMode: Text.WordWrap
             }
@@ -286,7 +285,7 @@ ColumnLayout {
 
         LocusButton {
             theme: panel.theme
-            text: "Geri dön"
+            text: "Back"
             enabled: !panel.saving
             onClicked: panel.backRequested()
         }
@@ -296,8 +295,8 @@ ColumnLayout {
         LocusButton {
             theme: panel.theme
             variant: "primary"
-            text: panel.saving ? "Kaydediliyor..." :
-                panel.operationId !== "" ? "Tekrar dene" : "Kaydet"
+            text: panel.saving ? "Saving…" :
+                panel.operationId !== "" ? "Retry" : "Save"
             enabled: panel.accessReady && !panel.draftHidden &&
                 !panel.saving &&
                 editor.text.trim().length > 0
