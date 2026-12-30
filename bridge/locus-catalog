@@ -37,8 +37,9 @@ for app in apps:
         "color": "#B8A3FF",
         "shortcut": "",
         "action": action,
-        # Panels can also be opened in the app or on the web.
-        "links": action != "launch" and len(app["argv"]) == 2,
+        # Panels can also be opened in the app or on the web, and so can an entry that asks for it:
+        # the native app opens Marks' own start page, the web button goes to the exact page.
+        "links": (action != "launch" or app.get("links") is True) and len(app["argv"]) == 2,
         "command": "locus-launch " + app["id"]
     })
 

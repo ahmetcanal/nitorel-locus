@@ -43,6 +43,20 @@ class LaunchTests(unittest.TestCase):
             ["xdg-open", "https://day.nitorel.com/today"],
         )
 
+    def test_research_opens_its_own_page(self):
+        url = "https://marks.nitorel.com/app?view=research"
+        self.assertEqual(self.command(["nitorel-surf"], "marks-research"), ["nitorel-surf", url])
+        self.assertEqual(
+            self.command(["nitorel", "xdg-open"], "marks-research", "--web"), ["xdg-open", url])
+
+    def test_catalog_offers_both_buttons_for_research(self):
+        catalog = json.loads(subprocess.run(
+            [sys.executable, str(LAUNCH.with_name("locus-catalog"))],
+            capture_output=True, text=True, check=True).stdout)
+        entries = {entry["id"]: entry for entry in catalog}
+        self.assertTrue(entries["marks-research"]["links"])
+        self.assertFalse(entries["surf"]["links"])
+
     def test_no_web_route_when_native_app_is_installed(self):
         for app in json.loads((LAUNCH.parent / "applications.json").read_text()):
             command = self.command(["nitorel", "nitorel-surf"], app["id"])

@@ -71,6 +71,19 @@
     "launcher_visible": false
   },
   {
+    "id": "marks-research",
+    "name": "Marks Research",
+    "icon": "marks",
+    "description": "Papers, evidence and literature reviews",
+    "argv": [
+      "nitorel-surf",
+      "https://marks.nitorel.com/app?view=research"
+    ],
+    "native": ["nitorel", "--open", "marks"],
+    "action": "launch",
+    "links": true
+  },
+  {
     "id": "marks-writing",
     "name": "Marks Writing",
     "icon": "marks",
