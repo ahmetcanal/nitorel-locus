@@ -11,6 +11,10 @@
 - Açık Kaynak Lisansı: https://locus.nitorel.com/lisans
 - Tam teknik özet: https://locus.nitorel.com/llms-full.txt
 
+## 0.6.1
+- Marks kartı ve paneli yeni Marks maskotunu gösterir.
+- Başlatıcıda Marks Research kaydı bulunur; Marks'ın araştırma bölümünü açar.
+
 ## 0.6.0
 - Dump, Marks, Habit ve Day kartları Locus içinde panel olarak açılır; her uygulamanın tek kartı vardır.
 - Her kartta ve panelde iki düğme bulunur: Nitorel uygulamasında veya varsayılan tarayıcıda devam et (`Ctrl+Enter`, `Shift+Enter`).
@@ -38,4 +42,4 @@
 - İsteğe bağlı Omarchy masaüstü teması ve uyumlu v4 alt çubuğunda ayrı sol, orta, sağ Island grupları; önceki düzeni geri yükleme.
 - Yerel ayar dosyası doğrulama, yedekleme ve geri yükleme; güçlendirilmiş OAuth oturumu ve hesap yalıtımı.
 - Görünüm önizlemesi: https://locus.nitorel.com/#gorunum
-- İmzalı paket (0.6.0-1): https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.0-1
+- İmzalı paket (0.6.1-1): https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.1-1
