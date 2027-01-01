@@ -83,7 +83,7 @@
       "applicationCategory": "ProductivityApplication",
       "applicationSubCategory": "Personal Knowledge Management Command Center",
       "operatingSystem": "Arch Linux, Omarchy, Hyprland (Wayland)",
-      "softwareVersion": "0.6.4-1",
+      "softwareVersion": "0.6.5-1",
       "inLanguage": "tr-TR",
       "isAccessibleForFree": true,
       "license": "https://locus.nitorel.com/lisans",
@@ -161,7 +161,7 @@
           "name": "Nitorel uygulamasının kurulu veya açık olması gerekir mi?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Hayır. Bir kez giriş yaptıktan sonra Dump, Marks, Habit, Day ve arama Locus penceresinde çalışır; internet bağlantısı yeterlidir. Daha geniş bir ekran istersen her panelde iki düğme var: biri Nitorel uygulamasında, diğeri varsayılan tarayıcında devam eder. Çalışma alanları, Nitorel kuruluysa bölümleri orada açar; kurulu değilse Nitorel Surf kullanılır."
+            "text": "Hayır. Bir kez giriş yaptıktan sonra Dump, Marks, Habit, Day ve arama Locus penceresinde çalışır; internet bağlantısı yeterlidir. Daha geniş bir ekran istersen her panelde iki düğme var: biri Nitorel uygulamasında, diğeri varsayılan tarayıcında devam eder. Çalışma alanları, Nitorel kuruluysa bölümleri orada açar; kurulu değilse Nitorel Surf, o da yoksa varsayılan tarayıcın kullanılır."
           }
         },
         {
@@ -516,10 +516,10 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
 
 <section class="sec" id="kurulum"><div class="shell inst">
   <div><h2>Üç adımda masaüstünde.</h2><p class="lead">Arch Linux ve Omarchy 4.5 veya üstü için. Paketi ve imza dosyasını GitHub'dan indir, sonra adımları izle.</p>
-    <div class="cta"><a class="btn main custom-release-link" href="https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.4-1" target="_blank" rel="noopener">İmzalı paketi indir</a><a class="btn ghost" href="https://github.com/ahmetcanal/nitorel-locus" target="_blank" rel="noopener">Kaynak kodu</a></div>
-    <p class="ver"><b>v0.6.4-1</b>, ücretsiz ve açık kaynak. İndirme 97 MB; çoğu 4K sahneler.</p></div>
+    <div class="cta"><a class="btn main custom-release-link" href="https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.5-1" target="_blank" rel="noopener">İmzalı paketi indir</a><a class="btn ghost" href="https://github.com/ahmetcanal/nitorel-locus" target="_blank" rel="noopener">Kaynak kodu</a></div>
+    <p class="ver"><b>v0.6.5-1</b>, ücretsiz ve açık kaynak. İndirme 97 MB; çoğu 4K sahneler.</p></div>
   <div><ol class="cmdl">
-    <li><h3>Paketi kur</h3><p>İndirdiğin klasörde çalıştır.</p><div class="cp"><code tabindex="0">sudo pacman -U nitorel-locus-0.6.4-1-any.pkg.tar.zst</code><button type="button" data-copy>Kopyala</button></div></li>
+    <li><h3>Paketi kur</h3><p>İndirdiğin klasörde çalıştır.</p><div class="cp"><code tabindex="0">sudo pacman -U nitorel-locus-0.6.5-1-any.pkg.tar.zst</code><button type="button" data-copy>Kopyala</button></div></li>
     <li><h3>Eklentiyi etkinleştir</h3><p>Sonra <kbd>Super</kbd> + <kbd>N</kbd> ile aç.</p><div class="cp"><code tabindex="0">locus-setup install && omarchy-restart-shell</code><button type="button" data-copy>Kopyala</button></div></li>
     <li><h3>İstersen Nitorel'i bağla</h3><p>Panelleri kullanmak için bir kez giriş yaparsın. Yerel özellikler için gerekmez.</p><div class="cp"><code tabindex="0">locus-auth login && systemctl --user enable --now locus-auth.timer</code><button type="button" data-copy>Kopyala</button></div></li>
   </ol>
@@ -530,7 +530,7 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
 <details class="faq-item"><summary>Hangi sistemler ve masaüstü ortamları destekleniyor?</summary><p>Nitorel Locus doğrudan Arch Linux, Omarchy ve Hyprland (Wayland) için Quickshell eklentisi, Python köprüleri ve systemd kullanıcı servisiyle tasarlanmıştır. Çalışma zamanı bağımlılıkları bash, python, quickshell, libsecret, jq, hyprland, glib2 ve xdg-utils paketleridir.</p></details>
 <details class="faq-item"><summary>Canlı sahneler pili veya performansı etkiler mi?</summary><p>Pildeyken veya Hyprland animasyonları kapalıyken Omarchy döngüyü durdurur ve aynı sahnenin sabit 4K görselini gösterir. Living motion ayarını kapatarak her zaman sabit görsel de kullanabilirsin. Döngüler için Omarchy’nin hareketli duvar kâğıdı desteği gerekir; olmayan sürümlerde sabit görsel kalır.</p></details>
 <details class="faq-item"><summary>Dump, Marks, Habit, Day ve Bilgi Araması nasıl çalışır?</summary><p>Super+N ile açılan paneller, izole Python köprüsü (locus-mcp) üzerinden Nitorel MCP protokolüyle haberleşir. Yeni kayıt ekler; açık notlarını, bağlantılarını ve bugünün günlüğünü listeler. Arama sonuçları da olduğu yerde açılır. Her yazma işlemi benzersiz operation_id taşır; ağ veya oturum kesintisinde taslağın korunur ve tekrar denerken yinelenen kayıt oluşmaz.</p></details>
-<details class="faq-item"><summary>Nitorel uygulamasının kurulu veya açık olması gerekir mi?</summary><p>Hayır. Bir kez giriş yaptıktan sonra Dump, Marks, Habit, Day ve arama Locus penceresinde çalışır; internet bağlantısı yeterlidir. Daha geniş bir ekran istersen her panelde iki düğme var: biri Nitorel uygulamasında, diğeri varsayılan tarayıcında devam eder. Çalışma alanları, Nitorel kuruluysa bölümleri orada açar; kurulu değilse Nitorel Surf kullanılır.</p></details>
+<details class="faq-item"><summary>Nitorel uygulamasının kurulu veya açık olması gerekir mi?</summary><p>Hayır. Bir kez giriş yaptıktan sonra Dump, Marks, Habit, Day ve arama Locus penceresinde çalışır; internet bağlantısı yeterlidir. Daha geniş bir ekran istersen her panelde iki düğme var: biri Nitorel uygulamasında, diğeri varsayılan tarayıcında devam eder. Çalışma alanları, Nitorel kuruluysa bölümleri orada açar; kurulu değilse Nitorel Surf, o da yoksa varsayılan tarayıcın kullanılır.</p></details>
 <details class="faq-item"><summary>Oturum belirteçlerim ve verilerim nasıl korunuyor?</summary><p>OAuth 2.0 PKCE erişim ve yenileme belirteçleri sistem anahtarlığında (libsecret) saklanır ve QML arayüzüne hiçbir zaman açık edilmez. Tüm istekler stdin üzerinden izole bridge/locus-auth ve bridge/locus-mcp betikleriyle yürütülür; 0.2.0 ile oturum yaşam döngüsü ve hesap yalıtımı güçlendirildi; yeni bir ara sunucu veya üçüncü taraf telemetri yoktur.</p></details>
 <details class="faq-item"><summary>Kurulum mevcut Omarchy eklentilerime zarar verir mi?</summary><p>Hayır. locus-setup install komutu yalnız yönetilen sembolik bağlantıyı oluşturur; hedef konumda senin elle kurduğun bir eklenti varsa üzerine yazmaz ve uyarır. İstediğinde locus-setup uninstall ile bağlantıyı temizce kaldırabilirsin.</p></details>
 <details class="faq-item"><summary>Temayı ve Island düzenini tüm masaüstüne uygulamak zorunda mıyım?</summary><p>Hayır. Görünümü yalnız Locus için kullanabilir veya masaüstü temasını açıkça Omarchy’ye uygulayabilirsin. Üç parçalı Island isteğe bağlıdır ve uyumlu Omarchy v4 alt çubuğu gerektirir. Önceki tema ve çubuğa dönme seçenekleri bulunur. Uygulamaların tema desteği değişebilir.</p></details></div></div></section>
