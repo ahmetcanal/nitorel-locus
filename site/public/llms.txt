@@ -11,6 +11,10 @@
 - Açık Kaynak Lisansı: https://locus.nitorel.com/lisans
 - Tam teknik özet: https://locus.nitorel.com/llms-full.txt
 
+## 0.6.3
+- Nitorel Island, Omarchy 4.6.3'te widget'ları yeniden gösterir; açıldıktan sonra birkaç saniyede dolar.
+- Island seçtiğin bar yüksekliğini korur, barı en az 36 piksele zorlamaz.
+
 ## 0.6.2
 - Akıllı yakalama: herhangi bir uygulamada metni seçip `Super+Alt+N` tuşlarına basınca Locus açılmadan kaydedilir. Bağlantı Marks'a, diğer metin Dump'a gider; sonuç bildirimle gösterilir.
 - Kayıt başarısız olursa metin panoda kalır. Seçim ve pano yalnız kısayola basıldığında okunur; şifre yöneticisinin gizli işaretlediği kopyalar gönderilmez.
@@ -48,4 +52,4 @@
 - İsteğe bağlı Omarchy masaüstü teması ve uyumlu v4 alt çubuğunda ayrı sol, orta, sağ Island grupları; önceki düzeni geri yükleme.
 - Yerel ayar dosyası doğrulama, yedekleme ve geri yükleme; güçlendirilmiş OAuth oturumu ve hesap yalıtımı.
 - Görünüm önizlemesi: https://locus.nitorel.com/#gorunum
-- İmzalı paket (0.6.2-1): https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.2-1
+- İmzalı paket (0.6.3-1): https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.3-1

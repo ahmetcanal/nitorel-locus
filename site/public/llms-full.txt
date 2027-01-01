@@ -22,6 +22,10 @@
   - Omarchy v4 Night Edition teması saf `colors.toml` dosyasıdır; çalıştırılabilir tema kancası içermez.
   - Hesap olmadan tema, duvar kâğıtları ve yerel başlatıcı tam çalışır.
 
+## 0.6.3
+- Nitorel Island, Omarchy 4.6.3'te widget'ları yeniden gösterir; açıldıktan sonra birkaç saniyede dolar.
+- Island seçtiğin bar yüksekliğini korur, barı en az 36 piksele zorlamaz.
+
 ## 0.6.2
 - Akıllı yakalama: herhangi bir uygulamada metni seçip `Super+Alt+N` tuşlarına basınca Locus açılmadan kaydedilir. Bağlantı Marks'a, diğer metin Dump'a gider; sonuç bildirimle gösterilir.
 - Kayıt başarısız olursa metin panoda kalır. Seçim ve pano yalnız kısayola basıldığında okunur; şifre yöneticisinin gizli işaretlediği kopyalar gönderilmez.
@@ -63,7 +67,7 @@
 - Tarayıcı görünüm önizlemesi: https://locus.nitorel.com/#gorunum
 
 ## Kurulum (Arch / Omarchy)
-İmzalı 0.6.2-1 paket ve ayrı imza dosyası: https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.2-1
+İmzalı 0.6.3-1 paket ve ayrı imza dosyası: https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.3-1
 
 1. `git clone https://github.com/ahmetcanal/nitorel-locus.git && cd nitorel-locus && makepkg -si`
 2. `locus-setup install && locus-setup status`
