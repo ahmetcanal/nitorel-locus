@@ -1,7 +1,7 @@
 # Nitorel Locus: Development State
 
 Updated: 2027-01-01
-Release: 0.6.4-1
+Release: 0.6.5-1
 
 ## Product
 
@@ -20,6 +20,7 @@ Local-first command center for Omarchy: a Quickshell UI, Python bridges and the 
 | Day and Marks as panels | 0.6.0 |
 | Smart capture (`locus-grab`) | 0.6.2 |
 | Locus Night theme and Nitorel Island for the Omarchy 4.7 bar | 0.6.4 |
+| Workspaces and apps open without Nitorel or Surf installed | 0.6.5 |
 
 ## Open
 
