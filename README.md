@@ -83,13 +83,17 @@ Local workspace navigation does not require a Nitorel account.
 Download the package and its detached signature
 from [GitHub Releases](https://github.com/ahmetcanal/nitorel-locus/releases/latest).
 
-Verify the signature using the trusted Nitorel Release key.
+Once per machine, add the Nitorel Release key. Without it pacman refuses a package that has its
+signature file beside it:
 
-Signing key fingerprint:
+    curl -fO https://locus.nitorel.com/nitorel-release.asc
+    sudo pacman-key --add nitorel-release.asc
+    sudo pacman-key --lsign-key EE580BE2D108B1D70D12A7C57F626B84181AA3E1
 
-    EE580BE2D108B1D70D12A7C57F626B84181AA3E1
+The last command trusts only the key with this fingerprint. The same file is in this repository at
+`site/public/nitorel-release.asc`.
 
-Install and activate:
+Install and activate. Pacman checks the signature when both files are in the same folder:
 
     sudo pacman -U nitorel-locus-0.6.5-1-any.pkg.tar.zst
     locus-setup install

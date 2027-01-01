@@ -77,6 +77,9 @@
 ## Kurulum (Arch / Omarchy)
 İmzalı 0.6.5-1 paket ve ayrı imza dosyası: https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.5-1
 
+İmza anahtarı: https://locus.nitorel.com/nitorel-release.asc (parmak izi EE580BE2D108B1D70D12A7C57F626B84181AA3E1). İmzalı paketten önce bir kez: `sudo pacman-key --add nitorel-release.asc && sudo pacman-key --lsign-key EE580BE2D108B1D70D12A7C57F626B84181AA3E1`
+
+Kaynaktan kurulum:
 1. `git clone https://github.com/ahmetcanal/nitorel-locus.git && cd nitorel-locus && makepkg -si`
 2. `locus-setup install && locus-setup status`
 3. İsteğe bağlı oturum: `locus-auth login && systemctl --user enable --now locus-auth.timer`

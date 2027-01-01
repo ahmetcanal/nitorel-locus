@@ -28,6 +28,8 @@ Local-first command center for Omarchy: a Quickshell UI, Python bridges and the 
   branch. On a release candidate, run `tests/test-island.py` with `NITOREL_TEST_STOCK` set to its
   `Bar.qml`, and `tests/test-theme.py`, then look at the clock, the lock screen and the islands.
 - **AUR.** The package is not published there yet. See below.
+- **Release key.** It expires on 2028-12-01. Extend it before then and replace
+  `site/public/nitorel-release.asc`, or new installs fail.
 - **Session checks from December.** There is no record that these were tried on a real desktop: an
   access token that expires by itself, a capture retried after the connection returns, and two
   accounts on one machine.

@@ -515,10 +515,11 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
 <section class="sec" id="nitorel"><div class="shell"><div class="say"><img src="media/deep-focus.webp" alt="" loading="lazy" width="1920" height="1080" /><blockquote><p>“Bir fikri kaydetmek için üç pencere değiştirmek gerekiyorsa, o fikir çoğu zaman hiç yazılmaz.”</p><footer>Ahmet Canal, Nitorel</footer><a class="btn ghost" href="https://nitorel.surf/" target="_blank" rel="noopener">Nitorel Surf'ü de gör</a></blockquote></div></div></section>
 
 <section class="sec" id="kurulum"><div class="shell inst">
-  <div><h2>Üç adımda masaüstünde.</h2><p class="lead">Arch Linux ve Omarchy 4.5 veya üstü için. Paketi ve imza dosyasını GitHub'dan indir, sonra adımları izle.</p>
+  <div><h2>Dört adımda masaüstünde.</h2><p class="lead">Arch Linux ve Omarchy 4.5 veya üstü için. Paketi ve imza dosyasını GitHub'dan indir, sonra adımları izle.</p>
     <div class="cta"><a class="btn main custom-release-link" href="https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.5-1" target="_blank" rel="noopener">İmzalı paketi indir</a><a class="btn ghost" href="https://github.com/ahmetcanal/nitorel-locus" target="_blank" rel="noopener">Kaynak kodu</a></div>
     <p class="ver"><b>v0.6.5-1</b>, ücretsiz ve açık kaynak. İndirme 97 MB; çoğu 4K sahneler.</p></div>
   <div><ol class="cmdl">
+    <li><h3>İmza anahtarını tanıt</h3><p>Yalnız ilk kurulumda gerekir; pacman paketi bu <a href="/nitorel-release.asc">anahtarla</a> doğrular.</p><div class="cp"><code tabindex="0">curl -fO https://locus.nitorel.com/nitorel-release.asc && sudo pacman-key --add nitorel-release.asc && sudo pacman-key --lsign-key EE580BE2D108B1D70D12A7C57F626B84181AA3E1</code><button type="button" data-copy>Kopyala</button></div></li>
     <li><h3>Paketi kur</h3><p>İndirdiğin klasörde çalıştır.</p><div class="cp"><code tabindex="0">sudo pacman -U nitorel-locus-0.6.5-1-any.pkg.tar.zst</code><button type="button" data-copy>Kopyala</button></div></li>
     <li><h3>Eklentiyi etkinleştir</h3><p>Sonra <kbd>Super</kbd> + <kbd>N</kbd> ile aç.</p><div class="cp"><code tabindex="0">locus-setup install && omarchy-restart-shell</code><button type="button" data-copy>Kopyala</button></div></li>
     <li><h3>İstersen Nitorel'i bağla</h3><p>Panelleri kullanmak için bir kez giriş yaparsın. Yerel özellikler için gerekmez.</p><div class="cp"><code tabindex="0">locus-auth login && systemctl --user enable --now locus-auth.timer</code><button type="button" data-copy>Kopyala</button></div></li>
