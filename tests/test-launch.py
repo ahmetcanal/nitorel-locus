@@ -49,6 +49,27 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(
             self.command(["nitorel", "xdg-open"], "marks-research", "--web"), ["xdg-open", url])
 
+    def test_default_browser_without_nitorel_or_surf(self):
+        for app in json.loads((LAUNCH.parent / "applications.json").read_text()):
+            if app["id"] == "surf":
+                continue
+            page = app["argv"][1] if len(app["argv"]) == 2 else "https://nitorel.com/profil"
+            self.assertEqual(self.command(["xdg-open"], app["id"]), ["xdg-open", page])
+
+    def test_missing_app_is_said_out_loud(self):
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "log"
+            notify = Path(folder) / "notify-send"
+            notify.write_text(f'#!/bin/sh\necho "$*" >> "{log}"\n')
+            notify.chmod(0o755)
+            for args, said in ((["surf", "--dry-run"], False), (["surf"], True)):
+                result = subprocess.run(
+                    [sys.executable, str(LAUNCH), *args], env={**os.environ, "PATH": folder},
+                    capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(log.exists(), said)
+            self.assertIn("Nitorel Surf is not installed", log.read_text())
+
     def test_catalog_offers_both_buttons_for_research(self):
         catalog = json.loads(subprocess.run(
             [sys.executable, str(LAUNCH.with_name("locus-catalog"))],
