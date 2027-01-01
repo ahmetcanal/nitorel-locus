@@ -29,6 +29,19 @@ shows the still on battery and when animations are off. Older releases show the 
 The scenes are remastered from the 2720x1530 paintings in `design/masters`. Rebuild them with
 `python3 design/render_scenes.py` (numpy, opencv-python-headless and ffmpeg).
 
+## Locus Night theme
+
+This repository is also an Omarchy theme:
+
+    omarchy theme install https://github.com/ahmetcanal/nitorel-locus
+
+With Omarchy 4.7 it is a supertheme: a clock, the date and the music that is playing stand in the
+empty sky beside Synapse, and the lock screen matches. Your bar stays as you set it up, Nitorel
+Island included. Older releases use the colors and scenes only.
+The 4.7 parts pass the theme check of Omarchy's development branch; they have not run on a release yet.
+
+The theme and the package are independent; you can use either without the other.
+
 ## Nitorel app
 
 With the [Nitorel](https://github.com/ahmetcanal/nitorel-qt) app installed, the launcher and the

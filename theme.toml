@@ -1,0 +1,59 @@
+# Locus Night, a supertheme for Omarchy 4.7.
+# Omarchy reads this file and ignores colors.toml beside it. Older releases read
+# only colors.toml, so the two palettes must stay the same.
+# There is no [bar] on purpose: the bar, Nitorel Island included, stays yours.
+
+[theme]
+name = "Locus Night"
+author = "Nitorel"
+description = "A quiet night sky for your second brain"
+mode = "dark"
+
+[colors]
+accent = "#B8A3FF"
+selection = "#302A45"
+muted = "#858D9F"
+background = "#0A0D14"
+dark_background = "#080B11"
+darker_background = "#06080D"
+lighter_background = "#171D29"
+foreground = "#F3EFE6"
+dark_foreground = "#B4B9C4"
+light_foreground = "#F7F4ED"
+bright_foreground = "#FFFFFF"
+red = "#E38B96"
+yellow = "#F2C48D"
+orange = "#DDA779"
+green = "#A3C9A8"
+cyan = "#86D0C6"
+blue = "#94B5E8"
+magenta = "#B8A3FF"
+brown = "#A98B75"
+bright_red = "#F0A9B0"
+bright_yellow = "#FFDBAA"
+bright_green = "#C0E3C4"
+bright_cyan = "#A7E9E0"
+bright_blue = "#B9D2FF"
+bright_magenta = "#D5C8FF"
+
+[hyprland]
+rounding = 12
+active_border = "accent cyan 45deg"
+inactive_border = "lighter_background"
+
+# The left third of Synapse, the first scene, is empty sky.
+[desktop]
+widgets = [
+  { id = "clock", position = "left", offset = [84, -40], size = 128, format = "HH:mm", font = "outfit-medium.ttf", color = "foreground" },
+  { id = "date", position = "left", offset = [90, 52], size = 24, font = "outfit-medium.ttf", color = "accent" },
+  { id = "playing", position = "left", offset = [90, 112], size = 17, font = "outfit-medium.ttf", color = "dark_foreground" },
+]
+
+[lock]
+blur = false
+position = "left"
+offset = [84, 128]
+widgets = [
+  { id = "clock", position = "left", offset = [84, -70], size = 148, format = "HH:mm", font = "outfit-medium.ttf", color = "foreground" },
+  { id = "date", position = "left", offset = [90, 34], size = 26, font = "outfit-medium.ttf", color = "accent" },
+]
