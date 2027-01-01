@@ -1,124 +1,59 @@
-# Nitorel Locus — Development State
+# Nitorel Locus: Development State
 
-Updated: 2026-12-17
-Branch: feat/command-center
+Updated: 2027-01-01
+Release: 0.6.4-1
 
 ## Product
 
-Local-first Linux / Omarchy command center.
-Quickshell UI + Python bridges + Nitorel MCP.
+Local-first command center for Omarchy: a Quickshell UI, Python bridges and the Nitorel MCP server.
 
-## Phase 01 — OAuth + MCP Foundation
+## Done
 
-Status: PASS
+| Area | Since |
+|---|---|
+| OAuth, system keyring and MCP foundation | 0.1.0 |
+| Application and workspace registry | 0.1.0 |
+| Dump capture, Marks quick save, Habit, Day and search | 0.1.0 |
+| Signed Arch package | 0.1.0 |
+| Living scenes | 0.3.0 |
+| Records inside Locus, workspaces in the Nitorel app | 0.5.0 |
+| Day and Marks as panels | 0.6.0 |
+| Smart capture (`locus-grab`) | 0.6.2 |
+| Locus Night theme and Nitorel Island for the Omarchy 4.7 bar | 0.6.4 |
 
-- OAuth PKCE and system keyring.
-- Shared token refresh and session lock.
-- Production MCP 0.4.0.
-- Protocol 2025-06-18.
-- 124 tools observed.
-- Dump read access verified.
-- Explicit Nitorel-Locus User-Agent.
+## Open
 
-## Phase 02 — Dump Quick Capture
+- **Omarchy 4.7.** The theme and the bar support were only checked against Omarchy's development
+  branch. On a release candidate, run `tests/test-island.py` with `NITOREL_TEST_STOCK` set to its
+  `Bar.qml`, and `tests/test-theme.py`, then look at the clock, the lock screen and the islands.
+- **AUR.** The package is not published there yet. See below.
+- **Session checks from December.** There is no record that these were tried on a real desktop: an
+  access token that expires by itself, a capture retried after the connection returns, and two
+  accounts on one machine.
 
-Status: FINAL QA
+## Next feature
 
-Implemented:
-- bridge/locus-mcp
-- CapturePanel integration
-- Ctrl+Enter submission
-- In-flight submission lock
-- Stable operation ID
-- Retry with identical payload
-- Success response verification
-- stdin transport for note content
+An offline queue for smart capture. Today a failed save leaves the text on the clipboard.
 
-Verified:
-- Production write
-- Duplicate prevention
-- Same record returned on retry
-- Workspace transitions
-- Palette and contrast
-- CapturePanel syntax
-- Git diff check
+## Decisions
 
-Pending:
-- UI failure recovery
-- Retry through CapturePanel
-- Exact saved content verification
-- Final commit and push
+- One OAuth session. Tokens never reach QML.
+- MCP is the integration boundary: no new backend.
+- A retry never writes twice.
+- Surf keeps its single-instance architecture.
+- Plugin backups stay outside the scanned plugin directory.
 
-Known warnings:
-- Menu.qml standalone lint import resolution
-- Omarchy plugin path outside config folder
+## Tests
 
-## Architecture Decisions
+GitHub Actions runs the Python tests, both package builds and the site test. These need an Omarchy
+desktop and stay manual: `tests/test-omarchy-plugin.sh` (QML lint) and `tests/test-spaces.sh`.
 
-- Single OAuth session.
-- Tokens never exposed to QML.
-- No new backend or external dependency.
-- MCP is the integration boundary.
-- No framework migration.
-- No duplicate writes on retry.
+## Publishing to the AUR
 
-## Roadmap
+After a release is tagged, on Arch and from the release commit:
 
-01. OAuth + MCP Foundation — PASS
-02. Dump Quick Capture — FINAL QA
-03. Unified Application & Workspace Registry — NEXT
-04. Marks Quick Save
-05. Habit + Day Integration
-06. Unified Knowledge Search
-07. Packaging & Distribution
+    scripts/aur-pkgbuild
+    cd dist/aur && makepkg -si
 
-## Resume Protocol
-
-Read this file first.
-Inspect git status and current branch.
-Verify deployed plugin against repository.
-Continue the first unfinished phase.
-Do not repeat completed implementation.
-
-## 2026-12-17 — Phase 02 checkpoint
-
-- OAuth account binding: PASS
-- Controlled refresh token rotation: PASS
-- Quick Capture: PASS
-- Mobile synchronization: PASS
-- Offline draft retention: PASS
-- Keyboard shortcut: PASS
-- Duplicate plugin isolation: PASS
-- Python compilation and QML lint: PASS
-
-Open verification:
-- Natural access token expiry and refresh
-- Offline-to-online capture retry
-- Cross-account runtime isolation
-- Historical refresh token loss root cause
-
-Phase 03: Applications & Workspaces Single Source of Truth.
-Plugin backups must remain outside the scanned plugin directory.
-
-## Phase 03 — Registry integration checkpoint
-
-Status: PARTIAL PASS
-
-Verified:
-- Central application and workspace registry.
-- Five launcher applications and six workspaces.
-- Obsidian dependency removed.
-- Nitorel native executable corrected to nitorel-web.
-- All six application commands resolve.
-- Create native launch verified.
-- Marks Folio deep link verified.
-
-Open:
-- Surf multi-window architecture.
-- Workspace window isolation and reuse.
-- Personal daily editor runtime verification.
-
-Decision:
-Keep Surf single-instance architecture unchanged.
-Implement multi-window support as a separate development track.
-Continue Locus Phase 04.
+If the package works, copy `PKGBUILD` and `.SRCINFO` to the AUR repository and push. Leave the
+source archive out.

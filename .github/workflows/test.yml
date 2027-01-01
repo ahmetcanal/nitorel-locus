@@ -1,0 +1,68 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    # Locus runs on Arch, so it is tested with the Python that Arch ships.
+    container: archlinux:latest
+    timeout-minutes: 10
+    steps:
+      - run: pacman -Syu --noconfirm --needed git jq python
+      - uses: actions/checkout@v5
+      - name: Run every Python test
+        run: |
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          failed=0
+          for test in tests/test-*.py; do
+              echo "::group::$test"
+              python3 -B -W error::ResourceWarning "$test" || { failed=1; echo "::error::$test failed"; }
+              echo "::endgroup::"
+          done
+          exit "$failed"
+
+  package:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    timeout-minutes: 15
+    steps:
+      - run: pacman -Syu --noconfirm --needed base-devel git jq
+      - uses: actions/checkout@v5
+      - name: Hand the checkout to a user, because makepkg refuses root
+        run: |
+          useradd -m build
+          chown -R build: .
+          git config --system --add safe.directory "$PWD"
+      - name: Check that .SRCINFO matches PKGBUILD
+        run: runuser -u build -- makepkg --printsrcinfo | diff -u .SRCINFO -
+      - name: Build the package from the checkout
+        run: runuser -u build -- makepkg --nodeps --noconfirm
+      - name: Build the AUR package from a source archive
+        run: |
+          version="$(. ./PKGBUILD && echo "$pkgver-$pkgrel")"
+          runuser -u build -- git archive --prefix="nitorel-locus-$version/" -o /tmp/source.tar.gz HEAD
+          runuser -u build -- scripts/aur-pkgbuild /tmp/source.tar.gz
+          cd dist/aur
+          runuser -u build -- makepkg --nodeps --noconfirm
+      - name: Check that both packages hold the same files
+        run: |
+          list() { bsdtar -tf "$1"/nitorel-locus-*.pkg.tar.zst | grep -v '^\.' | sort; }
+          diff -u <(list .) <(list dist/aur)
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: node --test site/tests/landing.test.mjs
