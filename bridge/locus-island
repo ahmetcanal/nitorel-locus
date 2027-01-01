@@ -26,6 +26,14 @@ def once(s, old, new):
         raise ValueError("Unsupported Omarchy bar revision: " + repr(old[:90]))
     return s.replace(old, new, 1)
 
+def either(s, *revisions):
+    # Omarchy 4.6 and 4.7 word some lines differently. Exactly one wording
+    # must be there, so an unknown revision is still refused.
+    found = [(old, new) for old, new in revisions if old in s]
+    if len(found) != 1:
+        raise ValueError("Unsupported Omarchy bar revision: " + repr(revisions[0][0][:90]))
+    return once(s, *found[0])
+
 def transform(s):
     # Adapt only the locally installed stock engine. Keep the original three
     # module groups, click routing, widgets, and panel selection.
@@ -49,12 +57,22 @@ def transform(s):
       Region { item: barWindow.locusIsland && islandLoader.item && islandLoader.item.locusCenterPlate ? islandLoader.item.locusCenterPlate : null }
       Region { item: barWindow.locusIsland && islandLoader.item && islandLoader.item.locusRightPlate ? islandLoader.item.locusRightPlate : null }
     }''')
-    block = once(block,
-        '''        color: root.transparent ? "transparent" : (root.glassy ? root.glassBackground : root.background)
-''',
-        '''        color: barWindow.locusIsland ? "transparent" :
+    # The 4.7 strip also draws the theme's bar border and texture while it is
+    # solid. Behind the islands they would run along the whole screen edge.
+    fill = '''        anchors.fill: parent
+        color: root.transparent ? "transparent" : (root.glassy ? root.glassBackground : root.background)
+'''
+    clear = '''        anchors.fill: parent
+        color: barWindow.locusIsland ? "transparent" :
           (root.transparent ? "transparent" : (root.glassy ? root.glassBackground : root.background))
-''')
+'''
+    solid = '''      BorderSurface {
+        readonly property bool solid: %s!root.transparent && !root.glassy
+
+'''
+    block = either(block,
+        ('      Rectangle {\n' + fill, '      Rectangle {\n' + clear),
+        (solid % '' + fill, solid % '!barWindow.locusIsland && ' + clear))
     block = once(block, 'visible: opacity > 0 && (root.transparent || root.glassy)',
         'visible: !barWindow.locusIsland && opacity > 0 && (root.transparent || root.glassy)')
     block = once(block, '''      Loader {
@@ -74,11 +92,11 @@ def transform(s):
 
         Rectangle {
           id: locusLeft
-          visible: barWindow.locusIsland && islandLeft.width > 0
+          visible: barWindow.locusIsland && leftModules.width > 0
           anchors.left: parent.left
           anchors.leftMargin: 8
           anchors.verticalCenter: parent.verticalCenter
-          width: visible ? islandLeft.width + 24 : 0
+          width: visible ? leftModules.width + 24 : 0
           height: visible ? parent.height : 0
           radius: height / 2
           color: Qt.rgba(root.background.r, root.background.g, root.background.b, 0.97)
@@ -115,17 +133,15 @@ def transform(s):
         CenterModules {
           id: islandCenter
           anchors.fill: parent''')
-    block = once(block, '''        LeftModules {
-          window: barWindow
+    left = '''          window: barWindow
           pool: horizontalPool
           anchors.left: parent.left
-          anchors.leftMargin: Style.space(8)''',
-        '''        LeftModules {
-          id: islandLeft
-          window: barWindow
-          pool: horizontalPool
-          anchors.left: parent.left
-          anchors.leftMargin: barWindow.locusIsland ? 20 : Style.space(8)''')
+          anchors.leftMargin: '''
+    named = '        LeftModules {\n          id: leftModules\n' + left
+    island_left = named + 'barWindow.locusIsland ? 20 : Style.space(8)'
+    block = either(block,
+        ('        LeftModules {\n' + left + 'Style.space(8)', island_left),
+        (named + 'Style.space(8)', island_left))
     block = once(block, '''          anchors.rightMargin: Style.space(8)
           anchors.verticalCenter: parent.verticalCenter''',
         '''          anchors.rightMargin: barWindow.locusIsland ? 20 : Style.space(8)
@@ -148,8 +164,11 @@ def transform(s):
     }
   }
 ''')
-    s = once(s, 'visible: root.requestedTransparent && !root.barHidden',
-        'visible: root.position !== "bottom" && root.requestedTransparent && !root.barHidden')
+    s = either(s,
+        ('visible: root.requestedTransparent && !root.barHidden',
+         'visible: root.position !== "bottom" && root.requestedTransparent && !root.barHidden'),
+        ('visible: !reanchoring && root.requestedTransparent && !root.barHidden',
+         'visible: !reanchoring && root.position !== "bottom" && root.requestedTransparent && !root.barHidden'))
     s = once(s, '''    id: centerRoot
 
     property var window: null''',
