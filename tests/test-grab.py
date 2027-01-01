@@ -92,6 +92,21 @@ class GrabTests(unittest.TestCase):
                 command, payload = self.lines("saves")[-1]
                 self.assertEqual((command, payload["text"]), ("capture", text))
 
+    def test_invisible_characters_do_not_hide_a_link(self):
+        # Selected in a chat, a link brings the object mark of the copy button beside it.
+        for text in ("https://example.com/locus-test\n\ufffc\n", "\u200b https://a.com/b\ufeff \u2060"):
+            with self.subTest(ascii(text)):
+                self.put("primary", text)
+                self.assertEqual(self.grab(), 0)
+                command, payload = self.lines("saves")[-1]
+                self.assertEqual(command, "save-mark")
+                self.assertRegex(payload["url"], r"^https://[a-z./-]+$")
+        self.put("primary", "a \ufffcb 👩\u200d💻")
+        self.assertEqual(self.grab(), 0)
+        self.assertEqual(self.lines("saves")[-1][1]["text"], "a b 👩\u200d💻")
+        self.put("primary", "\ufffc\n")
+        self.assertEqual(self.grab(), 1)
+
     def test_selection_wins_over_clipboard(self):
         self.put("clipboard", "copied")
         self.assertEqual(self.grab(), 0)

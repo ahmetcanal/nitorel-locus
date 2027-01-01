@@ -190,8 +190,10 @@ ColumnLayout {
                             anchors.fill: parent
                             anchors.margins: 4
                             radius: recent.theme.radiusSmall
+                            // Fades from its own color: "transparent" is black and flashes gray.
                             color: row.expanded ? recent.theme.selection
-                                : hover.containsMouse ? recent.theme.hover : "transparent"
+                                : hover.containsMouse ? recent.theme.hover
+                                : Qt.alpha(recent.theme.hover, 0)
                             Behavior on color { ColorAnimation { duration: 110 } }
                         }
                         Rectangle {

@@ -61,7 +61,8 @@ Button {
         radius: control.glass ? control.theme.radiusSmall : 8
         color: control.glass
             ? control.hovered ? control.theme.heroGlassHover : control.theme.heroGlass
-            : control.hovered ? control.theme.selection : "transparent"
+            : control.hovered ? control.theme.selection
+            : Qt.alpha(control.theme.selection, 0)
         border.width: control.visualFocus ? 2 : control.glass ? 1 : 0
         border.color: control.visualFocus ? control.theme.accent : control.theme.heroLine
         Behavior on color { ColorAnimation { duration: 110 } }
