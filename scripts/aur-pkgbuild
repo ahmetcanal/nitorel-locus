@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Turn the PKGBUILD of a tagged release into the one for the AUR, in dist/aur.
+#
+#   scripts/aur-pkgbuild            download the release's source archive
+#   scripts/aur-pkgbuild <archive>  use this copy of it
+#
+# The PKGBUILD in the repository packages the checkout it stands in. The AUR needs
+# the same package built from the source archive of the tag.
+set -euo pipefail
+
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+out="$root/dist/aur"
+
+# shellcheck source=/dev/null
+read -r name version url < <(
+    source "$root/PKGBUILD"
+    # shellcheck disable=SC2154
+    echo "$pkgname $pkgver-$pkgrel $url"
+)
+archive="$name-$version.tar.gz"
+
+rm -rf -- "$out"
+mkdir -p "$out"
+
+if [[ -n "${1:-}" ]]; then
+    cp -- "$1" "$out/$archive"
+else
+    curl -fL --retry 3 -o "$out/$archive" "$url/archive/refs/tags/v$version.tar.gz"
+fi
+
+# Everything must come from the unpacked archive, or the package would be empty.
+bsdtar -tf "$out/$archive" "$name-$version/PKGBUILD" >/dev/null
+sum="$(sha256sum "$out/$archive" | cut -d ' ' -f 1)"
+
+# The literal text of both lines, not their values.
+# shellcheck disable=SC2016
+here='local root="$startdir"' there="local root=\"\$srcdir/$name-$version\""
+# shellcheck disable=SC2016
+source_url='$url/archive/refs/tags/v'"$version.tar.gz"
+pkgbuild="$(< "$root/PKGBUILD")"
+
+if [[ "$pkgbuild" != *"$here"* || "$pkgbuild" != *$'\npackage() {'* ]]; then
+    echo "PKGBUILD has changed; update this script to match." >&2
+    exit 1
+fi
+
+pkgbuild="${pkgbuild/"$here"/"$there"}"
+printf '# Maintainer: Ahmet Canal\n\n%s\nsource=("%s::%s")\nsha256sums=(%s)\n\n%s\n' \
+    "${pkgbuild%%$'\n\n'package()*}" "$archive" "$source_url" "'$sum'" \
+    "package()${pkgbuild#*$'\n'package()}" > "$out/PKGBUILD"
+
+if command -v makepkg >/dev/null && (( EUID )); then
+    (cd "$out" && makepkg --printsrcinfo > .SRCINFO)
+    echo "Ready in $out: PKGBUILD and .SRCINFO"
+else
+    echo "Ready in $out: PKGBUILD. Run makepkg --printsrcinfo > .SRCINFO there on Arch."
+fi

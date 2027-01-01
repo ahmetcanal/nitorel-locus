@@ -1,5 +1,5 @@
 -- Nitorel Locus — Global shortcuts
--- SPDX-License-Identifier: GPL-3.0-or-later
+-- SPDX-License-Identifier: MIT
 
 o.bind(
     "SUPER + N",
