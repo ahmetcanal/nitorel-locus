@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Save the selected text without opening Locus: a link to Marks, the rest to Dump.
+
+Reads the selection (or else the clipboard) only when it is run.
+"""
+
+import fcntl
+import hashlib
+import html
+import json
+import os
+import runpy
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+from urllib.parse import urlsplit
+
+HERE = Path(__file__).resolve().parent
+ICONS = HERE.parent / "shell/com.nitorel.locus/assets"
+NOTE_LIMIT = 2000
+# A second press within this time is the same save, not a new one.
+REPEAT_SECONDS = 10
+
+KEPT = " It is on the clipboard."
+FAILURES = {
+    "offline": "No connection.",
+    "busy": "The session is busy. Try again.",
+    "reauth_required": "Sign in again in Locus.",
+    "account_mismatch": "Sign in again in Locus.",
+    "logout_pending": "Sign in again in Locus.",
+}
+
+
+class Refused(Exception):
+    """Nothing was saved, for a reason the user can act on."""
+
+
+def notify(title, body, icon="locus"):
+    subprocess.run(
+        ["notify-send", "-a", "Nitorel Locus", "-i", str(ICONS / f"{icon}.svg"),
+         "--", title, html.escape(body, quote=False)],
+        check=False, timeout=5
+    )
+
+
+def paste(*options):
+    result = subprocess.run(
+        ["wl-paste", *options], capture_output=True, timeout=3)
+    return result.stdout.decode("utf-8", "replace") if result.returncode == 0 else ""
+
+
+def grab():
+    """The selected text, or else the copied text."""
+    for source in (["--primary"], []):
+        types = paste(*source, "--list-types").splitlines()
+        # Password managers mark what they copy.
+        if "x-kde-passwordManagerHint" in types:
+            if source:
+                continue
+            raise Refused("A copied password is not sent.")
+        text = paste(*source, "--no-newline", "--type", "text").strip() if types else ""
+        if text:
+            return text
+    raise Refused("Select some text or a link first.")
+
+
+def is_link(text):
+    if len(text) > 2048 or any(c.isspace() or ord(c) < 32 for c in text):
+        return False
+    try:
+        url = urlsplit(text)
+        return (url.scheme in ("http", "https") and bool(url.hostname)
+                and url.username is None and url.password is None)
+    except ValueError:
+        return False
+
+
+def account():
+    session = runpy.run_path(str(HERE / "locus-auth"))["load"]()
+    subject = (session or {}).get("sub")
+    if not subject:
+        raise Refused("Sign in first: open Locus.")
+    return subject
+
+
+def save(command, payload):
+    result = subprocess.run(
+        [sys.executable, str(HERE / "locus-mcp"), command],
+        input=json.dumps(payload), capture_output=True, text=True, timeout=120)
+    try:
+        reply = json.loads(result.stdout)
+    except ValueError:
+        reply = {}
+    if result.returncode == 0 and reply.get("state") == "saved":
+        return
+    if reply.get("code") == "plan_limit":
+        raise Refused("Your plan's limit is reached.")
+    raise Refused(FAILURES.get(reply.get("state"), "The save was not confirmed. Try again."))
+
+
+def save_once(command, subject, content):
+    """Save under one operation ID per text, so retries never make a duplicate."""
+    digest = hashlib.sha256(json.dumps([command, subject, content]).encode()).hexdigest()
+    path = os.path.join(os.environ["XDG_RUNTIME_DIR"], "nitorel-locus-grab.json")
+    fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+
+    with os.fdopen(fd, "r+") as state:
+        fcntl.flock(state, fcntl.LOCK_EX)
+        try:
+            last = json.load(state)
+        except ValueError:
+            last = {}
+
+        def remember(operation, saved_at):
+            state.seek(0)
+            state.truncate()
+            json.dump({"digest": digest, "operation": operation, "saved_at": saved_at}, state)
+            state.flush()
+
+        same = last.get("digest") == digest
+        if same and last["saved_at"] and 0 <= time.time() - last["saved_at"] < REPEAT_SECONDS:
+            return
+        operation = last["operation"] if same and not last["saved_at"] \
+            else "locus-grab-" + uuid.uuid4().hex
+
+        remember(operation, 0)
+        save(command, {**content, "subject": subject, "operation_id": operation})
+        remember(operation, time.time())
+
+
+def main():
+    text = ""
+    try:
+        text = grab()
+        if is_link(text):
+            app, command, content = "marks", "save-mark", {"url": text}
+        elif len(text) > NOTE_LIMIT:
+            raise Refused(f"Too long for a note: {len(text)} of {NOTE_LIMIT} characters.")
+        else:
+            app, command, content = "dump", "capture", {"text": text}
+        save_once(command, account(), content)
+    except Exception as error:
+        # A shortcut has no window: every failure has to be said out loud.
+        reason = str(error) if isinstance(error, Refused) else "Something went wrong. Try again."
+        if text:
+            try:
+                # wl-copy stays behind to serve the clipboard, so it must not hold our pipes.
+                subprocess.run(["wl-copy"], input=text.encode(), check=True, timeout=5,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                reason += KEPT
+            except (OSError, subprocess.SubprocessError):
+                pass
+        notify("Not saved", reason)
+        return 1
+
+    preview = " ".join(text.split())
+    notify(f"Saved to {app.capitalize()}",
+           preview if len(preview) <= 90 else preview[:89] + "…", app)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
