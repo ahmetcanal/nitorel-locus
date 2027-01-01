@@ -26,6 +26,7 @@ import sitemapXml from '../public/sitemap.xml'
 import llmsTxt from '../public/llms.txt'
 import llmsFullTxt from '../public/llms-full.txt'
 import securityTxt from '../public/security.txt'
+import releaseKey from '../public/nitorel-release.asc'
 import manifestJson from '../public/manifest.webmanifest'
 import versionJson from '../public/version.json'
 import synapseLoop from '../public/media/synapse.mp4'
@@ -95,6 +96,7 @@ const files = {
   '/llms-full.txt': [llmsFullTxt, TEXT_TYPE, HOUR],
   '/.well-known/security.txt': [securityTxt, TEXT_TYPE, HOUR],
   '/security.txt': [securityTxt, TEXT_TYPE, HOUR],
+  '/nitorel-release.asc': [releaseKey, TEXT_TYPE, HOUR],
   '/version.json': [versionJson, 'application/json; charset=utf-8', PAGE]
 }
 

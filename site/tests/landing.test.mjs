@@ -152,6 +152,17 @@ test('0.2.0 appearance preview, interactive controls, asset routing and release 
   assert.ok(parseFloat(styles['--demo-radius']) < 10)
 })
 
+test('the release key is served and every install guide names it', () => {
+  const fingerprint = 'EE580BE2D108B1D70D12A7C57F626B84181AA3E1'
+  assert.match(read('nitorel-release.asc'), /^-----BEGIN PGP PUBLIC KEY BLOCK-----\n/)
+  assert.match(workerSrc, /'\/nitorel-release\.asc': \[releaseKey, TEXT_TYPE/)
+  const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8')
+  for (const guide of [html, read('llms-full.txt'), readme]) {
+    assert.ok(guide.includes('https://locus.nitorel.com/nitorel-release.asc'))
+    assert.ok(guide.includes('--lsign-key ' + fingerprint))
+  }
+})
+
 test('scenes match the app and media supports byte ranges', async () => {
   const scenes = JSON.parse(readFileSync(new URL('../../bridge/scenes.json', import.meta.url), 'utf8'))
   for (const { id, name, accent } of scenes) {
