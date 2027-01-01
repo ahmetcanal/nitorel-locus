@@ -19,8 +19,12 @@
 - **Güvenlik ve Gizlilik**:
   - OAuth 2.0 PKCE belirteçleri `libsecret` sistem anahtarlığında saklanır ve QML katmanına asla açık edilmez.
   - Tüm ağ çağrıları izole Python köprüleri (`bridge/locus-auth`, `bridge/locus-mcp`) üzerinden `stdin` JSON ile yürütülür.
-  - Omarchy v4 Night Edition teması saf `colors.toml` dosyasıdır; çalıştırılabilir tema kancası içermez.
+  - Locus Night teması saf veri dosyalarından oluşur (`colors.toml` ve `theme.toml`); çalıştırılabilir tema kancası içermez.
   - Hesap olmadan tema, duvar kâğıtları ve yerel başlatıcı tam çalışır.
+
+## 0.6.4
+- Locus Night, Omarchy 4.7 için süper temaya dönüştü: Synapse'in yanında saat, tarih ve çalan müzik, uyumlu kilit ekranı ve pencere kenarlıkları. Kurulum: `omarchy theme install https://github.com/ahmetcanal/nitorel-locus`. Daha eski sürümler yalnız renkleri ve sahneleri kullanır.
+- Nitorel Island, Omarchy 4.7'nin geliştirme sürümündeki barı da tanır. Yayınlanmış bir 4.7 sürümünde henüz denenmedi.
 
 ## 0.6.3
 - Nitorel Island, Omarchy 4.6.3'te widget'ları yeniden gösterir; açıldıktan sonra birkaç saniyede dolar.
@@ -67,7 +71,7 @@
 - Tarayıcı görünüm önizlemesi: https://locus.nitorel.com/#gorunum
 
 ## Kurulum (Arch / Omarchy)
-İmzalı 0.6.3-1 paket ve ayrı imza dosyası: https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.3-1
+İmzalı 0.6.4-1 paket ve ayrı imza dosyası: https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.4-1
 
 1. `git clone https://github.com/ahmetcanal/nitorel-locus.git && cd nitorel-locus && makepkg -si`
 2. `locus-setup install && locus-setup status`

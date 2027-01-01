@@ -83,7 +83,7 @@
       "applicationCategory": "ProductivityApplication",
       "applicationSubCategory": "Personal Knowledge Management Command Center",
       "operatingSystem": "Arch Linux, Omarchy, Hyprland (Wayland)",
-      "softwareVersion": "0.6.3-1",
+      "softwareVersion": "0.6.4-1",
       "inLanguage": "tr-TR",
       "isAccessibleForFree": true,
       "license": "https://locus.nitorel.com/lisans",
@@ -113,7 +113,7 @@
         "Çalışma alanlarında Nitorel uygulamasıyla entegrasyon: pencere bulunduğun alana gelir, ilgili bölüm açılır",
         "Habit günlük takip paneli ve Day ruh hali destekli hızlı günlük girişi",
         "OAuth 2.0 PKCE + sistem anahtarlığı (libsecret) + systemd kullanıcı zamanlayıcısı; token QML katmanına asla sızmaz",
-        "Çalıştırılabilir kanca içermeyen saf Omarchy v4 Night Edition colors.toml teması ve 5 canlı 4K sahne",
+        "Çalıştırılabilir kanca içermeyen saf veri dosyalarından oluşan Omarchy teması Locus Night ve 5 canlı 4K sahne",
         "Sistem, açık ve koyu görünüm; özel HEX vurgu rengi, pencere boyutu, opaklık ve köşe yarıçapı",
         "İsteğe bağlı Omarchy masaüstü teması ve üç ayrı Island alt çubuk grubu, önceki düzene dönüş",
         "Yerel ayarları doğrulama, yedekleme ve geri yükleme; OAuth oturum yaşam döngüsü ve hesap yalıtımı",
@@ -516,10 +516,10 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
 
 <section class="sec" id="kurulum"><div class="shell inst">
   <div><h2>Üç adımda masaüstünde.</h2><p class="lead">Arch Linux ve Omarchy 4.5 veya üstü için. Paketi ve imza dosyasını GitHub'dan indir, sonra adımları izle.</p>
-    <div class="cta"><a class="btn main custom-release-link" href="https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.3-1" target="_blank" rel="noopener">İmzalı paketi indir</a><a class="btn ghost" href="https://github.com/ahmetcanal/nitorel-locus" target="_blank" rel="noopener">Kaynak kodu</a></div>
-    <p class="ver"><b>v0.6.3-1</b>, ücretsiz ve açık kaynak. İndirme 97 MB; çoğu 4K sahneler.</p></div>
+    <div class="cta"><a class="btn main custom-release-link" href="https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.4-1" target="_blank" rel="noopener">İmzalı paketi indir</a><a class="btn ghost" href="https://github.com/ahmetcanal/nitorel-locus" target="_blank" rel="noopener">Kaynak kodu</a></div>
+    <p class="ver"><b>v0.6.4-1</b>, ücretsiz ve açık kaynak. İndirme 97 MB; çoğu 4K sahneler.</p></div>
   <div><ol class="cmdl">
-    <li><h3>Paketi kur</h3><p>İndirdiğin klasörde çalıştır.</p><div class="cp"><code tabindex="0">sudo pacman -U nitorel-locus-0.6.3-1-any.pkg.tar.zst</code><button type="button" data-copy>Kopyala</button></div></li>
+    <li><h3>Paketi kur</h3><p>İndirdiğin klasörde çalıştır.</p><div class="cp"><code tabindex="0">sudo pacman -U nitorel-locus-0.6.4-1-any.pkg.tar.zst</code><button type="button" data-copy>Kopyala</button></div></li>
     <li><h3>Eklentiyi etkinleştir</h3><p>Sonra <kbd>Super</kbd> + <kbd>N</kbd> ile aç.</p><div class="cp"><code tabindex="0">locus-setup install && omarchy-restart-shell</code><button type="button" data-copy>Kopyala</button></div></li>
     <li><h3>İstersen Nitorel'i bağla</h3><p>Panelleri kullanmak için bir kez giriş yaparsın. Yerel özellikler için gerekmez.</p><div class="cp"><code tabindex="0">locus-auth login && systemctl --user enable --now locus-auth.timer</code><button type="button" data-copy>Kopyala</button></div></li>
   </ol>
