@@ -131,6 +131,23 @@ def transform(s):
         '''          anchors.rightMargin: barWindow.locusIsland ? 20 : Style.space(8)
           anchors.verticalCenter: parent.verticalCenter''')
     s = s[:a] + block + s[b:]
+    # When Omarchy 4.6 switches bars while it runs, the widget list it hands to
+    # a plugin bar can arrive with no components, which leaves the islands
+    # empty. A plugin rescan makes it hand the list over again.
+    s = once(s, '  onBarConfigChanged: applyBarConfig()\n',
+        '''  onBarConfigChanged: applyBarConfig()
+
+  Timer {
+    property int tries: 0
+    interval: 400
+    repeat: true
+    running: tries < 5 && root.widgetHosts.length > 0 && !root.widgetHosts.some(host => host && host.registered)
+    onTriggered: {
+      tries++
+      Util.execDetached("omarchy-shell shell rescanPlugins")
+    }
+  }
+''')
     s = once(s, 'visible: root.requestedTransparent && !root.barHidden',
         'visible: root.position !== "bottom" && root.requestedTransparent && !root.barHidden')
     s = once(s, '''    id: centerRoot
