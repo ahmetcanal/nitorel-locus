@@ -29,7 +29,8 @@ package() {
     cp -a "$root/assets/." "$target/assets/"
     cp -a "$root/backgrounds/." "$target/backgrounds/"
 
-    install -m644 "$root/colors.toml" "$target/"
+    install -m644 "$root/colors.toml" "$root/theme.toml" "$target/"
+    install -Dm644 -t "$target/fonts/" "$root"/fonts/*
     install -m644 "$root/preview.png" "$target/"
     install -m644 "$root/README.md" "$target/"
 

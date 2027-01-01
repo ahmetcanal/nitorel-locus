@@ -15,8 +15,9 @@ by the project owner.
 ## Outfit
 
 `shell/com.nitorel.locus/assets/fonts/outfit-medium.ttf` is a medium-weight
-Latin subset of Outfit, renamed "Locus Outfit".
+Latin subset of Outfit, renamed "Locus Outfit". `fonts/outfit-medium.ttf` is
+the same file, for the Omarchy theme.
 Copyright 2021 The Outfit Project Authors
 (https://github.com/Outfitio/Outfit-Fonts).
 Licensed under the SIL Open Font License, Version 1.1; the full text is in
-`shell/com.nitorel.locus/assets/fonts/OFL.txt`.
+`shell/com.nitorel.locus/assets/fonts/OFL.txt` and `fonts/OFL.txt`.
