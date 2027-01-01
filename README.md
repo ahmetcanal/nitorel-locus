@@ -42,6 +42,20 @@ The app does not have to be open. After signing in once, Locus itself captures a
 saves and lists Marks links, tracks habits, writes and lists today's Day entries, and shows search
 results in place. This needs an internet connection.
 
+## Smart capture
+
+Select text in any application and press `Super+Alt+N`. Locus saves it without opening: a link goes to
+Marks, anything else becomes a Dump note. A notification says where it went. If the save fails, the
+text is put on the clipboard so you can try again.
+
+Add the shortcut to `~/.config/hypr/bindings.lua`:
+
+    o.bind("SUPER + ALT + N", "Nitorel Locus: Smart Capture", "locus-grab")
+
+With nothing selected it saves the copied text. Locus reads the selection and the clipboard only when
+you press the shortcut, and skips copies that a password manager marks as secret. A Dump note holds up
+to 2000 characters; longer text is not sent.
+
 ## Requirements
 
 - Arch Linux

@@ -5,7 +5,7 @@ pkgdesc="Personal knowledge workspace for Omarchy"
 arch=('any')
 license=('MIT')
 url="https://github.com/chaoticbrainst-stack/nitorel-locus"
-depends=('bash' 'python' 'quickshell' 'libsecret' 'jq' 'hyprland' 'glib2' 'xdg-utils')
+depends=('bash' 'python' 'quickshell' 'libsecret' 'jq' 'hyprland' 'glib2' 'xdg-utils' 'wl-clipboard' 'libnotify')
 optdepends=('nitorel: open Dump, Habit, Marks and Day in the native app')
 options=('!strip')
 
@@ -44,7 +44,7 @@ package() {
 
 
     local cmd group
-    for cmd in locus-scene locus-island locus-desktop-theme locus-config locus-auth locus-catalog locus-launch locus-mcp locus-context locus-space; do
+    for cmd in locus-scene locus-island locus-desktop-theme locus-config locus-auth locus-catalog locus-launch locus-mcp locus-grab locus-context locus-space; do
         case "$cmd" in
             locus-context|locus-space) group=workspace ;;
             *) group=bridge ;;

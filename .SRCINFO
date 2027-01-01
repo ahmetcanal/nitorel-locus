@@ -13,6 +13,8 @@ pkgbase = nitorel-locus
 	depends = hyprland
 	depends = glib2
 	depends = xdg-utils
+	depends = wl-clipboard
+	depends = libnotify
 	optdepends = nitorel: open Dump, Habit, Marks and Day in the native app
 	options = !strip
 
