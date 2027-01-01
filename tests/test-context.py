@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -27,18 +28,22 @@ else:
 
 class ContextTests(unittest.TestCase):
 
-    def run_context(self, space, slot, clients):
+    def run_context(self, space, slot, clients, installed=("nitorel", "nitorel-surf"),
+                    starts=True):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "bin").mkdir()
             log = root / "log"
             tools = {"hyprctl": HYPRCTL}
-            for name in ("nitorel", "nitorel-surf", "notify-send"):
+            for name in (*installed, "xdg-open", "notify-send"):
                 tools[name] = f'#!/bin/sh\necho "{name} $*" >> "{log}"\n'
             for name, body in tools.items():
                 path = root / "bin" / name
                 path.write_text(body)
                 path.chmod(0o755)
+            # Only these are on the PATH, so an app on this machine is not found.
+            for name in ("bash", "python3", "jq", "awk", "seq", "sleep", "basename", "dirname"):
+                (root / "bin" / name).symlink_to(shutil.which(name))
             state = root / "omarchy/monitors"
             state.mkdir(parents=True)
             (state / "workspaces").write_text("1\tQA-1\n")
@@ -48,11 +53,11 @@ class ContextTests(unittest.TestCase):
                 capture_output=True, text=True,
                 env={**os.environ, "QA": folder, "QA_WS": str(10 + slot),
                      "XDG_STATE_HOME": folder,
-                     "PATH": f"{root / 'bin'}:{os.environ['PATH']}"},
+                     "PATH": str(root / "bin")},
             )
             # The app is started detached; wait for it to write its line.
-            for _ in range(50):
-                if any(line.startswith("nitorel")
+            for _ in range(50 if starts else 0):
+                if any(line.startswith(("nitorel", "xdg-open"))
                        for line in log.read_text().splitlines()):
                     break
                 subprocess.run(["sleep", "0.05"])
@@ -79,6 +84,15 @@ class ContextTests(unittest.TestCase):
         log = self.run_context("inbox", 5, [])
         self.assertIn("nitorel --open dump", log)
         self.assertFalse(any("window.move" in line for line in log))
+
+    def test_default_browser_without_nitorel_or_surf(self):
+        log = self.run_context("inbox", 5, [], installed=())
+        self.assertIn("hyprctl o.workspaces.focus(5)", log)
+        self.assertIn("xdg-open https://dump.nitorel.com", log)
+
+    def test_workspace_opens_without_its_app(self):
+        log = self.run_context("research", 6, [], installed=(), starts=False)
+        self.assertEqual(log, ["hyprctl o.workspaces.focus(6)"])
 
 
 if __name__ == "__main__":

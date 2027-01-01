@@ -7,6 +7,7 @@
     "argv": [
       "nitorel-web"
     ],
+    "web": "https://nitorel.com/profil",
     "native": ["nitorel"],
     "action": "launch"
   },
@@ -141,6 +142,7 @@
     "argv": [
       "nitorel-web"
     ],
+    "web": "https://nitorel.com/profil",
     "native": ["nitorel"],
     "action": "knowledge-search"
   }

@@ -13,7 +13,8 @@ APP="$(jq -er --arg id "$SPACE" '
 LAUNCH="$DIR/../bridge/locus-launch"
 
 if [[ -n "$APP" ]]; then
-    COMMAND="$("$LAUNCH" "$APP" --dry-run)"
+    # Without its app the workspace still opens.
+    COMMAND="$("$LAUNCH" "$APP" --dry-run)" || APP=""
 fi
 
 SLOT="$(jq -er --arg id "$SPACE" \

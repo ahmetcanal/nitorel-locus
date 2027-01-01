@@ -46,7 +46,8 @@ The theme and the package are independent; you can use either without the other.
 
 With the [Nitorel](https://github.com/ahmetcanal/nitorel-qt) app installed, the launcher and the
 workspaces open Dump, Habit, Marks and Day inside it (`nitorel --open <app>`). A workspace brings the
-Nitorel window along instead of opening a web page. Without the app they open in Nitorel Surf.
+Nitorel window along instead of opening a web page. Without the app they open in Nitorel Surf,
+and without Surf in your default browser.
 
 Dump, Marks, Habit and Day open as panels in Locus. Each card and panel has two buttons that continue
 in the app or on the web in the default browser (`Ctrl+Enter` and `Shift+Enter` on a selected card).

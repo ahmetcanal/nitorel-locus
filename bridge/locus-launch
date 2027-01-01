@@ -57,6 +57,11 @@ if len(argv) == 2:
     ):
         parser.error("Unauthorized route")
 
+page = argv[1] if len(argv) == 2 else app.get("web")
+
+if len(argv) == 1 and page not in (None, "https://nitorel.com/profil"):
+    parser.error("Unauthorized route")
+
 NATIVE = [["nitorel"]] + [
     ["nitorel", "--open", name]
     for name in ("today", "dump", "habit", "marks", "day", "contour")
@@ -71,15 +76,24 @@ if native is not None and native not in NATIVE:
 if native and shutil.which("nitorel") and not args.web:
     argv = native
 
-# An explicit web request goes to the default browser.
-if args.web:
-    if len(argv) != 2:
-        parser.error("No web page")
-    argv = ["xdg-open", argv[1]]
+# An explicit web request goes to the default browser, and so does a page when
+# neither Nitorel nor Surf is installed.
+if args.web and not page:
+    parser.error("No web page")
+
+if page and (args.web or not shutil.which(argv[0])):
+    argv = ["xdg-open", page]
 
 executable = shutil.which(argv[0])
 
 if not executable:
+    # The launcher starts this detached, so nobody sees the error below.
+    if not args.dry_run and shutil.which("notify-send"):
+        subprocess.run(
+            ["notify-send", "-a", "Nitorel Locus", "--", "Not opened",
+             f'{app["name"]} is not installed.'],
+            check=False, timeout=5
+        )
     parser.error("Application not installed")
 
 command = [executable, *argv[1:]]
