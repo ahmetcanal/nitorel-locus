@@ -83,7 +83,7 @@
       "applicationCategory": "ProductivityApplication",
       "applicationSubCategory": "Personal Knowledge Management Command Center",
       "operatingSystem": "Arch Linux, Omarchy, Hyprland (Wayland)",
-      "softwareVersion": "0.6.1-1",
+      "softwareVersion": "0.6.2-1",
       "inLanguage": "tr-TR",
       "isAccessibleForFree": true,
       "license": "https://locus.nitorel.com/lisans",
@@ -105,6 +105,7 @@
         "Super+N ile Wayland LayerShell üzerinde anında açılan Quickshell komuta merkezi",
         "6 anlamsal çalışma alanı (Inbox, Research, Think, Create, Review, Personal) ve canlı BarWidget",
         "Tarayıcı açmadan Dump Hızlı Yakalama (Ctrl+Enter, operation_id ile yineleme koruması)",
+        "Akıllı yakalama: Super+Alt+N ile seçili bağlantıyı Marks'a, seçili metni Dump'a Locus'u açmadan kaydetme",
         "Marks Hızlı Kayıt (URL, başlık, not ve en fazla 20 etiket)",
         "Birleşik Bilgi Araması (Dump, Marks ve Day kayıtları arasında kaynak filtreli arama, yerinde açılan sonuçlar)",
         "Açık Dump notlarını, Marks bağlantılarını ve bugünün Day yazılarını uygulamayı açmadan okuma",
@@ -451,6 +452,13 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
     </div>
     <p class="note">Tarayıcıda çalışan bir örnek. Yazdıkların hiçbir yere gönderilmez.</p>
   </div>
+</div>
+<div class="shell"><div class="two" id="akilli-yakalama">
+  <div><h3>Locus'u açmadan yakala</h3><p>Herhangi bir uygulamada metni seç ve <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>N</kbd> tuşlarına bas. Bağlantı Marks'a, diğer her şey Dump'a gider. Bildirim nereye kaydettiğini söyler.</p></div>
+  <div><h3>Kaydolmazsa kaybolmaz</h3><p>İnternet yoksa metin panoda kalır, yeniden denersin. Locus seçimi ve panoyu yalnız kısayola bastığında okur. Şifre yöneticisinin gizli işaretlediği kopyayı göndermez.</p></div>
+</div>
+<p class="note">Kısayolu açmak için bu satırı <code>~/.config/hypr/bindings.lua</code> dosyasına ekle:</p>
+<div class="cp"><code tabindex="0">o.bind("SUPER + ALT + N", "Nitorel Locus: Smart Capture", "locus-grab")</code><button type="button" data-copy>Kopyala</button></div>
 </div></section>
 
 <section class="sec" id="alanlar"><div class="shell">
@@ -500,7 +508,7 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
   </div>
   <div class="two">
     <div id="yerel"><h3>Hesap açmadan da çalışır</h3><ul class="list"><li><b>Yerel kalanlar:</b> başlatıcı, çalışma alanları, sahneler, tema ve Island.</li><li><b>Hesap isteyenler:</b> Dump, Marks, Habit, Day ve bilgi araması.</li><li><b>Hiç olmayanlar:</b> izleyici, telemetri ve çalıştırılabilir tema kancası.</li></ul></div>
-    <div id="araclar"><h3>Terminalden de yönetilir</h3><dl class="cmds"><div><dt>locus-scene</dt><dd>Sahneleri listeler, uygular ve öncekine döner.</dd></div><div><dt>locus-setup</dt><dd>Eklentiyi etkinleştirir veya kaldırır.</dd></div><div><dt>locus-auth</dt><dd>Nitorel oturumunu açar ve kapatır.</dd></div></dl></div>
+    <div id="araclar"><h3>Terminalden de yönetilir</h3><dl class="cmds"><div><dt>locus-scene</dt><dd>Sahneleri listeler, uygular ve öncekine döner.</dd></div><div><dt>locus-setup</dt><dd>Eklentiyi etkinleştirir veya kaldırır.</dd></div><div><dt>locus-grab</dt><dd>Seçili bağlantıyı Marks'a, metni Dump'a kaydeder.</dd></div><div><dt>locus-auth</dt><dd>Nitorel oturumunu açar ve kapatır.</dd></div></dl></div>
   </div>
 </div></section>
 
@@ -508,10 +516,10 @@ input[type=range]{width:100%;accent-color:var(--a);height:24px;display:block}
 
 <section class="sec" id="kurulum"><div class="shell inst">
   <div><h2>Üç adımda masaüstünde.</h2><p class="lead">Arch Linux ve Omarchy 4.5 veya üstü için. Paketi ve imza dosyasını GitHub'dan indir, sonra adımları izle.</p>
-    <div class="cta"><a class="btn main custom-release-link" href="https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.1-1" target="_blank" rel="noopener">İmzalı paketi indir</a><a class="btn ghost" href="https://github.com/ahmetcanal/nitorel-locus" target="_blank" rel="noopener">Kaynak kodu</a></div>
-    <p class="ver"><b>v0.6.1-1</b>, ücretsiz ve açık kaynak. İndirme 97 MB; çoğu 4K sahneler.</p></div>
+    <div class="cta"><a class="btn main custom-release-link" href="https://github.com/ahmetcanal/nitorel-locus/releases/tag/v0.6.2-1" target="_blank" rel="noopener">İmzalı paketi indir</a><a class="btn ghost" href="https://github.com/ahmetcanal/nitorel-locus" target="_blank" rel="noopener">Kaynak kodu</a></div>
+    <p class="ver"><b>v0.6.2-1</b>, ücretsiz ve açık kaynak. İndirme 97 MB; çoğu 4K sahneler.</p></div>
   <div><ol class="cmdl">
-    <li><h3>Paketi kur</h3><p>İndirdiğin klasörde çalıştır.</p><div class="cp"><code tabindex="0">sudo pacman -U nitorel-locus-0.6.1-1-any.pkg.tar.zst</code><button type="button" data-copy>Kopyala</button></div></li>
+    <li><h3>Paketi kur</h3><p>İndirdiğin klasörde çalıştır.</p><div class="cp"><code tabindex="0">sudo pacman -U nitorel-locus-0.6.2-1-any.pkg.tar.zst</code><button type="button" data-copy>Kopyala</button></div></li>
     <li><h3>Eklentiyi etkinleştir</h3><p>Sonra <kbd>Super</kbd> + <kbd>N</kbd> ile aç.</p><div class="cp"><code tabindex="0">locus-setup install && omarchy-restart-shell</code><button type="button" data-copy>Kopyala</button></div></li>
     <li><h3>İstersen Nitorel'i bağla</h3><p>Panelleri kullanmak için bir kez giriş yaparsın. Yerel özellikler için gerekmez.</p><div class="cp"><code tabindex="0">locus-auth login && systemctl --user enable --now locus-auth.timer</code><button type="button" data-copy>Kopyala</button></div></li>
   </ol>
