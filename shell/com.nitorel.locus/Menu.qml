@@ -665,6 +665,9 @@ Item {
                         // Height left for tiles after three titles and two gaps.
                         readonly property real room: height - 3 * 26 - 2 * 18
                         readonly property bool narrow: width < 620
+                        // Launch stays on one row: the heights below leave no room for a second.
+                        readonly property int appColumns: Math.max(2, root.entries.filter(
+                            entry => root.groupOf(entry) === "apps").length)
 
                         Column {
                             id: sections
@@ -694,7 +697,7 @@ Item {
                                         id: tiles
                                         width: parent.width
                                         columns: section.kind === "quick" ? 5
-                                            : section.kind === "apps" ? 2 : 6
+                                            : section.kind === "apps" ? scroll.appColumns : 6
                                         spacing: 8
                                         readonly property int tileHeight: Math.round(
                                             section.kind === "quick"
@@ -757,7 +760,9 @@ Item {
                                                     anchors.right: parent.right
                                                     anchors.leftMargin: section.kind === "apps"
                                                         ? (scroll.narrow ? 42 : 55) : scroll.narrow ? 10 : 13
-                                                    anchors.rightMargin: 5
+                                                    // Names beside the link buttons stay clear of them.
+                                                    anchors.rightMargin: section.kind === "apps" &&
+                                                        tile.modelData.links === true ? 37 : 5
                                                     anchors.bottom: section.kind === "apps" ? undefined : parent.bottom
                                                     anchors.bottomMargin: 12
                                                     anchors.verticalCenter: section.kind === "apps" ? parent.verticalCenter : undefined
@@ -770,8 +775,8 @@ Item {
                                                         font.pixelSize: scroll.narrow ? 12 : 14
                                                         font.weight: Font.DemiBold
                                                         lineHeight: 1.05
-                                                        wrapMode: section.kind === "quick" ? Text.WordWrap : Text.NoWrap
-                                                        maximumLineCount: section.kind === "quick" ? 2 : 1
+                                                        wrapMode: section.kind === "spaces" ? Text.NoWrap : Text.WordWrap
+                                                        maximumLineCount: section.kind === "spaces" ? 1 : 2
                                                         elide: Text.ElideRight
                                                     }
                                                     Text {
@@ -802,17 +807,22 @@ Item {
                                                 }
                                                 // The card opens here; these leave Locus.
                                                 Column {
+                                                    id: links
                                                     visible: tile.modelData.links === true
-                                                    anchors.top: parent.top
+                                                    // Launch tiles are short, so the pair is centered and tighter.
+                                                    readonly property bool tight: section.kind === "apps"
+                                                    y: tight ? (tile.height - height) / 2 : 7
                                                     anchors.right: parent.right
-                                                    anchors.margins: 7
-                                                    spacing: 2
+                                                    anchors.rightMargin: 7
+                                                    spacing: tight ? 0 : 2
                                                     Repeater {
                                                         model: [false, true]
                                                         delegate: LocusLinkButton {
                                                             required property bool modelData
                                                             theme: locusTheme
                                                             web: modelData
+                                                            height: links.tight
+                                                                ? Math.min(28, (tile.height - 6) / 2) : 28
                                                             appName: tile.modelData.name
                                                             onHoveredChanged: {
                                                                 if (hovered)
