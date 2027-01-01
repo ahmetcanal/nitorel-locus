@@ -131,8 +131,6 @@ def transform(s):
         '''          anchors.rightMargin: barWindow.locusIsland ? 20 : Style.space(8)
           anchors.verticalCenter: parent.verticalCenter''')
     s = s[:a] + block + s[b:]
-    s = once(s, '  readonly property int barSize: vertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal',
-        '  readonly property int barSize: vertical ? Style.bar.sizeVertical : (position === "bottom" ? Math.max(36, Style.bar.sizeHorizontal) : Style.bar.sizeHorizontal)')
     s = once(s, 'visible: root.requestedTransparent && !root.barHidden',
         'visible: root.position !== "bottom" && root.requestedTransparent && !root.barHidden')
     s = once(s, '''    id: centerRoot

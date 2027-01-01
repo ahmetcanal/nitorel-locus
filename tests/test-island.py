@@ -87,6 +87,9 @@ class IslandTests(unittest.TestCase):
         self.assertIn("locusCenterPlate",rendered)
         self.assertIn("locusRightPlate",rendered)
         self.assertIn("property real locusExtent",rendered)
+        # The islands keep the height the user chose for the bar.
+        size=lambda text:[l for l in text.splitlines() if "readonly property int barSize:" in l]
+        self.assertEqual(size(rendered),size(original))
         self.assertEqual(path.read_text(),original)
 
     def test_slider_contract(self):
