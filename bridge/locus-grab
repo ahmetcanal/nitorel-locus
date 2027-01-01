@@ -20,6 +20,9 @@ from urllib.parse import urlsplit
 HERE = Path(__file__).resolve().parent
 ICONS = HERE.parent / "shell/com.nitorel.locus/assets"
 NOTE_LIMIT = 2000
+# Left around a selection by buttons and images beside it; not seen, but enough to
+# make a link look like a note.
+INVISIBLE = "\ufffc\ufeff\u200b\u200c\u200d\u200e\u200f\u2060"
 # A second press within this time is the same save, not a new one.
 REPEAT_SECONDS = 10
 
@@ -45,6 +48,14 @@ def notify(title, body, icon="locus"):
     )
 
 
+def trim(text):
+    """Drop embedded-object marks, and spaces and invisible characters at both ends."""
+    text = text.replace("\ufffc", "")
+    while text != (text := text.strip().strip(INVISIBLE)):
+        pass
+    return text
+
+
 def paste(*options):
     result = subprocess.run(
         ["wl-paste", *options], capture_output=True, timeout=3)
@@ -60,7 +71,7 @@ def grab():
             if source:
                 continue
             raise Refused("A copied password is not sent.")
-        text = paste(*source, "--no-newline", "--type", "text").strip() if types else ""
+        text = trim(paste(*source, "--no-newline", "--type", "text")) if types else ""
         if text:
             return text
     raise Refused("Select some text or a link first.")

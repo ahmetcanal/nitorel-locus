@@ -58,7 +58,7 @@ Button {
             : control.hovered
             ? control.theme.hover
             : control.variant === "ghost"
-            ? "transparent"
+            ? Qt.alpha(control.theme.hover, 0)
             : control.theme.elevated
 
         Behavior on color { ColorAnimation { duration: 110 } }

@@ -146,7 +146,7 @@ OmarchyUi.BarWidget {
 
                 color: selected ? Qt.rgba(tint.r, tint.g, tint.b, 0.24)
                     : pointer.containsMouse ? Commons.Style.hoverFill
-                    : "transparent"
+                    : Qt.alpha(Commons.Style.hoverFill, 0)
 
                 Behavior on color {
                     enabled: !Commons.Style.reduceMotion

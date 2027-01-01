@@ -271,7 +271,8 @@ ColumnLayout {
             width: pageScroll.contentWidth
             spacing: 10
             Text {
-                text: panel.completed + " of " + panel.habits.length + " completed"
+                text: panel.loadedDate === "" ? "Today"
+                    : panel.completed + " of " + panel.habits.length + " completed"
                 color: panel.theme.foreground
                 font.family: panel.theme.displayFamily
                 font.pixelSize: 26
