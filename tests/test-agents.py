@@ -65,6 +65,18 @@ class AgentsTests(unittest.TestCase):
         self.assertIsNone(self.call("preview-next"))
         self.assertEqual(self.submit("gönderi hazırla")["status"], "queued")
 
+    def test_workflow_preview_queue(self):
+        a = self.call("workflow-submit", {"command": "Hermes araştır", "client_request_id": "workflow-test-001"})
+        self.assertEqual(a["state"], "produce_queued")
+        self.assertFalse(a["live_verified"])
+        self.assertEqual(self.call("workflow-list")[0]["id"], a["id"])
+        self.assertEqual(self.call("workflow-get", {"workflow_id": a["id"]})["producer"], "sage")
+        self.assertEqual(self.call("workflow-events", {"workflow_id": a["id"]})[0]["event"], "submitted")
+        self.assertEqual(self.call("workflow-cancel", {"workflow_id": a["id"], "revision": a["revision"]})["state"], "cancelled")
+    def test_workflow_context_and_external_rejected(self):
+        self.assertEqual(self.call("workflow-submit", {"command": "Hermes araştır", "client_request_id": "workflow-invalid-001", "context": {"project_verified": True}}, ok=False), "invalid_request")
+        self.assertEqual(self.call("workflow-submit", {"command": "içerik yayınlasana", "client_request_id": "workflow-invalid-002"}, ok=False), "invalid_request")
+        self.assertEqual(self.call("workflow-list"), [])
     def test_cancel_and_stale_revision(self):
         t = self.submit()
         c = self.call("cancel", {"task_id": t["id"], "revision": t["revision"]})
