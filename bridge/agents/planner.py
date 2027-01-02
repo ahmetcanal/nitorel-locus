@@ -21,12 +21,22 @@ ROUTES = [
     ("chronos", ("görev", "takvim", "plan", "bugünkü")),
     ("archivist", ("kaydet", "hatırla", "hafıza", "not")),
 ]
-EXTERNAL = ("yayınla", "yayımla", "paylaş", "gönder", "satın al", "harca", "deploy", "merge", "sil", "erişim ver", "yetki ver")
+EXTERNAL = ("yayınla", "yayımla", "paylaş", "gönder", "satın al", "harca", "deploy", "merge", "sil", "erişim ver", "yetki ver", "yolla", "mesaj at")
 CANCEL = ("durdur", "iptal et", "stop", "cancel")
 AGENTS = {a for a, _ in ROUTES}
 
 def has(text, words):
     return any(re.search(r"(?<!\w)"+re.escape(norm(w))+r"(?!\w)", text) for w in words)
+
+# UX risk hints only: the real execution boundary must deny external tools by default.
+# Conservative Turkish inflections; not a complete language or authorization parser.
+EXTERNAL_FORMS = re.compile(
+    r"(?<!\w)(?:yayinla|yayimla|paylas|yolla|gonder|sil|harca|deploy|merge)"
+    r"(?:sana|sene|sin|sun|yin|in|ar|er|ir|ur|yar|yer|yor|yiniz|iniz|alim|elim|yalim|yelim|mak|mek|mayi|meyi)?(?!\w)"
+)
+
+def external_hint(text):
+    return has(text, EXTERNAL) or bool(EXTERNAL_FORMS.search(text))
 
 def plan(command, context=None):
     if not isinstance(command, str) or not command.strip():
@@ -41,7 +51,7 @@ def plan(command, context=None):
     if t in {norm(w) for w in CANCEL}:
         result.update(status="cancel_requested", next_action="Runtime varsa etkin görevi iptal et; bu prototip işlem yapmaz.")
         return result
-    if has(t, EXTERNAL):
+    if external_hint(t):
         result.update(status="awaiting_approval", requires_approval=True,
                       next_action="Hedef, hesap, kapsam ve güncel işlem yetkisini doğrula; hiçbir dış işlem başlatma.",
                       question="Hangi hedef/hesap için hangi kesin işlemi onaylıyorsun?")
@@ -51,7 +61,7 @@ def plan(command, context=None):
         if project and context.get("checkpoint_verified") is True and isinstance(cp, dict) and cp.get("next_action") and cp.get("agent") in AGENTS:
             if not isinstance(cp["next_action"], str):
                 result.update(status="blocked", question="Checkpoint içeriği geçersiz.")
-            elif has(norm(cp["next_action"]), EXTERNAL):
+            elif external_hint(norm(cp["next_action"])):
                 result.update(agent=cp["agent"], status="awaiting_approval", requires_approval=True,
                               next_action="Checkpoint dış işlem içeriyor; güncel hedef ve yetkiyi doğrula.")
             else:

@@ -57,6 +57,14 @@ class AgentsTests(unittest.TestCase):
         self.assertEqual(a["status"], "blocked")
         self.assertIsNone(self.call("preview-next"))
 
+    def test_external_inflection_hints(self):
+        for i, command in enumerate(("içerik yayınlasana","gönderir misin","müşteriye mesaj yolla","dosyayı silsene","paylaşsana")):
+            with self.subTest(command=command):
+                t = self.submit(command, f"external-hint-{i:03}")
+                self.assertEqual(t["status"], "awaiting_approval")
+        self.assertIsNone(self.call("preview-next"))
+        self.assertEqual(self.submit("gönderi hazırla")["status"], "queued")
+
     def test_cancel_and_stale_revision(self):
         t = self.submit()
         c = self.call("cancel", {"task_id": t["id"], "revision": t["revision"]})
