@@ -22,6 +22,7 @@ BASE = "https://auth.nitorel.com/api/auth/oauth2"
 CLIENT_ID = "xthccPFYBennzlUHOdeIZuBkanMMKnpW"
 REDIRECT = "http://127.0.0.1:47824/callback"
 SCOPES = "openid profile email offline_access dump:read dump:write dump:notes:read marks:read marks:write habit:write day:read day:write"
+AGENT_READ_SCOPES = ("marks:projects:read", "marks:writings:read", "memory:read")
 KEY = ["application", "nitorel-locus", "type", "oauth"]
 
 
@@ -342,6 +343,13 @@ def login():
     ):
         raise RuntimeError("Existing session; use status or logout")
 
+    token = request_authorization(SCOPES)
+    complete_login(CLIENT_ID, token)
+    status()
+
+
+def request_authorization(scopes, *, consent=False):
+    """PKCE authorization for the explicitly requested scope set."""
     verifier = secrets.token_urlsafe(48)
     challenge = base64.urlsafe_b64encode(
         hashlib.sha256(verifier.encode()).digest()
@@ -388,12 +396,14 @@ def login():
             "response_type": "code",
             "client_id": client,
             "redirect_uri": REDIRECT,
-            "scope": SCOPES,
+            "scope": scopes,
             "state": state,
             "code_challenge": challenge,
             "code_challenge_method": "S256"
         }
 
+        if consent:
+            params["prompt"] = "consent"
         open_authorize_url(
             BASE + "/authorize?" + urllib.parse.urlencode(params)
         )
@@ -407,7 +417,7 @@ def login():
     if not result.get("code"):
         raise RuntimeError("Login cancelled")
 
-    token = request("token", {
+    return request("token", {
         "grant_type": "authorization_code",
         "client_id": client,
         "redirect_uri": REDIRECT,
@@ -415,8 +425,49 @@ def login():
         "code_verifier": verifier
     }, form=True)
 
-    complete_login(client, token)
-    status()
+
+def authorize_agents():
+    """Opt-in scope request; verify new token's account before replacing old credentials."""
+    previous = load()
+    if not isinstance(previous, dict):
+        raise ReauthRequired()
+    ensure_active(previous)
+    subject = previous.get("sub")
+    if (previous.get("client_id") != CLIENT_ID or not isinstance(subject, str)
+            or not subject or previous.get("verification_pending")):
+        raise ReauthRequired()
+
+    requested = SCOPES + " " + " ".join(AGENT_READ_SCOPES)
+    token = request_authorization(requested, consent=True)
+    if not isinstance(token, dict):
+        raise RuntimeError("Invalid authorization response")
+    # A new grant must provide a refresh token; do not silently retain an old
+    # refresh token whose scope might be narrower.
+    if not all(isinstance(token.get(k), str) and token[k]
+               for k in ("access_token", "refresh_token")):
+        raise RuntimeError("Incomplete authorization response")
+    if "scope" in token:
+        granted = token["scope"]
+        if not isinstance(granted, str) or set(requested.split()) != set(granted.split()):
+            raise RuntimeError("Granted scope set differs from requested")
+    # If scope is omitted (OAuth permits this when unchanged from request),
+    # the subsequent read-only context preflight is still mandatory.
+    profile = request("userinfo", token=token["access_token"])
+    if not isinstance(profile, dict) or profile.get("sub") != subject:
+        raise RuntimeError("Authorization account mismatch; existing session retained")
+    expires = int(token.get("expires_in", 3600))
+    if expires <= 0:
+        raise RuntimeError("Invalid authorization expiry")
+    if load() != previous or security_barrier_active():
+        raise RuntimeError("Session changed during authorization")
+
+    # Same-account verified token only; no logout/revoke or scope reduction.
+    value = {"client_id": CLIENT_ID, "access_token": token["access_token"],
+             "refresh_token": token["refresh_token"],
+             "expires_at": time.time() + expires, "sub": subject}
+    persist_state(value)
+    print(json.dumps({"state": "verified", "agent_access": "requested",
+                      "context_preflight_required": True}))
 
 
 def complete_login(client, token):
@@ -716,6 +767,7 @@ def main():
     command = sys.argv[1] if len(sys.argv) == 2 else "status"
     commands = {
         "login": login,
+        "authorize-agents": authorize_agents,
         "status": status,
         "service-status": service_status,
         "logout": logout,

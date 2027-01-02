@@ -48,6 +48,60 @@ class MCPTests(unittest.TestCase):
             with patch.dict(function.__globals__, {"execute": execute}):
                 return function(), execute
 
+    def agent_context(self, payload, responses):
+        function = MCP["agent_context_check"]
+        execute = Mock(side_effect=responses)
+        with patch("sys.stdin", io.StringIO(json.dumps(payload))):
+            with patch.dict(function.__globals__, {"execute": execute}):
+                return function(), execute
+
+    def test_agent_context_account_bound_metadata_only(self):
+        rule = "12345678-1234-4234-8234-123456789013"
+        secret_body = "PRIVATE RULE BODY"
+        payload = {"subject": "qa-user", "project_id": UID, "rule_ids": [rule],
+                   "checkpoint_project": "qa"}
+        r, execute = self.agent_context(payload, [
+            {"project": {"id": UID}, "version": 5},
+            {"id": rule, "imza": "v1", "metin": secret_body},
+            {"records": [{"id": UID, "kind": "checkpoint", "project": "qa", "status": "active", "revision": 3, "body": secret_body}]}
+        ])
+        self.assertEqual(r["state"], "ready")
+        self.assertFalse(r["model_invoked"])
+        self.assertNotIn(secret_body, json.dumps(r))
+        self.assertEqual(r["checkpoint"]["revision"], 3)
+        self.assertEqual([c.args[1]["name"] for c in execute.call_args_list],
+                         ["get_marks_project", "read_marks_writing", "resume_session"])
+        self.assertTrue(all(c.kwargs["expected_subject"] == "qa-user" for c in execute.call_args_list))
+
+    def test_agent_context_no_context_forgery(self):
+        with self.assertRaises(ValueError):
+            self.agent_context({"subject": "qa-user", "project_id": UID,
+                                "rule_ids": [UID], "project_verified": True}, [])
+        with self.assertRaises(MCP["AccountMismatch"]):
+            self.agent_context({"project_id": UID, "rule_ids": [UID]}, [])
+
+    def test_agent_context_mismatched_rule(self):
+        with self.assertRaises(RuntimeError):
+            self.agent_context({"subject": "qa-user", "project_id": UID, "rule_ids": [UID]},
+                               [{"project": {"id": UID}, "version": 5},
+                                {"id": "other", "imza": "v1", "metin": "test"}])
+
+    def test_agent_context_checkpoint_permission_fails_closed(self):
+        with self.assertRaises(MCP["MCPToolError"]):
+            self.agent_context({"subject": "qa-user", "project_id": UID, "rule_ids": [UID],
+                                "checkpoint_project": "qa"},
+                               [{"project": {"id": UID}, "version": 5},
+                                {"id": UID, "imza": "v1", "metin": "test"},
+                                MCP["MCPToolError"]({"code": "permission_denied", "scope": "memory:read"})])
+
+    def test_agent_context_empty_or_stale_checkpoint(self):
+        for records in ([], [{"id": UID, "kind": "checkpoint", "project": "qa", "status": "superseded", "revision": 3}]):
+            with self.assertRaises(RuntimeError):
+                self.agent_context({"subject": "qa-user", "project_id": UID, "rule_ids": [UID], "checkpoint_project": "qa"},
+                                   [{"project": {"id": UID}, "version": 5},
+                                    {"id": UID, "imza": "v1", "metin": "test"},
+                                    {"records": records}])
+
     def test_recent_dump_skips_done_notes(self):
         result, execute = self.recent("dump", {"items": [
             {"id": "a", "text": " Open ", "done": False},

@@ -1,3 +1,4 @@
+from contextlib import closing
 import tempfile, unittest, sqlite3, sys
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -46,14 +47,14 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaises(Conflict):self.w.finish(a["id"],b["lease_token"],D)
     def test_expire(self):
         a=self.create();b=self.w.claim(a["id"],"sage","producer")
-        with sqlite3.connect(self.p) as c:c.execute("UPDATE workflows SET lease_until=0")
+        with closing(sqlite3.connect(self.p)) as c, c:c.execute("UPDATE workflows SET lease_until=0")
         self.assertEqual(self.w.get(a["id"])["state"],"interrupted")
         with self.assertRaises(Conflict):self.w.finish(a["id"],b["lease_token"],D)
     def test_expiry_persists_after_rejected_finish(self):
         a=self.create();b=self.w.claim(a["id"],"sage","producer")
-        with sqlite3.connect(self.p) as c:c.execute("UPDATE workflows SET lease_until=0")
+        with closing(sqlite3.connect(self.p)) as c, c:c.execute("UPDATE workflows SET lease_until=0")
         with self.assertRaises(Conflict):self.w.finish(a["id"],b["lease_token"],D)
-        with sqlite3.connect(self.p) as c:
+        with closing(sqlite3.connect(self.p)) as c, c:
             self.assertEqual(c.execute("SELECT state FROM workflows WHERE id=?",(a["id"],)).fetchone()[0],"interrupted")
             self.assertEqual(c.execute("SELECT event FROM workflow_events ORDER BY seq DESC LIMIT 1").fetchone()[0],"lease_expired")
     def test_no_fake_approve(self):
