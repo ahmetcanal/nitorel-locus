@@ -10,6 +10,9 @@ ColumnLayout {
     signal backRequested()
     property bool busy: false
     property var tasks: []
+    property var workflows: []
+    property string queueMode: "task"
+    property var selectedWorkflow: null
     property var pending: null
     property string statusMessage: ""
     property string responseText: ""
@@ -27,7 +30,7 @@ ColumnLayout {
         })
     }
     function request(method, payload) {
-        if (busy)
+        if (busy || worker.running)
             return
         worker.method = method
         worker.payload = JSON.stringify(payload)
@@ -37,13 +40,25 @@ ColumnLayout {
         timeoutGuard.restart()
         worker.running = true
     }
-    function refresh() { request("list", {limit: 100}) }
+    function refresh() {
+        request(queueMode === "workflow" ? "workflow-list" : "list", {limit: 100})
+    }
+    function switchMode(mode) {
+        if (busy || worker.running || pending || mode === queueMode)
+            return
+        queueMode = mode
+        showHistory = false
+        selectedWorkflow = null
+        history = []
+        statusMessage = ""
+        refresh()
+    }
     function submit() {
-        if (busy || (!pending && !editor.text.trim()))
+        if (busy || worker.running || showHistory || (!pending && !editor.text.trim()))
             return
         if (!pending)
             pending = {command: editor.text.trim(), client_request_id: newId()}
-        request("submit", pending)
+        request(queueMode === "workflow" ? "workflow-submit" : "submit", pending)
     }
     function taskAction(method, task) {
         showHistory = false
@@ -59,13 +74,31 @@ ColumnLayout {
         showHistory = true
         request("events", {task_id: task.id})
     }
+    function workflowCancel(flow) {
+        showHistory = false
+        selectedWorkflow = null
+        request("workflow-cancel", {workflow_id: flow.id, revision: flow.revision})
+    }
+    function viewWorkflow(flow) {
+        selectedWorkflow = flow
+        selectedId = flow.id
+        history = []
+        showHistory = true
+        request("workflow-events", {workflow_id: flow.id})
+    }
+    function canCancelWorkflow(state) {
+        return ["produce_queued", "produce_claimed", "review_queued", "review_claimed"].indexOf(state) >= 0
+    }
     function label(state) {
         const labels = {
             queued: "Queued", claimed: "Claimed", preview_ready: "Preview ready",
             awaiting_approval: "Approval needed", blocked: "Blocked",
             needs_context: "Context needed", cancel_requested: "Cancelling",
             cancelled: "Cancelled", interrupted: "Interrupted",
-            failed: "Failed", draft_ready: "Draft ready"
+            failed: "Failed", draft_ready: "Draft ready",
+            produce_queued: "Producer queued", produce_claimed: "Producer claimed",
+            review_queued: "Review queued", review_claimed: "Review claimed",
+            review_failed: "Review failed"
         }
         return labels[state] || "Unknown"
     }
@@ -79,6 +112,7 @@ ColumnLayout {
         else {
             showHistory = false
             history = []
+            selectedWorkflow = null
         }
     }
 
@@ -116,6 +150,11 @@ ColumnLayout {
             try {
                 const response = JSON.parse(panel.responseText)
                 if (exitCode !== 0 || response.ok !== true) {
+                    if (panel.pending && response.error === "invalid_request") {
+                        panel.pending = null
+                        panel.statusMessage = "Command rejected. Edit it and try again."
+                        return
+                    }
                     panel.statusMessage = response.error === "conflict"
                         ? "Task changed. Refresh before retrying."
                         : panel.pending ? "Submit not confirmed. Retry uses the same request ID."
@@ -127,14 +166,18 @@ ColumnLayout {
                     if (!Array.isArray(result))
                         throw new Error("Invalid task list")
                     panel.tasks = result
-                } else if (method === "events") {
+                } else if (method === "workflow-list") {
+                    if (!Array.isArray(result))
+                        throw new Error("Invalid workflow list")
+                    panel.workflows = result
+                } else if (method === "events" || method === "workflow-events") {
                     if (!Array.isArray(result))
                         throw new Error("Invalid history")
                     panel.history = result
                 } else if (method === "health") {
                     panel.statusMessage = "Local queue: " + result.queue + " · Hermes: " + result.hermes
                 } else {
-                    if (method === "submit") {
+                    if (method === "submit" || method === "workflow-submit") {
                         if (!panel.pending || !result || result.request_id !== panel.pending.client_request_id)
                             throw new Error("Unconfirmed submit")
                         panel.pending = null
@@ -142,6 +185,7 @@ ColumnLayout {
                     }
                     panel.statusMessage = method === "approve"
                         ? "Approval recorded for audit. External execution remains blocked."
+                        : method === "workflow-submit" ? "Draft workflow queued. A coordinator is required."
                         : method === "preview-next" && result === null ? "No queued previews."
                         : "Local queue updated."
                     if (panel.visible)
@@ -158,26 +202,48 @@ ColumnLayout {
     LocusPageHeader {
         theme: panel.theme
         title: "Agents"
-        subtitle: "Local queue · Preview only"
+        subtitle: "Local queue · No live worker"
         iconSource: "assets/locus.svg"
     }
 
     Text {
         Layout.fillWidth: true
-        text: "Route a command locally. No model or account action runs. Tasks stay on this OS user; do not enter secrets."
+        text: panel.queueMode === "workflow"
+            ? "Producer → Sentinel review. Local draft queue only; a coordinator is required. Do not enter secrets."
+            : "Route a command locally. No model or account action runs. Tasks stay on this OS user; do not enter secrets."
         textFormat: Text.PlainText
         color: panel.theme.muted
         font.pixelSize: 12
         wrapMode: Text.WordWrap
     }
 
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 6
+        LocusButton {
+            theme: panel.theme
+            text: "Single task"
+            variant: panel.queueMode === "task" ? "primary" : "ghost"
+            enabled: !panel.busy && !panel.pending && !panel.showHistory
+            onClicked: panel.switchMode("task")
+        }
+        LocusButton {
+            theme: panel.theme
+            text: "Agent chain"
+            variant: panel.queueMode === "workflow" ? "primary" : "ghost"
+            enabled: !panel.busy && !panel.pending && !panel.showHistory
+            onClicked: panel.switchMode("workflow")
+        }
+        Item { Layout.fillWidth: true }
+    }
+
     LocusTextField {
         id: editor
         theme: panel.theme
         Layout.fillWidth: true
-        placeholderText: "e.g. Nitorel için içerik hazırla"
+        placeholderText: panel.queueMode === "workflow" ? "e.g. Hermes araştır" : "e.g. Nitorel için içerik hazırla"
         maximumLength: 10000
-        readOnly: panel.busy || panel.pending !== null
+        readOnly: panel.busy || panel.pending !== null || panel.showHistory
         onAccepted: panel.submit()
     }
 
@@ -186,22 +252,23 @@ ColumnLayout {
         spacing: 6
         LocusButton {
             theme: panel.theme
-            text: panel.pending ? "Retry submit" : "Add task"
+            text: panel.pending ? "Retry submit" : panel.queueMode === "workflow" ? "Queue chain" : "Add task"
             variant: "primary"
-            enabled: !panel.busy && (panel.pending !== null || editor.text.trim().length > 0)
+            enabled: !panel.busy && !panel.showHistory && (panel.pending !== null || editor.text.trim().length > 0)
             onClicked: panel.submit()
         }
         LocusButton {
             theme: panel.theme
             text: "Preview next"
-            enabled: !panel.busy && panel.tasks.some(t => t.status === "queued")
+            visible: panel.queueMode === "task"
+            enabled: !panel.busy && !panel.showHistory && panel.tasks.some(t => t.status === "queued")
             onClicked: panel.request("preview-next", {})
         }
         Item { Layout.fillWidth: true }
         LocusButton {
             theme: panel.theme
             text: "Refresh"
-            enabled: !panel.busy
+            enabled: !panel.busy && !panel.showHistory
             onClicked: panel.refresh()
         }
     }
@@ -220,7 +287,9 @@ ColumnLayout {
 
     Text {
         Layout.fillWidth: true
-        text: panel.showHistory ? "Activity history" : "Tasks (" + panel.tasks.length + ")"
+        text: panel.showHistory ? "Activity history"
+            : panel.queueMode === "workflow" ? "Agent chains (" + panel.workflows.length + ")"
+            : "Tasks (" + panel.tasks.length + ")"
         color: panel.theme.foreground
         font.pixelSize: 15
         font.weight: Font.DemiBold
@@ -241,14 +310,14 @@ ColumnLayout {
 
             Text {
                 Layout.fillWidth: true
-                visible: !panel.showHistory && panel.tasks.length === 0
-                text: "No tasks yet. Add a command to begin."
+                visible: !panel.showHistory && (panel.queueMode === "workflow" ? panel.workflows.length === 0 : panel.tasks.length === 0)
+                text: panel.queueMode === "workflow" ? "No agent chains yet." : "No tasks yet. Add a command to begin."
                 font.pixelSize: 13
                 color: panel.theme.muted
                 wrapMode: Text.WordWrap
             }
             Repeater {
-                model: panel.showHistory ? [] : panel.tasks
+                model: panel.showHistory || panel.queueMode !== "task" ? [] : panel.tasks
                 delegate: Rectangle {
                     id: taskCard
                     required property var modelData
@@ -350,6 +419,124 @@ ColumnLayout {
             }
 
             Repeater {
+                model: panel.showHistory || panel.queueMode !== "workflow" ? [] : panel.workflows
+                delegate: Rectangle {
+                    id: flowCard
+                    required property var modelData
+                    Layout.fillWidth: true
+                    implicitHeight: flowBody.implicitHeight + 20
+                    radius: panel.theme.radiusMedium
+                    color: panel.theme.elevated
+                    border.width: 1
+                    border.color: panel.theme.outline
+                    ColumnLayout {
+                        id: flowBody
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        spacing: 5
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Text {
+                                Layout.fillWidth: true
+                                text: flowCard.modelData.producer + " → sentinel"
+                                textFormat: Text.PlainText
+                                color: panel.theme.accentInk
+                                font.pixelSize: 13
+                                font.weight: Font.DemiBold
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                text: panel.label(flowCard.modelData.state)
+                                color: panel.theme.muted
+                                font.pixelSize: 12
+                            }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: flowCard.modelData.command
+                            textFormat: Text.PlainText
+                            color: panel.theme.foreground
+                            font.pixelSize: 14
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 3
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: flowCard.modelData.review
+                                ? "Review: " + flowCard.modelData.review.decision + " · " + flowCard.modelData.review.text
+                                : flowCard.modelData.draft ? flowCard.modelData.draft.text
+                                : "Draft-only · waiting for coordinator"
+                            textFormat: Text.PlainText
+                            color: panel.theme.muted
+                            font.pixelSize: 12
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 4
+                            elide: Text.ElideRight
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            LocusButton {
+                                theme: panel.theme
+                                text: "Details & history"
+                                variant: "ghost"
+                                enabled: !panel.busy
+                                onClicked: panel.viewWorkflow(flowCard.modelData)
+                            }
+                            Item { Layout.fillWidth: true }
+                            LocusButton {
+                                theme: panel.theme
+                                text: "Cancel"
+                                visible: panel.canCancelWorkflow(flowCard.modelData.state)
+                                enabled: !panel.busy
+                                onClicked: panel.workflowCancel(flowCard.modelData)
+                            }
+                        }
+                    }
+                }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                visible: panel.showHistory && panel.selectedWorkflow !== null
+                text: panel.selectedWorkflow
+                    ? panel.selectedWorkflow.producer + " → sentinel · " + panel.label(panel.selectedWorkflow.state)
+                    : ""
+                textFormat: Text.PlainText
+                color: panel.theme.accentInk
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+                wrapMode: Text.Wrap
+            }
+            Text {
+                Layout.fillWidth: true
+                visible: panel.showHistory && panel.selectedWorkflow !== null && panel.selectedWorkflow.draft !== null
+                text: panel.selectedWorkflow && panel.selectedWorkflow.draft
+                    ? "Producer draft\n" + panel.selectedWorkflow.draft.text
+                      + "\n\nEvidence\n" + panel.selectedWorkflow.draft.evidence.join("\n")
+                      + "\n\nLimitations\n" + panel.selectedWorkflow.draft.limitations.join("\n")
+                    : ""
+                textFormat: Text.PlainText
+                color: panel.theme.foreground
+                font.pixelSize: 12
+                wrapMode: Text.Wrap
+            }
+            Text {
+                Layout.fillWidth: true
+                visible: panel.showHistory && panel.selectedWorkflow !== null && panel.selectedWorkflow.review !== null
+                text: panel.selectedWorkflow && panel.selectedWorkflow.review
+                    ? "Sentinel review · " + panel.selectedWorkflow.review.decision + "\n" + panel.selectedWorkflow.review.text
+                      + "\n\nEvidence\n" + panel.selectedWorkflow.review.evidence.join("\n")
+                      + "\n\nLimitations\n" + panel.selectedWorkflow.review.limitations.join("\n")
+                      + "\n\nDraft only. Review is not execution or authorization."
+                    : ""
+                textFormat: Text.PlainText
+                color: panel.theme.foreground
+                font.pixelSize: 12
+                wrapMode: Text.Wrap
+            }
+
+            Repeater {
                 model: panel.showHistory ? panel.history : []
                 delegate: Text {
                     required property var modelData
@@ -369,11 +556,13 @@ ColumnLayout {
         Layout.fillWidth: true
         LocusButton {
             theme: panel.theme
-            text: panel.showHistory ? "Back to tasks" : "Back"
+            text: panel.showHistory ? "Back to queue" : "Back"
             enabled: !panel.busy
             onClicked: {
-                if (panel.showHistory)
+                if (panel.showHistory) {
                     panel.showHistory = false
+                    panel.selectedWorkflow = null
+                }
                 else
                     panel.backRequested()
             }
@@ -389,8 +578,10 @@ ColumnLayout {
     }
     Keys.onEscapePressed: function(event) {
         if (!panel.busy) {
-            if (panel.showHistory)
+            if (panel.showHistory) {
                 panel.showHistory = false
+                panel.selectedWorkflow = null
+            }
             else
                 panel.backRequested()
         }
