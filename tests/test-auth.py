@@ -59,6 +59,81 @@ class AuthLifecycleTests(unittest.TestCase):
     def clear_value(self):
         self.value = None
 
+    def test_agent_authorization_opt_in_preserves_base_scopes(self):
+        old = dict(self.value)
+        expected = AUTH["SCOPES"].split() + list(AUTH["AGENT_READ_SCOPES"])
+        grant = Mock(return_value={
+            "access_token": "agent-access", "refresh_token": "agent-refresh",
+            "scope": " ".join(expected), "expires_in": 3600
+        })
+        self.request.return_value = {"sub": "qa-user"}
+        with patch.dict(G, {"request_authorization": grant}):
+            AUTH["authorize_agents"]()
+        grant.assert_called_once_with(" ".join(expected), consent=True)
+        self.assertEqual(set(expected)-set(AUTH["SCOPES"].split()),
+                         {"marks:projects:read", "marks:writings:read", "memory:read"})
+        self.request.assert_called_once_with("userinfo", token="agent-access")
+        self.assertEqual(self.value["sub"], old["sub"])
+        self.assertEqual(self.value["access_token"], "agent-access")
+        self.clear.assert_not_called()
+
+    def test_agent_authorization_account_mismatch_preserves_session(self):
+        old = dict(self.value)
+        self.request.return_value = {"sub": "other-user"}
+        with patch.dict(G, {"request_authorization": Mock(return_value={
+            "access_token": "next-access", "refresh_token": "next-refresh"
+        })}):
+            with self.assertRaises(RuntimeError):
+                AUTH["authorize_agents"]()
+        self.assertEqual(self.value, old)
+        self.clear.assert_not_called()
+
+    def test_agent_authorization_partial_scope_preserves_session(self):
+        old = dict(self.value)
+        with patch.dict(G, {"request_authorization": Mock(return_value={
+            "access_token": "next-access", "refresh_token": "next-refresh",
+            "scope": AUTH["SCOPES"]
+        })}):
+            with self.assertRaises(RuntimeError):
+                AUTH["authorize_agents"]()
+        self.assertEqual(self.value, old)
+        self.request.assert_not_called()
+
+    def test_agent_authorization_unrequested_scope_preserves_session(self):
+        old = dict(self.value)
+        expanded = AUTH["SCOPES"] + " " + " ".join(AUTH["AGENT_READ_SCOPES"]) + " memory:write"
+        with patch.dict(G, {"request_authorization": Mock(return_value={
+            "access_token": "next-access", "refresh_token": "next-refresh", "scope": expanded
+        })}):
+            with self.assertRaises(RuntimeError):
+                AUTH["authorize_agents"]()
+        self.assertEqual(self.value, old)
+        self.request.assert_not_called()
+
+    def test_agent_authorization_missing_refresh_preserves_session(self):
+        old = dict(self.value)
+        with patch.dict(G, {"request_authorization": Mock(return_value={"access_token": "next"})}):
+            with self.assertRaises(RuntimeError):
+                AUTH["authorize_agents"]()
+        self.assertEqual(self.value, old)
+        self.request.assert_not_called()
+
+    def test_agent_authorization_cancel_preserves_session(self):
+        old = dict(self.value)
+        with patch.dict(G, {"request_authorization": Mock(side_effect=RuntimeError("Cancelled"))}):
+            with self.assertRaises(RuntimeError):
+                AUTH["authorize_agents"]()
+        self.assertEqual(self.value, old)
+        self.clear.assert_not_called()
+
+    def test_agent_authorization_pending_blocks_before_browser(self):
+        self.value["verification_pending"] = True
+        grant=Mock()
+        with patch.dict(G, {"request_authorization": grant}):
+            with self.assertRaises(AUTH["ReauthRequired"]):
+                AUTH["authorize_agents"]()
+        grant.assert_not_called()
+
     def test_refresh_rotation(self):
         self.request.return_value = {
             "access_token": "new-access",
