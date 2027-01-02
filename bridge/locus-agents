@@ -10,8 +10,10 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "agents"))
 from task_queue import Queue, Invalid, Conflict
+from workflow import Workflow
 
-METHODS = ("submit", "list", "get", "approve", "cancel", "retry", "events", "preview-next", "health")
+METHODS = ("submit", "list", "get", "approve", "cancel", "retry", "events", "preview-next", "health",
+           "workflow-submit", "workflow-list", "workflow-get", "workflow-events", "workflow-cancel")
 
 def state_path():
     os.umask(0o077)
@@ -25,6 +27,17 @@ def state_path():
     return folder / "queue.sqlite3"
 
 def dispatch(queue, method, payload):
+    if method.startswith("workflow-"):
+        w = Workflow(queue.path)
+        if method == "workflow-submit":
+            if set(payload) != {"command", "client_request_id"}:
+                raise Invalid("Only a local command and request ID are accepted")
+            return w.submit(payload["command"], payload["client_request_id"])
+        if method == "workflow-list": return w.list(payload.get("limit", 30))
+        if method == "workflow-get": return w.get(payload["workflow_id"])
+        if method == "workflow-events": return w.events(payload["workflow_id"])
+        if method == "workflow-cancel": return w.cancel(payload["workflow_id"], payload["revision"])
+        raise Invalid("Unknown workflow method")
     if method == "submit":
         # Do not let a caller self-assert verified account/project context.
         if set(payload) - {"command", "client_request_id"}:
