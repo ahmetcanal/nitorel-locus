@@ -17,6 +17,8 @@ package() {
 
     install -m755 "$root"/bridge/locus-* "$target/bridge/"
     install -m644 "$root"/bridge/{applications,scenes}.json "$target/bridge/"
+    install -d "$target/bridge/agents"
+    install -m644 "$root"/bridge/agents/*.py "$target/bridge/agents/"
 
     install -m755 "$root"/workspace/locus-* "$target/workspace/"
     install -m644 "$root/workspace/spaces.json" "$target/workspace/"
@@ -45,7 +47,7 @@ package() {
 
 
     local cmd group
-    for cmd in locus-scene locus-island locus-desktop-theme locus-config locus-auth locus-catalog locus-launch locus-mcp locus-grab locus-context locus-space; do
+    for cmd in locus-scene locus-island locus-desktop-theme locus-config locus-auth locus-catalog locus-launch locus-mcp locus-grab locus-agents locus-context locus-space; do
         case "$cmd" in
             locus-context|locus-space) group=workspace ;;
             *) group=bridge ;;

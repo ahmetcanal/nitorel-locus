@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Local-only Agent Army preview bridge. No network, credentials or model invocation."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "agents"))
+from task_queue import Queue, Invalid, Conflict
+
+METHODS = ("submit", "list", "get", "approve", "cancel", "retry", "events", "preview-next", "health")
+
+def state_path():
+    os.umask(0o077)
+    state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+    if not state.is_absolute():
+        raise Invalid("XDG_STATE_HOME must be absolute")
+    folder = state / "nitorel-locus" / "agents"
+    folder.mkdir(parents=True, mode=0o700, exist_ok=True)
+    if folder.is_symlink() or folder.stat().st_uid != os.getuid() or folder.stat().st_mode & 0o077:
+        raise Invalid("Agent state directory must be private")
+    return folder / "queue.sqlite3"
+
+def dispatch(queue, method, payload):
+    if method == "submit":
+        # Do not let a caller self-assert verified account/project context.
+        if set(payload) - {"command", "client_request_id"}:
+            raise Invalid("Only a local command and request ID are accepted")
+        return queue.submit(payload["command"], payload["client_request_id"])
+    if method == "list": return queue.list(payload.get("limit", 100))
+    if method == "get": return queue.get(payload["task_id"])
+    if method == "approve": return queue.approve(payload["task_id"], payload["revision"], payload["approval_id"])
+    if method == "cancel": return queue.cancel(payload["task_id"], payload["revision"])
+    if method == "retry": return queue.retry(payload["task_id"], payload["revision"])
+    if method == "events": return queue.events(payload["task_id"])
+    if method == "health":
+        return {"mode": "preview_only", "queue": "ready",
+                "hermes": "executable_found_unverified" if shutil.which("hermes") else "not_found"}
+    if method == "preview-next":
+        task = queue.claim("locus-preview", 60)
+        if not task:
+            return None
+        plan = task["plan"]
+        return queue.finish(task["id"], task["lease_token"], "preview_ready", {
+            "kind": "routing_preview",
+            "agent": plan["agent"],
+            "next_action": plan["next_action"],
+            "message": "Routing preview only. No model or external action ran.",
+            "live_verified": False
+        })
+    raise Invalid("Unknown method")
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("method", choices=METHODS)
+    args = p.parse_args()
+    try:
+        raw = sys.stdin.read(65537)
+        if len(raw.encode("utf-8")) > 65536:
+            raise Invalid("Request too large")
+        data = json.loads(raw or "{}")
+        if not isinstance(data, dict):
+            raise Invalid("Expected JSON object")
+        result = dispatch(Queue(state_path()), args.method, data)
+        print(json.dumps({"ok": True, "result": result}, ensure_ascii=False))
+    except (Conflict, Invalid, KeyError, TypeError, ValueError, OSError, sqlite3.Error) as e:
+        # Do not echo commands, payloads, paths or credential-like data in errors.
+        code = "conflict" if isinstance(e, Conflict) else "invalid_request" if isinstance(e, (Invalid, ValueError, KeyError, TypeError)) else "unavailable"
+        print(json.dumps({"ok": False, "error": code}))
+        return 2
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
