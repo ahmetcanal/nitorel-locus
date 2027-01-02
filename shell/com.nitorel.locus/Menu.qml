@@ -58,6 +58,13 @@ Item {
         })
     }
 
+    function showAgents() {
+        panelMode = "agents"
+        Qt.callLater(function() {
+            agentsPanel.focusEditor()
+        })
+    }
+
     function showKnowledgeSearch() {
         panelMode = "knowledge-search"
         Qt.callLater(function() {
@@ -274,7 +281,7 @@ Item {
 
     function close() {
         if (capturePanel.saving || marksPanel.saving ||
-            habitPanel.saving || dayPanel.saving || knowledgePanel.saving)
+            habitPanel.saving || dayPanel.saving || knowledgePanel.saving || agentsPanel.busy)
             return
         opened = false
     }
@@ -322,6 +329,11 @@ Item {
 
         if (results[index].action === "day-panel") {
             showDay()
+            return
+        }
+
+        if (results[index].action === "agents-panel") {
+            showAgents()
             return
         }
 
@@ -516,6 +528,15 @@ Item {
                     }
                 }
 
+                AgentsPanel {
+                    id: agentsPanel
+                    theme: locusTheme
+                    visible: root.opened && root.panelMode === "agents"
+                    anchors.fill: parent
+                    anchors.margins: 24
+                    onBackRequested: root.showLauncher()
+                }
+
                 SettingsPanel {
                     id: settingsPanel
                     theme: locusTheme
@@ -696,7 +717,8 @@ Item {
                                     Grid {
                                         id: tiles
                                         width: parent.width
-                                        columns: section.kind === "quick" ? 5
+                                        columns: section.kind === "quick" ? Math.max(1, root.entries.filter(
+                                            entry => root.groupOf(entry) === "quick").length)
                                             : section.kind === "apps" ? scroll.appColumns : 6
                                         spacing: 8
                                         readonly property int tileHeight: Math.round(
@@ -711,7 +733,7 @@ Item {
                                             delegate: Rectangle {
                                                 id: tile
                                                 required property var modelData
-                                                property int resultIndex: root.results.findIndex(e => e.command === tile.modelData.command)
+                                                property int resultIndex: root.results.findIndex(e => e.id === tile.modelData.id)
                                                 readonly property bool current: resultIndex >= 0 && root.selected === resultIndex
                                                 width: Math.floor((tiles.width - (tiles.columns - 1)*tiles.spacing)/tiles.columns)
                                                 height: tiles.tileHeight
@@ -731,7 +753,8 @@ Item {
                                                     x: scroll.narrow ? 10 : 13
                                                     y: section.kind === "quick" ? 13 : (tile.height - height) / 2
                                                     width: section.kind === "quick"
-                                                        ? Math.min(68, tile.height * 0.40)
+                                                        ? Math.max(18, Math.min(68, tile.height * 0.40,
+                                                            (tile.width - (tile.modelData.links ? 49 : 24)) / 1.08))
                                                         : scroll.narrow ? 26 : 32
                                                     height: width
                                                     source: visible ? "assets/" + tile.modelData.icon + (tile.modelData.icon.endsWith(".webp") ? "" : ".svg") : ""

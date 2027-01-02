@@ -43,6 +43,20 @@ for app in apps:
         "command": "locus-launch " + app["id"]
     })
 
+# This panel is local to Locus; it has no app/web launch target.
+entries.append({
+    "id": "agents-panel",
+    "name": "Agents",
+    "detail": "Ajanlar · Local task previews",
+    "icon": "locus",
+    "category": "APPLICATIONS",
+    "color": "#B8A3FF",
+    "shortcut": "",
+    "action": "agents-panel",
+    "links": False,
+    "command": ""
+})
+
 slots = set()
 
 for space in spaces:
