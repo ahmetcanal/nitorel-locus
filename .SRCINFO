@@ -1,6 +1,6 @@
 pkgbase = nitorel-locus
 	pkgdesc = Personal knowledge workspace for Omarchy
-	pkgver = 0.6.5
+	pkgver = 0.6.6
 	pkgrel = 1
 	url = https://github.com/ahmetcanal/nitorel-locus
 	arch = any
